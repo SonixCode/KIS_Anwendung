@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+
+<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.caseop.CaseOPOverviewController">
+    <TableView fx:id="caseOPTable" prefHeight="353.0" prefWidth="331.0">
+        <columns>
+            <TableColumn prefWidth="100.0" text="Fall" />
+            <TableColumn prefWidth="101.0" text="Aufnahmedatum" />
+            <TableColumn prefWidth="146.0" text="Stationär/Ambulant" />
+        </columns>
+    </TableView>
+   <HBox alignment="CENTER" layoutY="370.0" prefWidth="331.0" spacing="45.0">
+      <children>
+          <Button fx:id="btnDiag" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen" HBox.hgrow="ALWAYS" />
+          <Button fx:id="btnProc" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#createAndShowProcedureWindow" text="Prozeduren" HBox.hgrow="ALWAYS" />
+          <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Stornieren" HBox.hgrow="ALWAYS" />
+      </children>
+   </HBox>
+</Pane>
