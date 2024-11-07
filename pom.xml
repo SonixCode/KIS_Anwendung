@@ -11,11 +11,11 @@
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <db.name>NAME</db.name>
-        <db.username>USERNAME</db.username>
-        <db.password>PASSWORD</db.password>
-        <db.url>URL</db.url>
-        <skip.jooq.generation>true</skip.jooq.generation>
+        <db.name>pmiw24ops_v01</db.name>
+        <db.username>pmiw24ops</db.username>
+        <db.password>]LGK)EnlV9vKzd63</db.password>
+        <db.url>jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01</db.url>
+        <skip.jooq.generation>false</skip.jooq.generation>
         <jooq.version>3.19.13</jooq.version>
         <javafx.version>23.0.1</javafx.version>
         <log4j.version>2.24.1</log4j.version>
