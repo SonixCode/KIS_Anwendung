@@ -33,7 +33,6 @@ public class Main extends Application {
         root = ControllerInjection.load("/fxml/MainForm.fxml",
                 Map.of(
                         MainController.class, () -> new MainController(),
-
                         AdmissionController.class, () -> new AdmissionController(),
                         CaseController.class, () -> new CaseController(),
                         OPController.class, () -> new OPController(),
