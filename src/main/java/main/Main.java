@@ -63,6 +63,7 @@ public class Main extends Application {
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
         OPController opController = new OPController();
+        opController.initialize();
         opController.createOP();
     }
 

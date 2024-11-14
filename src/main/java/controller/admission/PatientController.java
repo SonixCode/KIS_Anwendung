@@ -112,7 +112,7 @@ public class PatientController {
             // static value herer
             newPatient.setErstellername(101040);
             // store the row in the database
-            newPatient.store();
+
 
             System.out.println("Patient created successfully.");
         } catch (Exception e) {

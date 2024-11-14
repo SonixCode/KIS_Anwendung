@@ -71,7 +71,7 @@ public class OPController /*implements EditController<POJO>*/ {
 
 
     @FXML
-	private void initialize() {
+	public void initialize() {
     	System.out.println("Initialize OP-Tab!");
         try {
             Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
@@ -118,6 +118,8 @@ public class OPController /*implements EditController<POJO>*/ {
             newOP.setNahtzeitbeginn(Nahtzeitbeginn);
             newOP.setNachbereitungsbeginn(Nachbereitungsbeginn);
             newOP.setOpEnde(OP_Ende);
+
+            newOP.store();
 
             System.out.println("OP created successfully.");
         } catch (Exception e) {
