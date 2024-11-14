@@ -10,9 +10,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Text?>
-
-<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.control.RadioButton?>
+
 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
 	<children>
 		<GridPane layoutX="23.0" layoutY="16.0" prefHeight="165.0" prefWidth="702.0">
@@ -35,12 +34,9 @@
 				<DatePicker fx:id="caseDate" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 				<ComboBox fx:id="caseDoctor" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 				<HBox prefHeight="100.0" prefWidth="200.0" spacing="40.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-					<fx:define>
-						<ToggleGroup fx:id="caseType" />
-					</fx:define>
 					<children>
-						<RadioButton fx:id="caseAmb" mnemonicParsing="false" prefHeight="37.0" prefWidth="95.0" text="Ambulant" toggleGroup="$caseType"/>
-						<RadioButton fx:id="caseStat" mnemonicParsing="false" prefHeight="41.0" prefWidth="95.0" text="Stationär" toggleGroup="$caseType"/>
+						<RadioButton fx:id="caseAmb" mnemonicParsing="false" prefHeight="37.0" prefWidth="95.0" text="Ambulant" />
+						<RadioButton fx:id="caseStat" mnemonicParsing="false" prefHeight="41.0" prefWidth="95.0" text="Stationär" />
 					</children>
 				</HBox>
 			</children>
@@ -50,3 +46,4 @@
 		</GridPane>
 	</children>
 </AnchorPane>
+
