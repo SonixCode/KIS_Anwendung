@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.scene.text.Text?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.admission.DiagnosisController"
+            prefHeight="750.0" prefWidth="800.0">
+    <children>
+        <Button layoutX="54.0" layoutY="700.0" mnemonicParsing="false" onAction="#saveDiagnosis" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
+
+        <GridPane layoutX="54.0" layoutY="14.0" prefHeight="650.0" prefWidth="700.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="217.0" minWidth="10.0" prefWidth="217.0" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="365.0" minWidth="10.0" prefWidth="364.0" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            </rowConstraints>
+
+            <children>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_ID" />
+                <TextField fx:id="diagnoseId" GridPane.columnIndex="1" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" GridPane.rowIndex="1" />
+                <TextField fx:id="caseId" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_ID" GridPane.rowIndex="2" />
+                <TextField fx:id="opId" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="3" />
+                <TextField fx:id="statusType" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10_Code" GridPane.rowIndex="4" />
+                <TextField fx:id="icd10Code" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Datum" GridPane.rowIndex="5" />
+                <DatePicker fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Steller_ID" GridPane.rowIndex="6" />
+                <TextField fx:id="diagnosisIssuerId" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="7" />
+                <TextField fx:id="creatorName" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="8" />
+                <DatePicker fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="9" />
+                <TextField fx:id="user" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="10" />
+                <DatePicker fx:id="modificationDate" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="11" />
+                <TextField fx:id="changed" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="12" />
+                <TextField fx:id="canceled" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="13" />
+                <TextField fx:id="freeText" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+            </children>
+        </GridPane>
+    </children>
+</AnchorPane>

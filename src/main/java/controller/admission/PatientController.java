@@ -21,27 +21,56 @@ import java.util.List;
 public class PatientController {
 
     @FXML
-    private TextField patientFirstname;
+    private TextField Hints;
+
     @FXML
-    private TextField patientLastname;
+    private TextField creationDate;
+
+    @FXML
+    private TextField creatorName;
+
+    @FXML
+    private TextField insuranceNumber;
+
     @FXML
     private DatePicker patientBirthdate;
+
     @FXML
     private TextField patientBirthplace;
-    @FXML
-    private TextField patientStreet;
-    @FXML
-    private TextField patientPostcode;
+
     @FXML
     private TextField patientCellphone;
+
     @FXML
-    private ToggleGroup sexGroup;
+    private TextField patientCity;
+
     @FXML
-    private RadioButton patientFemale;
-    @FXML
-    private RadioButton patientMale;
+    private TextField patientCountry;
+
     @FXML
     private RadioButton patientDiv;
+
+    @FXML
+    private RadioButton patientFemale;
+
+    @FXML
+    private TextField patientFirstname;
+
+    @FXML
+    private TextField patientLastname;
+
+    @FXML
+    private RadioButton patientMale;
+
+    @FXML
+    private TextField patientPostcode;
+
+    @FXML
+    private TextField patientStreet;
+
+    @FXML
+    private TextField user;
+
 
     // Database connection details
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";

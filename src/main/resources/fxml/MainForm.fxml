@@ -8,13 +8,13 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.Pane?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="566.0" prefWidth="1030.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.MainController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="566.0" prefWidth="1030.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.MainController">
 	<center>
 		<TabPane prefHeight="114.0" prefWidth="700.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
 			<tabs>
 				<Tab text="Aufnahme">
 					<content>
-						<fx:include fx:id="admission" source="TabAdmission.fxml" />						
+						<fx:include fx:id="admission" source="TabAdmission.fxml" />
 					</content>
 				</Tab>
 				<Tab text="Übersicht">
@@ -27,6 +27,16 @@
 						<fx:include fx:id="communications" source="TabCommunication.fxml" />
 					</content>
 				</Tab>
+            <Tab text="AufnahmeNeu">
+               <content>
+                  <fx:include fx:id="admission1" source="PanePatient.fxml" />
+               </content>
+            </Tab>
+            <Tab text="DiagnoseNeu">
+               <content>
+                  <fx:include fx:id="admission11" source="PaneDiagnoseTemp.fxml" />
+               </content>
+            </Tab>
 			</tabs>
 		</TabPane>
 	</center>
