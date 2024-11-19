@@ -37,6 +37,16 @@
                   <fx:include fx:id="admission11" source="PaneDiagnoseTemp.fxml" />
                </content>
             </Tab>
+            <Tab text="FallNeu">
+               <content>
+                  <fx:include fx:id="admission111" source="PaneCaseTemp.fxml" />
+               </content>
+            </Tab>
+            <Tab text="OPNeu">
+               <content>
+                  <fx:include fx:id="admission1111" source="PaneOpTemp.fxml" />
+               </content>
+            </Tab>
 			</tabs>
 		</TabPane>
 	</center>
