@@ -67,7 +67,6 @@ public class CaseController {
         }
     }
 
-
     /**
      * Creates a new case record in the database.
      */
