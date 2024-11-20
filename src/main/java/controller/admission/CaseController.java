@@ -118,7 +118,7 @@ public class CaseController {
      * Reads all case records from the database.
      */
     @FXML
-    private void readCase() {
+    public void readCase() {
         System.out.println("Reading cases...");
 
         try {
@@ -137,7 +137,7 @@ public class CaseController {
      * Updates an existing case record in the database by its ID.
      */
     @FXML
-    private void updatePatient(int fallId, byte newGeaendert, byte newStorniert) {
+    public void updateCase(int fallId, byte newGeaendert, byte newStorniert) {
         System.out.println("Updating cases...");
 
         try {
@@ -162,7 +162,7 @@ public class CaseController {
      * Deletes an existing case record in the database by its ID.
      */
     @FXML
-    private void deleteCase(int fallid) {
+    public void deleteCase(int fallid) {
         System.out.println("Deleting cases...");
 
         try {

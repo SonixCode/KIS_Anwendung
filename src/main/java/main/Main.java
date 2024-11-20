@@ -64,7 +64,7 @@ public class Main extends Application {
         primaryStage.show();
         CaseController caseController = new CaseController();
         caseController.initialize();
-        caseController.createCase();
+        caseController.deleteCase(6);
 
     }
 
