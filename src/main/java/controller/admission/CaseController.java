@@ -87,6 +87,7 @@ public class CaseController {
             Byte geaendert = 0;
             Byte storniert = 0;
 
+
             // Validate required fields
             if (fallid == 0 || patientenid == 0 || aufnahmedatum == null || erstellername == 0) {
                 System.out.println("Required fields are missing.");
