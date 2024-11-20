@@ -55,7 +55,7 @@ public class CaseController {
     private DSLContext context;
 
     @FXML
-    private void initialize() {
+    public void initialize() {
         System.out.println("Initialize Case-Tab!");
         try {
             Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
@@ -71,40 +71,40 @@ public class CaseController {
      * Creates a new case record in the database.
      */
     @FXML
-    private void createCase() {
+    public void createCase() {
         System.out.println("Creating cases...");
 
         try {
-            String fallid = "1";
-            String patientenid = "1";
+            Integer fallid = 6;
+            Integer patientenid = 17;
             LocalDate aufnahmedatum = LocalDate.of(2024,11,14);
             LocalDate entlassungsdatum = LocalDate.of(2024,11,15);
             String station = "HNO";
-            String erstellername = "104116";
+            Integer erstellername = 104116;
             LocalDate erstellungsdatum = LocalDate.of(2024,11,14);
-            String nutzer = "";
+            Integer nutzer = 104116;
             LocalDate aenderungsdatum = null;
-            String geaendert = null;
-            String storniert = null;
+            Byte geaendert = 0;
+            Byte storniert = 0;
 
             // Validate required fields
-            if (fallid == null || patientenid == null || aufnahmedatum == null || erstellername == null) {
+            if (fallid == 0 || patientenid == 0 || aufnahmedatum == null || erstellername == 0) {
                 System.out.println("Required fields are missing.");
                 return;
             }
 
             FallRecord newFall = context.newRecord(Fall.FALL);
 
-            newFall.setFallId(Integer.parseInt(fallid));
-            newFall.setPatientenId(Integer.parseInt(patientenid));
+            newFall.setFallId(fallid);
+            newFall.setPatientenId(patientenid);
             newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
             newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
             newFall.setStation(String.valueOf(station));
-            newFall.setErstellername(Integer.valueOf(erstellername)); // Ensure this field matches database type
+            newFall.setErstellername(erstellername); // Ensure this field matches database type
             newFall.setErstellungsdatum(erstellungsdatum.atStartOfDay());
-            newFall.setNutzer(Integer.valueOf(nutzer));
-            newFall.setGeaendert(Byte.valueOf(geaendert));
-            newFall.setStorniert(Byte.valueOf(storniert));
+            newFall.setNutzer(nutzer);
+            newFall.setGeaendert(geaendert);
+            newFall.setStorniert(storniert);
 
             newFall.store();
             System.out.println("New case record created successfully.");

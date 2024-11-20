@@ -62,6 +62,10 @@ public class Main extends Application {
         primaryStage.setTitle("eHealth Praktikum GUI");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
+        CaseController caseController = new CaseController();
+        caseController.initialize();
+        caseController.createCase();
+
     }
 
     @Override
