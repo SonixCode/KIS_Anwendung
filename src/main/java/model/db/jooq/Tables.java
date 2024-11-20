@@ -23,7 +23,7 @@ import model.db.jooq.tables.StammtabelleStatustyp;
 /**
  * Convenience access to all tables in pmiw24ops_v01.
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes" })
 public class Tables {
 
     /**

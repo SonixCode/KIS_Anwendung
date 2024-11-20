@@ -59,20 +59,22 @@ public class ProcedureController {
         System.out.println("Creating procedure!");
         try {
 
-            Integer fixedProzedurID = 6;
-            String fixedOpsCode = "1-207";
-            LocalDate fixedProzedurDatum = LocalDate.of(2024, 11, 14);
-            Integer fixedDurchgefuehrtVon = 104116;
-            Integer fixedOpId = 5;
-            String fixedFreitext = "Test procedure";
+            Integer prozedurId = 7;
+            String opsCode = "1-207";
+            LocalDate prozedurDatum = LocalDate.of(2024, 11, 14);
+            Integer durchgefuehrtVon = 104116;
+            Integer opId = 5;
+            String freitext = "Test procedure";
+            Integer Erstellername = 104116;
 
             ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
-            newProcedure.setProzedurId(Integer.parseInt(prozedurId.getText()));
-            newProcedure.setOpsCode(opsCode.getText());
-            newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
-            newProcedure.setDurchgefuehrtVon(Integer.parseInt(durchgefuehrtVon.getText()));
-            newProcedure.setOpId(Integer.parseInt(opId.getText()));
-            newProcedure.setFreitext(freitext.getText());
+            newProcedure.setProzedurId(prozedurId);
+            newProcedure.setOpsCode(opsCode);
+            newProcedure.setProzedurDatum(prozedurDatum.atStartOfDay());
+            newProcedure.setDurchgefuehrtVon(durchgefuehrtVon);
+            newProcedure.setOpId(opId);
+            newProcedure.setErstellername(Erstellername);
+            newProcedure.setFreitext(freitext);
 
             newProcedure.store();
             System.out.println("Procedure created successfully.");
