@@ -64,9 +64,10 @@ public class Main extends Application {
         primaryStage.show();
         OPController opController = new OPController();
         opController.initialize();
-        opController.updateOP(6, "Schulter-TEP ohne Komplikationen durchgeführt");
+        opController.updateOP(6, "Patient verstorben");
 
     }
+
 
     @Override
     public void stop() {

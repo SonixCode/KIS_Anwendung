@@ -1,5 +1,6 @@
 package controller.admission;
 import com.sun.jna.platform.win32.WinDef;
+import controller.DatabaseConnection;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -75,14 +76,12 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-    	System.out.println("Initialize OP-Tab!");
-        try {
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
+    	try {
+            //Access to Singleton-DSLContext
+            context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
+            System.out.println("Failed to connect to database");
         }
 	}
     /**
@@ -170,16 +169,16 @@ public class OPController /*implements EditController<POJO>*/ {
     /**
      * Method for updating data
      * @param OP_ID the ID of the operation in which data is supposed to be changed
-     * @param newOPBericht here comes the new value of the column you want to change, in this case the method updates the column OP_Bericht
+     * @param newHinweise here comes the new value of the column you want to change, in this case the method updates the column Hinweise
      */
     @FXML
-    public void updateOP(int OP_ID, String newOPBericht) {
+    public void updateOP(int OP_ID, String newHinweise) {
         System.out.println("Updating operation...");
 
         try {
             OperationRecord OP = context.fetchOne(Operation.OPERATION, Operation.OPERATION.OP_ID.eq(OP_ID));
             if (OP != null) {
-                OP.setOpBericht(newOPBericht);
+                OP.setHinweise(newHinweise);
                 OP.store();
                 System.out.println("OP updated successfully.");
             } else {
