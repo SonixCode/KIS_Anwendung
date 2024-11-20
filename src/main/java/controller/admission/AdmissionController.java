@@ -89,27 +89,33 @@ public class AdmissionController {
 			System.out.println("Error loading patients into ComboBox.");
 		}
 	}
-
-	
     @FXML
-	private void create() {
-    	System.out.println("Creating Case/OP!");
-    }
-    
-    @FXML
-	private void createAndShowNewPatientWindow() {
-    	System.out.println("New Patient Window!");
+	private void createCase() {
+    	System.out.println("Fall/OP Window!");
 		try {
-			root = ControllerInjection.load("/fxml/PanePatient.fxml",
+			root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
 					PatientController.class, () -> new PatientController());
 			Stage stage = new Stage();
-			stage.setTitle("Patient");
+			stage.setTitle("Fall/OP");
 			stage.setScene(new Scene(root));
 			stage.show();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
     }
-    
+	@FXML
+	private void createDiagnosis() {
+		System.out.println("Diagnose Window!");
+		try {
+			root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
+					PatientController.class, () -> new PatientController());
+			Stage stage = new Stage();
+			stage.setTitle("Diagnose");
+			stage.setScene(new Scene(root));
+			stage.show();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
     
 }

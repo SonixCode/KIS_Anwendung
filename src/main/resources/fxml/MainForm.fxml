@@ -47,11 +47,16 @@
                   <fx:include fx:id="admission1111" source="PaneOpTemp.fxml" />
                </content>
             </Tab>
+            <Tab text="ProzedurNeu">
+                <content>
+                    <fx:include fx:id="admission11111" source="PaneProzedurTemp.fxml" />
+                </content>
+            </Tab>
 			</tabs>
 		</TabPane>
 	</center>
    <bottom>
-      <Pane prefHeight="59.0" prefWidth="815.0" BorderPane.alignment="CENTER">
+      <Pane prefHeight="50.0" prefWidth="1030.0" BorderPane.alignment="CENTER">
          <children>
             <Button fx:id="btnLogout" layoutX="909.0" layoutY="17.0" mnemonicParsing="false" text="Log Out" />
             <ComboBox fx:id="employeeId" layoutX="726.0" layoutY="17.0" prefWidth="150.0" />

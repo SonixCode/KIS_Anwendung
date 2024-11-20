@@ -6,6 +6,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.stage.Stage;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -142,8 +143,10 @@ public class PatientController {
             newPatient.setErstellername(101040);
             // store the row in the database
             newPatient.store();
-
             System.out.println("Patient created successfully.");
+            // Close the stage
+            Stage stage = (Stage) patientFirstname.getScene().getWindow();
+            stage.close();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error creating patient.");
