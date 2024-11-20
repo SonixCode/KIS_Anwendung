@@ -64,7 +64,8 @@ public class Main extends Application {
         primaryStage.show();
         OPController opController = new OPController();
         opController.initialize();
-        opController.createOP();
+        opController.updateOP(6, "Schulter-TEP ohne Komplikationen durchgeführt");
+
     }
 
     @Override
