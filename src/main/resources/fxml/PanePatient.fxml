@@ -11,11 +11,11 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane minHeight="180.0" minWidth="200.0" prefHeight="750.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.PatientController">
+<AnchorPane minHeight="180.0" minWidth="200.0" prefHeight="711.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.PatientController">
 	<children>
-		<Button layoutX="54.0" layoutY="700.0" mnemonicParsing="false" onAction="#createPatient" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
+		<Button layoutX="90.0" layoutY="643.0" mnemonicParsing="false" onAction="#createPatient" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
 
-		<GridPane layoutX="54.0" layoutY="14.0" prefHeight="650.0" prefWidth="700.0">
+		<GridPane layoutX="24.0" layoutY="14.0" prefHeight="614.0" prefWidth="700.0">
 			<columnConstraints>
 				<ColumnConstraints hgrow="SOMETIMES" maxWidth="217.0" minWidth="10.0" prefWidth="217.0" />
 				<ColumnConstraints hgrow="SOMETIMES" maxWidth="365.0" minWidth="10.0" prefWidth="364.0" />
@@ -86,7 +86,7 @@
 				<TextField fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="14" />
-				<TextField fx:id="Hints" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+				<TextField fx:id="Hints" prefHeight="42.0" prefWidth="366.0" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 			</children>
 		</GridPane>
 	</children>
