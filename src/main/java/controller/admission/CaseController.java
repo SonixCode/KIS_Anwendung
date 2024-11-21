@@ -55,7 +55,7 @@ public class CaseController {
     private DSLContext context;
 
     @FXML
-    private void initialize() {
+    public void initialize() {
         System.out.println("Initialize Case-Tab!");
         try {
             Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
@@ -71,24 +71,25 @@ public class CaseController {
      * Creates a new case record in the database.
      */
     @FXML
-    private void createCase() {
+    public void createCase() {
         System.out.println("Creating cases...");
 
         try {
-            String fallid = "1";
-            String patientenid = "1";
+            Integer fallid = 6;
+            Integer patientenid = 17;
             LocalDate aufnahmedatum = LocalDate.of(2024,11,14);
             LocalDate entlassungsdatum = LocalDate.of(2024,11,15);
             String station = "HNO";
-            String erstellername = "104116";
+            Integer erstellername = 104116;
             LocalDate erstellungsdatum = LocalDate.of(2024,11,14);
-            String nutzer = "";
+            Integer nutzer = 104116;
             LocalDate aenderungsdatum = null;
-            String geaendert = null;
-            String storniert = null;
+            Byte geaendert = 0;
+            Byte storniert = 0;
+
 
             // Validate required fields
-            if (fallid == null || patientenid == null || aufnahmedatum == null || erstellername == null) {
+            if (fallid == 0 || patientenid == 0 || aufnahmedatum == null || erstellername == 0) {
                 System.out.println("Required fields are missing.");
                 return;
             }
@@ -117,7 +118,7 @@ public class CaseController {
      * Reads all case records from the database.
      */
     @FXML
-    private void readCase() {
+    public void readCase() {
         System.out.println("Reading cases...");
 
         try {
@@ -136,7 +137,7 @@ public class CaseController {
      * Updates an existing case record in the database by its ID.
      */
     @FXML
-    private void updatePatient(int fallId, byte newGeaendert, byte newStorniert) {
+    public void updateCase(int fallId, byte newGeaendert, byte newStorniert) {
         System.out.println("Updating cases...");
 
         try {
@@ -161,7 +162,7 @@ public class CaseController {
      * Deletes an existing case record in the database by its ID.
      */
     @FXML
-    private void deleteCase(int fallid) {
+    public void deleteCase(int fallid) {
         System.out.println("Deleting cases...");
 
         try {
