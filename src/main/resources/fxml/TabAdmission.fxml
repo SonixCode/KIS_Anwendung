@@ -6,31 +6,21 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.AdmissionController">
+<AnchorPane prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.AdmissionController">
 	<children>
       <Pane prefHeight="109.0" prefWidth="876.0" AnchorPane.topAnchor="0.0">
          <children>
-          <AnchorPane minWidth="-Infinity">
+          <AnchorPane minWidth="-Infinity" prefHeight="110.0" prefWidth="876.0">
                <children>
-            		<Text layoutX="21.0" layoutY="49.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient auswählen" />
-                  <ComboBox fx:id="selectPatient" layoutX="374.0" layoutY="29.0" prefWidth="150.0" />
+            		<Text layoutX="234.0" layoutY="48.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient auswählen" />
+                  <ComboBox fx:id="selectPatient" layoutX="346.0" layoutY="31.0" prefWidth="150.0" />
                </children>
             </AnchorPane>
-            <Button layoutX="554.0" layoutY="27.0" mnemonicParsing="false" onAction="#createAndShowNewPatientWindow" text="Patient anlegen" />
-            <Button layoutX="708.0" layoutY="27.0" mnemonicParsing="false" text="OPS: Notfall anlegen" />
          </children>
       </Pane>
-      <Pane layoutY="60.0" prefHeight="243.0" prefWidth="876.0">
-         <children>
-            <!-- For KIS: comment out op tab, for OPS: Comment out case tab -->
-            <fx:include fx:id="case" source="PaneCase.fxml" />
-            <!--fx:include fx:id="op" source="PaneOp.fxml" /-->
-         </children>
-      </Pane>
-      <Pane layoutY="286.0" prefHeight="65.0" prefWidth="876.0">
-         <children>
-            <Button layoutX="36.0" layoutY="20.0" mnemonicParsing="false" onAction="#create" text="Fall/OP anlegen" />
-         </children>
-      </Pane>
+      <Pane layoutY="286.0" prefHeight="65.0" prefWidth="876.0" />
+      <Button layoutX="602.0" layoutY="116.0" mnemonicParsing="false" prefHeight="34.0" prefWidth="114.0" text="Bearbeiten" />
+      <Button layoutX="93.0" layoutY="124.0" mnemonicParsing="false" onAction="#createCase" prefHeight="34.0" prefWidth="136.0" text="Fall/OP anlegen" />
+      <Button layoutX="93.0" layoutY="221.0" mnemonicParsing="false" onAction="#createDiagnosis" prefHeight="34.0" prefWidth="136.0" text="Diagnose anlegen" />
 	</children>
 </AnchorPane>

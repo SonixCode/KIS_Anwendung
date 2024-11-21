@@ -5,6 +5,7 @@ import controller.MainController;
 import controller.admission.AdmissionController;
 import controller.admission.CaseController;
 import controller.admission.OPController;
+import controller.admission.ProcedureController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
@@ -33,7 +34,6 @@ public class Main extends Application {
         root = ControllerInjection.load("/fxml/MainForm.fxml",
                 Map.of(
                         MainController.class, () -> new MainController(),
-
                         AdmissionController.class, () -> new AdmissionController(),
                         CaseController.class, () -> new CaseController(),
                         OPController.class, () -> new OPController(),
@@ -63,7 +63,9 @@ public class Main extends Application {
         primaryStage.setTitle("eHealth Praktikum GUI");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
+
     }
+
 
     @Override
     public void stop() {
