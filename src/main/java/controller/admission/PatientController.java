@@ -7,8 +7,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-import model.db.jooq.tables.Patient;
-import model.db.jooq.tables.records.PatientRecord;
+import javafx.stage.Stage;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -22,27 +21,56 @@ import java.util.List;
 public class PatientController {
 
     @FXML
-    private TextField patientFirstname;
+    private TextField Hints;
+
     @FXML
-    private TextField patientLastname;
+    private TextField creationDate;
+
+    @FXML
+    private TextField creatorName;
+
+    @FXML
+    private TextField insuranceNumber;
+
     @FXML
     private DatePicker patientBirthdate;
+
     @FXML
     private TextField patientBirthplace;
-    @FXML
-    private TextField patientStreet;
-    @FXML
-    private TextField patientPostcode;
+
     @FXML
     private TextField patientCellphone;
+
     @FXML
-    private ToggleGroup sexGroup;
+    private TextField patientCity;
+
     @FXML
-    private RadioButton patientFemale;
-    @FXML
-    private RadioButton patientMale;
+    private TextField patientCountry;
+
     @FXML
     private RadioButton patientDiv;
+
+    @FXML
+    private RadioButton patientFemale;
+
+    @FXML
+    private TextField patientFirstname;
+
+    @FXML
+    private TextField patientLastname;
+
+    @FXML
+    private RadioButton patientMale;
+
+    @FXML
+    private TextField patientPostcode;
+
+    @FXML
+    private TextField patientStreet;
+
+    @FXML
+    private TextField user;
+
 
     // Database connection details
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
@@ -112,9 +140,11 @@ public class PatientController {
             // static value herer
             newPatient.setErstellername(101040);
             // store the row in the database
-
-
+            newPatient.store();
             System.out.println("Patient created successfully.");
+            // Close the stage
+            Stage stage = (Stage) patientFirstname.getScene().getWindow();
+            stage.close();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error creating patient.");
