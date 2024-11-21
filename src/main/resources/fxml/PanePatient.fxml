@@ -40,26 +40,9 @@
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Straße / Hausnummer" GridPane.rowIndex="5" />
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geschlecht" GridPane.rowIndex="4" />
 				<HBox prefHeight="100.0" prefWidth="200.0" spacing="40.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
-					<fx:define>
-						<ToggleGroup fx:id="sexGroup" />
-					</fx:define>
-					<children>
-						<RadioButton fx:id="patientFemale" alignment="BOTTOM_CENTER" mnemonicParsing="false" text="Weiblich" toggleGroup="$sexGroup" textAlignment="CENTER">
-						   <padding>
-							  <Insets top="20.0" />
-						   </padding>
-						</RadioButton>
-						<RadioButton fx:id="patientMale" mnemonicParsing="false" text="Männlich" toggleGroup="$sexGroup">
-						   <padding>
-							  <Insets top="20.0" />
-						   </padding>
-						</RadioButton>
-						 <RadioButton fx:id="patientDiv" mnemonicParsing="false" text="Divers" toggleGroup="$sexGroup">
-						   <padding>
-							  <Insets top="20.0" />
-						   </padding>
-						</RadioButton>
-					</children>
+					<RadioButton fx:id="patientFemale" mnemonicParsing="false" text="Weiblich" />
+					<RadioButton fx:id="patientMale" mnemonicParsing="false" text="Männlich" />
+					<RadioButton fx:id="patientDiv" mnemonicParsing="false" text="Divers" />
 				</HBox>
 				<DatePicker fx:id="patientBirthdate" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 	  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geburtsort" GridPane.rowIndex="3" />

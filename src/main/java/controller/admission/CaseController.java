@@ -96,16 +96,16 @@ public class CaseController {
 
             FallRecord newFall = context.newRecord(Fall.FALL);
 
-            newFall.setFallId(fallid);
-            newFall.setPatientenId(patientenid);
+            newFall.setFallId(Integer.parseInt(fallid));
+            newFall.setPatientenId(Integer.parseInt(patientenid));
             newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
             newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
             newFall.setStation(String.valueOf(station));
-            newFall.setErstellername(erstellername); // Ensure this field matches database type
+            newFall.setErstellername(Integer.valueOf(erstellername)); // Ensure this field matches database type
             newFall.setErstellungsdatum(erstellungsdatum.atStartOfDay());
-            newFall.setNutzer(nutzer);
-            newFall.setGeaendert(geaendert);
-            newFall.setStorniert(storniert);
+            newFall.setNutzer(Integer.valueOf(nutzer));
+            newFall.setGeaendert(Byte.valueOf(geaendert));
+            newFall.setStorniert(Byte.valueOf(storniert));
 
             newFall.store();
             System.out.println("New case record created successfully.");
