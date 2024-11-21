@@ -1,5 +1,6 @@
 package controller.admission;
 import com.sun.jna.platform.win32.WinDef;
+import controller.DatabaseConnection;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -16,6 +17,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @SuppressWarnings("unused")
 public class OPController /*implements EditController<POJO>*/ {
@@ -69,26 +71,29 @@ public class OPController /*implements EditController<POJO>*/ {
     private DSLContext context;
 
 
-
+    /**
+    Open connection to the Database
+     */
     @FXML
 	public void initialize() {
-    	System.out.println("Initialize OP-Tab!");
-        try {
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
+    	try {
+            //Access to Singleton-DSLContext
+            context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
+            System.out.println("Failed to connect to database");
         }
 	}
+    /**
+    Method to create a new OP
+     */
     @FXML
     public void createOP() {
         System.out.println("Creating operation!");
 
         try {
-            Integer OP_ID = 1;
-            Integer Fall_ID = 1;
+            Integer OP_ID = 6;
+            Integer Fall_ID = 4;
             String Station = "11A";
             String Statustyp = "P";
             Integer OP_Saal = 1;
@@ -101,7 +106,13 @@ public class OPController /*implements EditController<POJO>*/ {
             LocalDateTime Nahtzeitbeginn = LocalDateTime.of(2024, 11, 14, 10, 30, 45);
             LocalDateTime Nachbereitungsbeginn = LocalDateTime.of(2024, 11, 11, 10, 30, 45);
             LocalDateTime OP_Ende = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
-
+            Integer Erstellername = 104066;
+            LocalDateTime Erstellungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
+            Integer Nutzer = 104066;
+            LocalDateTime Aenderungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
+            Byte Geaendert = 0;
+            Byte Storniert = 0;
+            String OP_Bericht = "Nichts besonderes passiert";
 
             OperationRecord newOP = context.newRecord(Operation.OPERATION);
             newOP.setOpId(OP_ID);
@@ -118,6 +129,15 @@ public class OPController /*implements EditController<POJO>*/ {
             newOP.setNahtzeitbeginn(Nahtzeitbeginn);
             newOP.setNachbereitungsbeginn(Nachbereitungsbeginn);
             newOP.setOpEnde(OP_Ende);
+            newOP.setErstellername(Erstellername);
+            newOP.setErstellungsdatum(Erstellungsdatum);
+            newOP.setNutzer(Nutzer);
+            newOP.setAenderungsdatum(Aenderungsdatum);
+            newOP.setGeaendert(Geaendert);
+            newOP.setStorniert(Storniert);
+            newOP.setOpBericht(OP_Bericht);
+
+
 
             newOP.store();
 
@@ -127,5 +147,71 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Error creating OP.");
         }
     }
+
+    /**
+     * Method for reading data from the table
+     */
+    @FXML
+    public void readOP() {
+        System.out.println("Reading OPs...");
+
+        try {
+            List<OperationRecord> OPs = context.selectFrom(Operation.OPERATION).fetchInto(OperationRecord.class);
+            for (OperationRecord OP : OPs) {
+                System.out.println("OP-ID: " + OP.getOpId() + ", Stationsname: " + OP.getStation() + ", OP-Bericht: " + OP.getOpBericht());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error reading operations.");
+        }
+    }
+
+    /**
+     * Method for updating data
+     * @param OP_ID the ID of the operation in which data is supposed to be changed
+     * @param newHinweise here comes the new value of the column you want to change, in this case the method updates the column Hinweise
+     */
+    @FXML
+    public void updateOP(int OP_ID, String newHinweise) {
+        System.out.println("Updating operation...");
+
+        try {
+            OperationRecord OP = context.fetchOne(Operation.OPERATION, Operation.OPERATION.OP_ID.eq(OP_ID));
+            if (OP != null) {
+                OP.setHinweise(newHinweise);
+                OP.store();
+                System.out.println("OP updated successfully.");
+            } else {
+                System.out.println("OP not found.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error updating operation.");
+        }
+    }
+
+    /**
+     * Method for deleting an OP
+     * @param OP_ID the ID of the operation that is supposed to be deleted
+     */
+    @FXML
+    public void deleteOP(int OP_ID) {
+        System.out.println("Deleting OP...");
+
+        try {
+            int rowsDeleted = context.deleteFrom(Operation.OPERATION)
+                    .where(Operation.OPERATION.OP_ID.eq(OP_ID))
+                    .execute();
+            if (rowsDeleted > 0) {
+                System.out.println("OP deleted successfully.");
+            } else {
+                System.out.println("OP not found.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error deleting operation.");
+        }
+    }
+
 
 }
