@@ -96,8 +96,8 @@ public class CaseController {
 
             FallRecord newFall = context.newRecord(Fall.FALL);
 
-            newFall.setFallId(Integer.parseInt(fallid));
-            newFall.setPatientenId(Integer.parseInt(patientenid));
+            newFall.setFallId(fallid);
+            newFall.setPatientenId(patientenid);
             newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
             newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
             newFall.setStation(String.valueOf(station));
