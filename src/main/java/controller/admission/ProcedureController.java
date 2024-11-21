@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.DatabaseConnection;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
@@ -42,12 +43,11 @@ public class ProcedureController {
     public void initialize() {
         System.out.println("Initialize Procedure-Tab!");
         try {
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
+            //Access to Singleton-DSLContext
+            context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
+            System.out.println("Failed to connect to database");
         }
     }
 

@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.DatabaseConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -55,16 +56,11 @@ public class AdmissionController {
 	private void initialize() {
 		System.out.println("Initialize Admission-Tab!");
 		try {
-			// Establish database connection and initialize DSLContext
-			Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-			context = DSL.using(conn, SQLDialect.MARIADB);
-			System.out.println("Database connection established successfully.");
-
-			// Populate the ComboBox with patient data
-			loadPatients();
+			//Access to Singleton-DSLContext
+			context = DatabaseConnection.getInstance().getContext();
 		} catch (SQLException e) {
 			e.printStackTrace();
-			System.out.println("Failed to establish database connection.");
+			System.out.println("Failed to connect to database");
 		}
 	}
 	private void loadPatients() {
