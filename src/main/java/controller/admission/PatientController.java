@@ -7,11 +7,11 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
-import model.db.jooq.tables.Patient;
-import model.db.jooq.tables.records.PatientRecord;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
