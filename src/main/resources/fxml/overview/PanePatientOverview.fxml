@@ -11,10 +11,10 @@
     <ComboBox fx:id="stations" layoutX="213.0" layoutY="-4.0" prefWidth="150.0" promptText="Station" />
     <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="409.0" prefWidth="363.0">
         <columns>
-            <TableColumn prefWidth="101.0" text="Patient-ID" />
-            <TableColumn prefWidth="69.0" text="Vorname" />
-            <TableColumn prefWidth="98.0" text="Nachname" />
-            <TableColumn prefWidth="96.0" text="Geburtsdatum" />
+            <TableColumn fx:id="pat_ID" prefWidth="101.0" text="Patient-ID" />
+            <TableColumn fx:id="nachname" prefWidth="98.0" text="Nachname" />
+            <TableColumn fx:id="vorname" prefWidth="69.0" text="Vorname" />
+            <TableColumn fx:id="geburtsdatum" prefWidth="96.0" text="Geburtsdatum" />
         </columns>
     </TableView>
 </Pane>

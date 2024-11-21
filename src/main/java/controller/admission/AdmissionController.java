@@ -73,7 +73,7 @@ public class AdmissionController {
 
 			// Populate the list with full names (Firstname + Lastname)
 			for (PatientRecord patient : patients) {
-				String fullName = patient.getPatientenId()+ ": " + patient.getNachname()+ "," + patient.getVorname();
+				String fullName = patient.getPatientenId()+ ": " + patient.getNachname()+ ", " + patient.getVorname();
 				patientNames.add(fullName);
 			}
 
