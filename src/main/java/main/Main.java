@@ -5,6 +5,7 @@ import controller.MainController;
 import controller.admission.AdmissionController;
 import controller.admission.CaseController;
 import controller.admission.OPController;
+import controller.admission.ProcedureController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
@@ -62,7 +63,9 @@ public class Main extends Application {
         primaryStage.setTitle("eHealth Praktikum GUI");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
+
     }
+
 
     @Override
     public void stop() {
