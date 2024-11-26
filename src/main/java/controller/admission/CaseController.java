@@ -47,6 +47,8 @@ public class CaseController {
     @FXML
     private TextField caseStorniert;
 
+    private Integer patientId;
+
     // Database connection parameters
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
     private static final String DB_USER = "pmiw24ops";
@@ -54,6 +56,13 @@ public class CaseController {
 
     private DSLContext context;
 
+
+    public CaseController(int patientId) {
+        this.patientId = patientId;
+    }
+    public CaseController() {
+
+    }
     @FXML
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
@@ -76,7 +85,7 @@ public class CaseController {
 
         try {
             Integer fallid = 6;
-            Integer patientenid = 17;
+
             LocalDate aufnahmedatum = LocalDate.of(2024,11,14);
             LocalDate entlassungsdatum = LocalDate.of(2024,11,15);
             String station = "HNO";
@@ -89,7 +98,7 @@ public class CaseController {
 
 
             // Validate required fields
-            if (fallid == 0 || patientenid == 0 || aufnahmedatum == null || erstellername == 0) {
+            if (fallid == 0 || patientId == 0 || aufnahmedatum == null || erstellername == 0) {
                 System.out.println("Required fields are missing.");
                 return;
             }
@@ -97,7 +106,7 @@ public class CaseController {
             FallRecord newFall = context.newRecord(Fall.FALL);
 
             newFall.setFallId(fallid);
-            newFall.setPatientenId(patientenid);
+            newFall.setPatientenId(patientId);
             newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
             newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
             newFall.setStation(String.valueOf(station));
