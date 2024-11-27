@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Pane?>
+
+<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.caseop.CaseOverviewController">
+    <TableView fx:id="caseOPTable" prefHeight="353.0" minWidth="275.0">
+        <columns>
+            <TableColumn prefWidth="75.0" text="Fall-ID" />
+            <TableColumn prefWidth= "100.0" text="Aufnahme" />
+            <TableColumn prefWidth="100.0" text="Entlassung" />
+        </columns>
+    </TableView>
+    <VBox alignment="CENTER" layoutY="370.0" prefWidth="275.0" spacing="15.0">
+        <children>
+            <HBox alignment="CENTER" spacing="45.0">
+                <children>
+                    <Button fx:id="btnDiag" minWidth="100" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnProc" minWidth="100" mnemonicParsing="false" onAction="#createAndShowProcedureWindow" text="Prozeduren" HBox.hgrow="ALWAYS" />
+                </children>
+            </HBox>
+            <Button fx:id="case_editing" minWidth="100" mnemonicParsing="false" text="Bearbeiten" VBox.vgrow="NEVER" />
+        </children>
+    </VBox>
+</Pane>

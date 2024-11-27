@@ -13,7 +13,7 @@ import util.ControllerInjection;
 import java.io.IOException;
 
 @SuppressWarnings({"unused", "Convert2MethodRef"})
-public class CaseOPOverviewController implements Refreshable {
+public class CaseOverviewController implements Refreshable {
 
     @FXML
     private TableView<?> caseOPTable;

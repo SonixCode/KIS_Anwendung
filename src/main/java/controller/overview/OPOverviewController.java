@@ -5,7 +5,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableView;
 
 @SuppressWarnings("unused")
-public class StationOverviewController implements Refreshable {
+public class OPOverviewController implements Refreshable {
     @FXML
     private TableView<?> stationTable;
 

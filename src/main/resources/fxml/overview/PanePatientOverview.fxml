@@ -5,16 +5,25 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Button?>
 
 <Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.PatientOverviewController">
-    <CheckBox fx:id="opListFilterPostOp" mnemonicParsing="false" text="Zeige entlassene Patienten (KIS)" />
-    <ComboBox fx:id="stations" layoutX="213.0" layoutY="-4.0" prefWidth="150.0" promptText="Station" />
-    <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="409.0" prefWidth="363.0">
-        <columns>
-            <TableColumn fx:id="pat_ID" prefWidth="101.0" text="Patient-ID" />
-            <TableColumn fx:id="nachname" prefWidth="98.0" text="Nachname" />
-            <TableColumn fx:id="vorname" prefWidth="69.0" text="Vorname" />
-            <TableColumn fx:id="geburtsdatum" prefWidth="96.0" text="Geburtsdatum" />
-        </columns>
-    </TableView>
+    <VBox alignment="CENTER" spacing="15.0">
+        <!-- <CheckBox fx:id="opListFilterPostOp" mnemonicParsing="false" text="Zeige entlassene Patienten (KIS)" /> -->
+        <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="400.0" prefWidth="416.0">
+            <columns>
+                <TableColumn fx:id="pat_ID" prefWidth="100.0" text="Patient-ID" />
+                <TableColumn fx:id="nachname" prefWidth="98.0" text="Nachname" />
+                <TableColumn fx:id="vorname" prefWidth="98.0" text="Vorname" />
+                <TableColumn fx:id="geburtsdatum" prefWidth="120.0" text="Geburtsdatum" />
+            </columns>
+        </TableView>
+        <HBox alignment="CENTER" layoutY="370.0" prefWidth=".0" spacing="45.0">
+            <children>
+                <Button fx:id="pat_editing" minWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
+            </children>
+        </HBox>
+    </VBox>
 </Pane>

@@ -5,12 +5,11 @@ import controller.MainController;
 import controller.admission.AdmissionController;
 import controller.admission.CaseController;
 import controller.admission.OPController;
-import controller.admission.ProcedureController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
-import controller.overview.StationOverviewController;
-import controller.overview.caseop.CaseOPOverviewController;
+import controller.overview.OPOverviewController;
+import controller.overview.caseop.CaseOverviewController;
 import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -40,8 +39,8 @@ public class Main extends Application {
 
                         OverviewController.class, () -> new OverviewController(),
                         PatientOverviewController.class, () -> new PatientOverviewController(),
-                        CaseOPOverviewController.class, () -> new CaseOPOverviewController(),
-                        StationOverviewController.class, () -> new StationOverviewController(),
+                        CaseOverviewController.class, () -> new CaseOverviewController(),
+                        OPOverviewController.class, () -> new OPOverviewController(),
 
                         CommunicationsController.class, () -> new CommunicationsController()
                 )

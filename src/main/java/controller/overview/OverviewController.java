@@ -1,7 +1,7 @@
 package controller.overview;
 
 import controller.Refreshable;
-import controller.overview.caseop.CaseOPOverviewController;
+import controller.overview.caseop.CaseOverviewController;
 import javafx.fxml.FXML;
 
 @SuppressWarnings("unused")
@@ -11,10 +11,10 @@ public class OverviewController implements Refreshable {
     private PatientOverviewController patientOverviewController; //line 7 in TabOverview.fxml
 
     @FXML
-    private CaseOPOverviewController caseOPOverviewController; //line 7 in TabOverview.fxml
+    private CaseOverviewController caseOverviewController; //line 7 in TabOverview.fxml
 
     @FXML
-    private StationOverviewController stationOverviewController; //line 7 in TabOverview.fxml
+    private OPOverviewController OPOverviewController; //line 7 in TabOverview.fxml
     
     @FXML
 	private void initialize() {
