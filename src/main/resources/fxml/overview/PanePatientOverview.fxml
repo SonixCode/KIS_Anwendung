@@ -11,13 +11,12 @@
 
 <Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.PatientOverviewController">
     <VBox alignment="CENTER" spacing="15.0">
-        <!-- <CheckBox fx:id="opListFilterPostOp" mnemonicParsing="false" text="Zeige entlassene Patienten (KIS)" /> -->
-        <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="400.0" prefWidth="416.0">
+        <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="400.0" prefWidth="420.0">
             <columns>
                 <TableColumn fx:id="pat_ID" prefWidth="100.0" text="Patient-ID" />
-                <TableColumn fx:id="nachname" prefWidth="98.0" text="Nachname" />
-                <TableColumn fx:id="vorname" prefWidth="98.0" text="Vorname" />
-                <TableColumn fx:id="geburtsdatum" prefWidth="120.0" text="Geburtsdatum" />
+                <TableColumn fx:id="nachname" prefWidth="100.0" text="Nachname" />
+                <TableColumn fx:id="vorname" prefWidth="100.0" text="Vorname" />
+                <TableColumn fx:id="geburtsdatum" prefWidth="116.0" text="Geburtsdatum" />
             </columns>
         </TableView>
         <HBox alignment="CENTER" layoutY="370.0" prefWidth=".0" spacing="45.0">

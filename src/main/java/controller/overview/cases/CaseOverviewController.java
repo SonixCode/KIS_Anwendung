@@ -1,0 +1,120 @@
+package controller.overview.cases;
+
+import controller.DatabaseConnection;
+import controller.Refreshable;
+import controller.overview.PatientOverviewController;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.PatientRecord;
+import org.joda.time.DateTime;
+import org.jooq.DSLContext;
+import util.ControllerInjection;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@SuppressWarnings({"unused", "Convert2MethodRef"})
+public class CaseOverviewController implements Refreshable {
+    private PatientOverviewController patientOverviewController;
+    private DSLContext context;
+    private int selectedPatientID;
+
+    @FXML
+    private TableView<FallRecord> caseOPTable;
+    @FXML
+    private TableColumn<FallRecord, Integer> fallId;
+    @FXML
+    private TableColumn<FallRecord, LocalDateTime> aufnahme;
+    @FXML
+    private TableColumn<FallRecord, LocalDateTime> entlassung;
+    @FXML
+    private Button btnDiag;
+
+
+    @FXML
+    private void initialize() {
+        System.out.println("Initialize CasesOverviewController!");
+        try {
+            context = DatabaseConnection.getInstance().getContext();
+            System.out.println("Connection successful");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed to connect to database");
+        }
+
+        selectedPatientID = 5;
+        fetchAndSetAll();
+
+    }
+
+    @FXML
+    private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
+        System.out.println("New Patient Window!");
+
+        try {
+            Parent root = ControllerInjection.load("/fxml/PaneDiagnosis.fxml",
+                    DiagnosisController.class, () -> new DiagnosisController());
+            Stage stage = new Stage();
+            stage.setTitle("Diagnosen");
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+    @Override
+    public void fetchAndSetAll() {
+        try {
+            context = DatabaseConnection.getInstance().getContext();
+            System.out.println("Connection successful");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed to connect to database");
+        }
+        //selectedPatientID = patientOverviewController.getSelectedPatientID();
+        System.out.println("selectedPatientID: " + selectedPatientID);
+        try {
+                List<FallRecord> cases = context
+                    .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM)
+                    .from(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(selectedPatientID))
+                    .fetchInto(FallRecord.class);
+                // Create an ObservableList to store PatientRecord objects
+                ObservableList<FallRecord> caseList = FXCollections.observableArrayList(cases);
+                System.out.println(caseList);
+
+                // Bind TableColumn properties
+                fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
+                aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
+                entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
+
+                caseOPTable.setItems(caseList);
+
+                System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading patients into ComboBox.");
+        }
+    }
+
+
+}

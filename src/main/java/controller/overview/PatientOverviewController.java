@@ -2,13 +2,11 @@ package controller.overview;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
+import controller.overview.cases.CaseOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
@@ -21,6 +19,9 @@ import java.util.List;
 @SuppressWarnings("unused")
 public class PatientOverviewController implements Refreshable {
     private DSLContext context;
+    private static int selectedPatientID;
+    private static PatientRecord selectedPatient;
+    private CaseOverviewController caseOverviewController = new CaseOverviewController();
 
     @FXML
     private ComboBox<?> stations;
@@ -47,12 +48,33 @@ public class PatientOverviewController implements Refreshable {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
         }
+        opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         fetchAndSetAll();
+    }
 
+    private void handleRowSelection(PatientRecord clickedPatient) {
+        selectedPatient = clickedPatient;
+        //caseOverviewController.fetchAndSetAll();
+        System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
+    }
+
+
+    public static int getSelectedPatientID() {
+        if (selectedPatient != null) {
+            selectedPatientID = selectedPatient.getPatientenId();
+            return selectedPatientID;
+        } else
+            return 0;
     }
 
     @Override
     public void fetchAndSetAll() {
+        opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                System.out.println("CaseOverviewController beim Zugriff: " + caseOverviewController);
+                handleRowSelection(newValue);
+            }
+        });
         try {
             // Fetch patients from the database
             List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
@@ -75,5 +97,6 @@ public class PatientOverviewController implements Refreshable {
             System.out.println("Error loading patients into ComboBox.");
         }
     }
-
 }
+
+

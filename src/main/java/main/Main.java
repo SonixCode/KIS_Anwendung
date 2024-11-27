@@ -8,8 +8,8 @@ import controller.admission.OPController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
-import controller.overview.OPOverviewController;
-import controller.overview.caseop.CaseOverviewController;
+import controller.overview.op.OPOverviewController;
+import controller.overview.cases.CaseOverviewController;
 import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -37,7 +37,9 @@ public class Main extends Application {
                         CaseController.class, () -> new CaseController(),
                         OPController.class, () -> new OPController(),
 
-                        OverviewController.class, () -> new OverviewController(),
+                       //OverviewController.class, () -> new OverviewController(),
+
+
                         PatientOverviewController.class, () -> new PatientOverviewController(),
                         CaseOverviewController.class, () -> new CaseOverviewController(),
                         OPOverviewController.class, () -> new OPOverviewController(),
@@ -45,6 +47,7 @@ public class Main extends Application {
                         CommunicationsController.class, () -> new CommunicationsController()
                 )
         );
+
     }
 
     @Override

@@ -7,19 +7,20 @@
 <?import javafx.scene.layout.Pane?>
 
 <?import javafx.scene.layout.VBox?>
-<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.OPOverviewController">
+<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.op.OPOverviewController">
     <VBox alignment="CENTER" spacing="15.0">
-        <TableView fx:id="opTable" prefHeight="400.0" minWidth="410.0">
+        <TableView fx:id="opTable" prefHeight="400.0" minWidth="460.0">
             <columns>
-                <TableColumn prefWidth="75.0" text="OP-ID" />
-                <TableColumn prefWidth="150.0" text="OP Beginn" />
-                <TableColumn prefWidth="75.0" text="OP Saal" />
-                <TableColumn prefWidth="140.0" text="Leitende Person" />
+                <TableColumn fx:id="opId" prefWidth="70.0" text="OP-ID" />
+                <TableColumn fx:id="vorbereitungsbeginn" prefWidth="170.0" text="Vorbereitungsbeginn" />
+                <TableColumn fx:id="opEnde" prefWidth="150.0" text="OP-Ende" />
+                <TableColumn fx:id="statustyp" prefWidth="70.0" text="Status" />
             </columns>
         </TableView>
         <HBox alignment="CENTER"  layoutY="370.0" prefWidth="390.0" spacing="45.0">
             <children>
                 <Button fx:id="op_editing" minWidth="100" maxWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnProc" minWidth="100" mnemonicParsing="false" onAction="#createAndShowProcedureWindow" text="Prozeduren" HBox.hgrow="ALWAYS" />
             </children>
         </HBox>
     </VBox>
