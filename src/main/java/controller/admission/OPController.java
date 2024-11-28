@@ -1,11 +1,13 @@
 package controller.admission;
 import com.sun.jna.platform.win32.WinDef;
 import controller.DatabaseConnection;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
-import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Patient;
+import javafx.scene.control.TextField;
+import model.db.jooq.tables.*;
+import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
@@ -21,7 +23,8 @@ import java.util.List;
 
 @SuppressWarnings("unused")
 public class OPController /*implements EditController<POJO>*/ {
-    
+
+    //das war schon vorher da
     @FXML
     private ComboBox<?> opCaseId;
 	@FXML
@@ -32,34 +35,38 @@ public class OPController /*implements EditController<POJO>*/ {
     private ComboBox<?> opRoom;
     @FXML
     private ComboBox<?> opSurgeonId;
+
+    //von mir hinzugefügt
     @FXML
-    private Integer OP_ID;
+    private ComboBox<Integer> Fall_ID;
     @FXML
-    private Integer Fall_ID;
+    private ComboBox<String>  Station;
     @FXML
-    private String Station_ID;
+    private ComboBox<String>  Statustyp;
     @FXML
-    private String Statustyp;
+    private TextField OP_Saal;
     @FXML
-    private Integer OP_Saal;
+    private TextField Hinweise;
     @FXML
-    private String Hinweise;
+    private TextField Anzahl_Bauchtuecher_Beginn;
     @FXML
-    private Integer Anzahl_Bauchtuecher_Beginn;
+    private TextField Anzahl_Bauchtuecher_Ende;
     @FXML
-    private Integer Anzahl_Bauchtuecher_Ende;
+    private DatePicker Datum;
     @FXML
-    private LocalDate Datum;
+    private DatePicker Vorbereitungsbeginn;
     @FXML
-    private LocalDateTime Vorbereitungsbeginn;
+    private DatePicker  Schnittzeitbeginn;
     @FXML
-    private LocalDateTime  Schnittzeitbeginn;
+    private DatePicker  Nahtzeitbeginn;
     @FXML
-    private LocalDateTime  Nahtzeitbeginn;
+    private DatePicker  Nachbereitungsbeginn;
     @FXML
-    private LocalDateTime  Nachbereitungsbeginn;
+    private DatePicker  OP_Ende;
     @FXML
-    private LocalDateTime  OP_Ende;
+    private DatePicker  Erstellungsdatum;
+    @FXML
+    private TextField OP_bericht;
 
 
 
@@ -79,11 +86,122 @@ public class OPController /*implements EditController<POJO>*/ {
     	try {
             //Access to Singleton-DSLContext
             context = DatabaseConnection.getInstance().getContext();
+            //Fall-IDs for the ComboBox
+            loadFallIDs();
+            //Stationen for the ComboBox
+            loadStations();
+            //Statustypen for ComboBox
+            loadStatustyp();
+
+
         } catch (SQLException e) {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
         }
 	}
+
+    /**
+     * Method to load the Fall-IDs from the database for selection in the ComboBox in GUI
+     */
+    private void loadFallIDs() {
+        try {
+            // Hole alle Fälle aus der Fall-Tabelle
+            List<FallRecord> fallRecords = context.selectFrom(Fall.FALL).fetchInto(FallRecord.class);
+
+            // Füge die Fall-IDs der ComboBox hinzu
+            for (FallRecord fallRecord : fallRecords) {
+                Fall_ID.getItems().add(fallRecord.getFallId());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load Fall IDs.");
+        }
+    }
+    /**
+     * Method to load the stations from the database for selection in the ComboBox in GUI
+     */
+    private void loadStations() {
+        try {
+            // Hole alle Stationen aus der Station-Tabelle
+            List<String> stationList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
+
+            // Füge die Stationen der ComboBox hinzu
+            for (String station : stationList) {
+                Station.getItems().add(station);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load stations.");
+        }
+    }
+    /**
+     * Method to load the Statustypen from the database for selection in the ComboBox in GUI
+     */
+    private void loadStatustyp() {
+        try {
+            // Hole alle Statustypen aus der Statustyp-Tabelle
+            List<String> statustypNames = context.select(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID)
+                    .from(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP)
+                    .fetchInto(String.class);
+
+            // Füge die Statustypen der ComboBox hinzu
+            Statustyp.getItems().addAll(statustypNames);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load statustyp.");
+        }
+    }
+
+    /**
+     * This method returns an Integer from the TextField
+     * @param textField the TextField you want to extract a number from
+     * @return Integer
+     */
+    private Integer getIntegerFromTextField(TextField textField) {
+        try {
+            return Integer.parseInt(textField.getText());
+        } catch (NumberFormatException e) {
+            // Fehlermeldung oder Standardwert, falls die Eingabe keine gültige Zahl ist
+            System.out.println("Bitte eine gültige Zahl eingeben.");
+            return null; // oder eine Standardzahl wie 0
+        }
+    }
+
+    /**
+     * Method for clearing the fields in the GUI if the Speichern-Button is clicked
+     */
+    private void clearFields() {
+        // Textfelder leeren
+        OP_Saal.clear();
+        Hinweise.clear();
+        Anzahl_Bauchtuecher_Beginn.clear();
+        Anzahl_Bauchtuecher_Ende.clear();
+        OP_bericht.clear();
+
+        // ComboBoxen zurücksetzen
+        Fall_ID.setValue(null);
+        Station.setValue(null);
+        Statustyp.setValue(null);
+
+        // DatePicker zurücksetzen
+        Datum.setValue(null);
+        Vorbereitungsbeginn.setValue(null);
+        Schnittzeitbeginn.setValue(null);
+        Nahtzeitbeginn.setValue(null);
+        Nachbereitungsbeginn.setValue(null);
+        OP_Ende.setValue(null);
+    }
+
+    /**
+     * Logik für den Speichern-Button in der GUI
+     * @param actionEvent
+     */
+    public void saveOpDetails(ActionEvent actionEvent) {
+        createOP();
+        clearFields();
+    }
+
     /**
     Method to create a new OP
      */
@@ -92,52 +210,53 @@ public class OPController /*implements EditController<POJO>*/ {
         System.out.println("Creating operation!");
 
         try {
-            Integer OP_ID = 6;
-            Integer Fall_ID = 4;
-            String Station = "11A";
-            String Statustyp = "P";
-            Integer OP_Saal = 1;
-            String Hinweise = "Hallooo";
-            Integer Anzahl_Bauchtuecher_Beginn = 2;
-            Integer Anzahl_Bauchtuecher_Ende = 1;
-            LocalDate Datum = LocalDate.of(2024,11,14);
-            LocalDateTime Vorbereitungsbeginn = LocalDateTime.of(2024, 11, 14, 8, 30, 45);
-            LocalDateTime Schnittzeitbeginn = LocalDateTime.of(2024, 11, 14, 9, 30, 45);
-            LocalDateTime Nahtzeitbeginn = LocalDateTime.of(2024, 11, 14, 10, 30, 45);
-            LocalDateTime Nachbereitungsbeginn = LocalDateTime.of(2024, 11, 11, 10, 30, 45);
-            LocalDateTime OP_Ende = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
+
+            Integer fall_ID = Fall_ID.getValue();
+            String station = Station.getValue();
+            String statustyp = Statustyp.getValue();
+            Integer oP_Saal = getIntegerFromTextField(OP_Saal);
+            String hinweise = Hinweise.getText();
+            Integer anzahl_Bauchtuecher_Beginn = getIntegerFromTextField(Anzahl_Bauchtuecher_Beginn);
+            Integer anzahl_Bauchtuecher_Ende = getIntegerFromTextField(Anzahl_Bauchtuecher_Ende);
+            LocalDate datum = Datum.getValue();
+            LocalDate vorbereitungsbeginn = Vorbereitungsbeginn.getValue();
+            LocalDate schnittzeitbeginn = Schnittzeitbeginn.getValue();
+            LocalDate nahtzeitbeginn = Nahtzeitbeginn.getValue();
+            LocalDate nachbereitungsbeginn = Nachbereitungsbeginn.getValue();
+            LocalDate oP_Ende = OP_Ende.getValue();
             Integer Erstellername = 104066;
-            LocalDateTime Erstellungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
+            LocalDateTime erstellungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
             Integer Nutzer = 104066;
             LocalDateTime Aenderungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
             Byte Geaendert = 0;
             Byte Storniert = 0;
-            String OP_Bericht = "Nichts besonderes passiert";
+            String oP_Bericht = OP_bericht.getText();
+            if (oP_Bericht == null || oP_Bericht.trim().isEmpty()) {
+                oP_Bericht = "Kein Bericht vorhanden";
+            }
 
             OperationRecord newOP = context.newRecord(Operation.OPERATION);
-            newOP.setOpId(OP_ID);
-            newOP.setFallId(Fall_ID);
-            newOP.setStation(Station);
-            newOP.setStatustyp(Statustyp);
-            newOP.setOpSaal(OP_Saal);
-            newOP.setHinweise(Hinweise);
-            newOP.setAnzahlBauchtuecherBeginn(Anzahl_Bauchtuecher_Beginn);
-            newOP.setAnzahlBauchtuecherEnde(Anzahl_Bauchtuecher_Ende);
-            newOP.setDatum(Datum);
-            newOP.setVorbereitungsbeginn(Vorbereitungsbeginn);
-            newOP.setSchnittzeitbeginn(Schnittzeitbeginn);
-            newOP.setNahtzeitbeginn(Nahtzeitbeginn);
-            newOP.setNachbereitungsbeginn(Nachbereitungsbeginn);
-            newOP.setOpEnde(OP_Ende);
+
+            newOP.setFallId(fall_ID);
+            newOP.setStation(station);
+            newOP.setStatustyp(statustyp);
+            newOP.setOpSaal(oP_Saal);
+            newOP.setHinweise(hinweise);
+            newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
+            newOP.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
+            newOP.setDatum(datum);
+            newOP.setVorbereitungsbeginn(vorbereitungsbeginn.atStartOfDay());
+            newOP.setSchnittzeitbeginn(schnittzeitbeginn.atStartOfDay());
+            newOP.setNahtzeitbeginn(nahtzeitbeginn.atStartOfDay());
+            newOP.setNachbereitungsbeginn(nachbereitungsbeginn.atStartOfDay());
+            newOP.setOpEnde(oP_Ende.atStartOfDay());
             newOP.setErstellername(Erstellername);
-            newOP.setErstellungsdatum(Erstellungsdatum);
+            newOP.setErstellungsdatum(erstellungsdatum);
             newOP.setNutzer(Nutzer);
             newOP.setAenderungsdatum(Aenderungsdatum);
             newOP.setGeaendert(Geaendert);
             newOP.setStorniert(Storniert);
-            newOP.setOpBericht(OP_Bericht);
-
-
+            newOP.setOpBericht(oP_Bericht);
 
             newOP.store();
 
