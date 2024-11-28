@@ -2,6 +2,7 @@ package controller.admission;
 
 import controller.DatabaseConnection;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 
 import javafx.scene.control.DatePicker;
@@ -20,6 +21,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -77,15 +79,15 @@ public class CaseController {
         try {
             Integer fallid = 6;
             Integer patientenid = 17;
-            LocalDate aufnahmedatum = LocalDate.of(2024,11,14);
-            LocalDate entlassungsdatum = LocalDate.of(2024,11,15);
-            String station = "HNO";
+            LocalDateTime aufnahmedatum = caseAufnahmedatum.getValue().atTime(14, 30);
+            LocalDateTime entlassungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
+            String station = (String) caseStation.getValue();
             Integer erstellername = 104116;
-            LocalDate erstellungsdatum = LocalDate.of(2024,11,14);
+            LocalDate erstellungsdatum = caseErstellungsdatum.getValue();
             Integer nutzer = 104116;
-            LocalDate aenderungsdatum = null;
-            Byte geaendert = 0;
-            Byte storniert = 0;
+            LocalDate aenderungsdatum = caseAenderungsdatum.getValue();
+            Byte geaendert = Byte.valueOf(caseGeaendert.getText());
+            Byte storniert = Byte.valueOf(caseStorniert.getText());
 
 
             // Validate required fields
@@ -98,10 +100,10 @@ public class CaseController {
 
             newFall.setFallId(fallid);
             newFall.setPatientenId(patientenid);
-            newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
-            newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
+            newFall.setAufnahmedatum(aufnahmedatum);
+            newFall.setEntlassungsdatum(entlassungsdatum);
             newFall.setStation(String.valueOf(station));
-            newFall.setErstellername(Integer.valueOf(erstellername)); // Ensure this field matches database type
+            newFall.setErstellername(Integer.valueOf(erstellername));
             newFall.setErstellungsdatum(erstellungsdatum.atStartOfDay());
             newFall.setNutzer(Integer.valueOf(nutzer));
             newFall.setGeaendert(Byte.valueOf(geaendert));
@@ -142,6 +144,7 @@ public class CaseController {
 
         try {
             FallRecord fall = context.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(fallId));
+
             if (fall != null) {
                 fall.setGeaendert(newGeaendert);
                 fall.setStorniert(newStorniert);
