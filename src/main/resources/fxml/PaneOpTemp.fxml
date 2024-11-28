@@ -10,7 +10,8 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="685.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.OpControllerTemp">
+<?import javafx.scene.control.ComboBox?>
+<AnchorPane prefHeight="685.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.OPController">
     <children>
         <Button layoutX="517.0" layoutY="643.0" mnemonicParsing="false" onAction="#saveOpDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
 
@@ -42,58 +43,64 @@
 
             <children>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" />
-                <TextField fx:id="station" prefWidth="75.0" GridPane.columnIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" />
+                <ComboBox fx:id="Fall_ID"  prefWidth="75.0" GridPane.columnIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="1" />
-                <TextField fx:id="statusType" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="1" />
+                <ComboBox fx:id="Station" prefWidth="75.0" GridPane.columnIndex="1"  GridPane.rowIndex="1"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Saal" GridPane.rowIndex="2" />
-                <TextField fx:id="opRoom" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="2" />
+                <ComboBox fx:id="Statustyp" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Beginn" GridPane.rowIndex="3" />
-                <TextField fx:id="towelCountStart" prefHeight="11.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Saal" GridPane.rowIndex="3" />
+                <TextField fx:id="OP_Saal" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Ende" GridPane.rowIndex="4" />
-                <TextField fx:id="towelCountEnd" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="4" />
+                <TextField fx:id="Hinweise" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Datum" GridPane.rowIndex="5" />
-                <DatePicker fx:id="date" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Beginn" GridPane.rowIndex="5" />
+                <TextField fx:id="Anzahl_Bauchtuecher_Beginn" prefHeight="11.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn" GridPane.rowIndex="6" />
-                <DatePicker fx:id="preparationStart" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Ende" GridPane.rowIndex="6" />
+                <TextField fx:id="Anzahl_Bauchtuecher_Ende" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Schnittzeitbeginn" GridPane.rowIndex="7" />
-                <DatePicker fx:id="cutStartTime" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Datum" GridPane.rowIndex="7" />
+                <DatePicker fx:id="Datum" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nahtzeitbeginn" GridPane.rowIndex="8" />
-                <DatePicker fx:id="sutureStartTime" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn" GridPane.rowIndex="8" />
+                <DatePicker fx:id="Vorbereitungsbeginn" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nachbereitungsbeginn" GridPane.rowIndex="9" />
-                <DatePicker fx:id="postPreparationStart" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Schnittzeitbeginn" GridPane.rowIndex="9" />
+                <DatePicker fx:id="Schnittzeitbeginn" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Ende" GridPane.rowIndex="10" />
-                <DatePicker fx:id="opEnd" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nahtzeitbeginn" GridPane.rowIndex="10" />
+                <DatePicker fx:id="Nahtzeitbeginn" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="11" />
-                <TextField fx:id="creatorName" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nachbereitungsbeginn" GridPane.rowIndex="11" />
+                <DatePicker fx:id="Nachbereitungsbeginn" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="12" />
-                <DatePicker fx:id="creationDate" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Ende" GridPane.rowIndex="12" />
+                <DatePicker fx:id="OP_Ende" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="13" />
-                <TextField fx:id="user" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="13" />
+                <TextField fx:id="creatorName" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="14" />
-                <TextField fx:id="changed" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="14" />
+                <DatePicker fx:id="creationDate" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="15" />
-                <TextField fx:id="canceled" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="15" />
+                <TextField fx:id="user" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Bericht" GridPane.rowIndex="16" />
-                <TextArea fx:id="opReport" prefHeight="50.0" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
-            <Text layoutX="10.0" layoutY="626.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" wrappingWidth="193.3808822631836" GridPane.rowIndex="17" />
-            <TextArea fx:id="opReport1" layoutX="224.0" layoutY="598.0" prefHeight="54.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="16" />
+                <TextField fx:id="changed" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="17" />
+                <TextField fx:id="canceled" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="18" />
+                <TextField fx:id="OP_bericht" prefHeight="50.0" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="18" />
+
+
             </children>
         </GridPane>
     </children>

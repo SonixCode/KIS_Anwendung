@@ -1,6 +1,8 @@
 package controller.admission;
 
+import controller.DatabaseConnection;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 
 import javafx.scene.control.DatePicker;
@@ -19,6 +21,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -67,12 +70,11 @@ public class CaseController {
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
         try {
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
+            //Access to Singleton-DSLContext
+            context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
+            System.out.println("Failed to connect to database");
         }
     }
 
@@ -85,16 +87,16 @@ public class CaseController {
 
         try {
             Integer fallid = 6;
-
-            LocalDate aufnahmedatum = LocalDate.of(2024,11,14);
-            LocalDate entlassungsdatum = LocalDate.of(2024,11,15);
-            String station = "HNO";
+            Integer patientenid = 17;
+            LocalDateTime aufnahmedatum = caseAufnahmedatum.getValue().atTime(14, 30);
+            LocalDateTime entlassungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
+            String station = (String) caseStation.getValue();
             Integer erstellername = 104116;
-            LocalDate erstellungsdatum = LocalDate.of(2024,11,14);
+            LocalDate erstellungsdatum = caseErstellungsdatum.getValue();
             Integer nutzer = 104116;
-            LocalDate aenderungsdatum = null;
-            Byte geaendert = 0;
-            Byte storniert = 0;
+            LocalDate aenderungsdatum = caseAenderungsdatum.getValue();
+            Byte geaendert = Byte.valueOf(caseGeaendert.getText());
+            Byte storniert = Byte.valueOf(caseStorniert.getText());
 
 
             // Validate required fields
@@ -106,11 +108,11 @@ public class CaseController {
             FallRecord newFall = context.newRecord(Fall.FALL);
 
             newFall.setFallId(fallid);
-            newFall.setPatientenId(patientId);
-            newFall.setAufnahmedatum(aufnahmedatum.atStartOfDay());
-            newFall.setEntlassungsdatum(entlassungsdatum.atStartOfDay());
+            newFall.setPatientenId(patientenid);
+            newFall.setAufnahmedatum(aufnahmedatum);
+            newFall.setEntlassungsdatum(entlassungsdatum);
             newFall.setStation(String.valueOf(station));
-            newFall.setErstellername(Integer.valueOf(erstellername)); // Ensure this field matches database type
+            newFall.setErstellername(Integer.valueOf(erstellername));
             newFall.setErstellungsdatum(erstellungsdatum.atStartOfDay());
             newFall.setNutzer(Integer.valueOf(nutzer));
             newFall.setGeaendert(Byte.valueOf(geaendert));
@@ -151,6 +153,7 @@ public class CaseController {
 
         try {
             FallRecord fall = context.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(fallId));
+
             if (fall != null) {
                 fall.setGeaendert(newGeaendert);
                 fall.setStorniert(newStorniert);

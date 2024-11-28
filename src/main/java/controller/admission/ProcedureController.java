@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.DatabaseConnection;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
@@ -42,12 +43,11 @@ public class ProcedureController {
     public void initialize() {
         System.out.println("Initialize Procedure-Tab!");
         try {
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
+            //Access to Singleton-DSLContext
+            context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
+            System.out.println("Failed to connect to database");
         }
     }
 
@@ -60,21 +60,42 @@ public class ProcedureController {
         try {
 
             Integer prozedurId = 7;
-            String opsCode = "1-207";
-            LocalDate prozedurDatum = LocalDate.of(2024, 11, 14);
-            Integer durchgefuehrtVon = 104116;
+            //Integer prozedurId = Integer.parseInt(this.prozedurId.getText());
+
             Integer opId = 5;
-            String freitext = "Test procedure";
-            Integer Erstellername = 104116;
+            //Integer opId = Integer.parseInt(this.opId.getText());
+
+            String opsCode = "1-207";
+            //String opsCode = this.opsCode.getText();
+
+            //LocalDate prozedurDatum = LocalDate.of(2024, 11, 14);
+            LocalDate prozedurDatum = this.prozedurDatum.getValue();
+
+            Integer durchgefuehrtVon = 104116;
+            //Integer durchgefuehrtVon = Integer.parseInt(this.durchgefuehrtVon.getText());
+
+            //String freitext = "Test procedure";
+            String freitext = this.freitext.getText();
+
+            Integer erstellername = 104116;
+            Integer nutzer = 104116;
+            byte geaendert = 0;
+            byte storniert = 0;
+            LocalDateTime erstellungsdatum = LocalDateTime.now();
 
             ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
             newProcedure.setProzedurId(prozedurId);
+            newProcedure.setOpId(opId);
             newProcedure.setOpsCode(opsCode);
             newProcedure.setProzedurDatum(prozedurDatum.atStartOfDay());
             newProcedure.setDurchgefuehrtVon(durchgefuehrtVon);
-            newProcedure.setOpId(opId);
-            newProcedure.setErstellername(Erstellername);
             newProcedure.setFreitext(freitext);
+
+            newProcedure.setErstellername(erstellername);
+            newProcedure.setNutzer(nutzer);
+            newProcedure.setGeaendert(geaendert);
+            newProcedure.setStorniert(storniert);
+            newProcedure.setErstellungsdatum(erstellungsdatum);
 
             newProcedure.store();
             System.out.println("Procedure created successfully.");
@@ -116,6 +137,11 @@ public class ProcedureController {
                 procedure.setDurchgefuehrtVon(Integer.parseInt(durchgefuehrtVon.getText()));
                 procedure.setOpId(Integer.parseInt(opId.getText()));
                 procedure.setFreitext(freitext.getText());
+
+                procedure.setNutzer(104116);
+                procedure.setGeaendert((byte) 1);
+                procedure.setAenderungsdatum(LocalDateTime.now());
+
                 procedure.store();
                 System.out.println("Procedure updated successfully.");
             } else {
@@ -135,11 +161,15 @@ public class ProcedureController {
         System.out.println("Deleting procedure...");
         try {
             int id = Integer.parseInt(prozedurId.getText());
-            int rowsDeleted = context.deleteFrom(Prozedur.PROZEDUR)
-                    .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(id))
-                    .execute();
-            if (rowsDeleted > 0) {
-                System.out.println("Procedure deleted successfully.");
+            ProzedurRecord procedure = context.fetchOne(Prozedur.PROZEDUR, Prozedur.PROZEDUR.PROZEDUR_ID.eq(id));
+            
+            if (procedure != null) {
+                procedure.setStorniert((byte) 1);
+                procedure.setAenderungsdatum(LocalDateTime.now());
+                procedure.setNutzer(104116);
+
+                procedure.store();
+                System.out.println("Procedure cancelled successfully.");
             } else {
                 System.out.println("Procedure not found.");
             }
