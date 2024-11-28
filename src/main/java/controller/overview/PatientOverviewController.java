@@ -32,10 +32,7 @@ import java.util.Map;
 @SuppressWarnings("unused")
 public class PatientOverviewController implements Refreshable {
     private DSLContext context;
-    private static int selectedPatientID;
-    private static PatientRecord selectedPatient;
-    private CaseOverviewController caseOverviewController;
-    private Parent root;
+    private final CaseOverviewController caseOverviewController;
 
     @FXML
     private ComboBox<?> stations;
@@ -52,6 +49,10 @@ public class PatientOverviewController implements Refreshable {
     @FXML
     private CheckBox opListFilterPostOp;
 
+    public PatientOverviewController(CaseOverviewController caseOverviewController) {
+        this.caseOverviewController = caseOverviewController;
+    }
+
     @FXML
     private void initialize() {
         System.out.println("Initialize PatientOverviewController!");
@@ -66,25 +67,15 @@ public class PatientOverviewController implements Refreshable {
     }
 
     private void handleRowSelection(PatientRecord clickedPatient) {
-        selectedPatient = clickedPatient;
-        caseOverviewController = new CaseOverviewController(); //hier müssten auch die FXML Sachen neu geladen werden, so ist am Ende fallID etc. = null
+        caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
     }
 
-
-    public static int getSelectedPatientID() {
-        //if (selectedPatient != null) {
-            selectedPatientID = 5; //selectedPatient.getPatientenId();
-            return selectedPatientID;
-       /* } else
-            return 0;*/
-    }
 
     @Override
     public void fetchAndSetAll() {
         opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
-                System.out.println("CaseOverviewController beim Zugriff: " + caseOverviewController);
                 handleRowSelection(newValue);
             }
         });

@@ -30,6 +30,9 @@ public class Main extends Application {
 
     @Override
     public void init() throws Exception {
+        OPOverviewController opOverviewController = new OPOverviewController();
+        CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController);
+
         root = ControllerInjection.load("/fxml/MainForm.fxml",
                 Map.of(
                         MainController.class, () -> new MainController(),
@@ -40,9 +43,9 @@ public class Main extends Application {
                        //OverviewController.class, () -> new OverviewController(),
 
 
-                        PatientOverviewController.class, () -> new PatientOverviewController(),
-                        CaseOverviewController.class, () -> new CaseOverviewController(),
-                        OPOverviewController.class, () -> new OPOverviewController(),
+                        PatientOverviewController.class, () -> new PatientOverviewController(caseOverviewController),
+                        CaseOverviewController.class, () -> caseOverviewController,
+                        OPOverviewController.class, () -> opOverviewController,
 
                         CommunicationsController.class, () -> new CommunicationsController()
                 )

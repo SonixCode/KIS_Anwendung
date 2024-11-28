@@ -53,7 +53,7 @@ public class OPOverviewController implements Refreshable {
             System.out.println("Failed to connect to database");
         }
 
-        fetchAndSetAll();
+
     }
 
     @FXML
@@ -72,14 +72,14 @@ public class OPOverviewController implements Refreshable {
         }
     }
 
-    @Override
-    public void fetchAndSetAll() {
-        System.out.println("selectedFallID: " + selectedFallID);
+
+
+    public void fetchForFall(int fallID) {
         try {
             List<OperationRecord> op = context
                     .select(Operation.OPERATION.OP_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STATUSTYP)
                     .from(Operation.OPERATION)
-                    .where(Operation.OPERATION.FALL_ID.eq(5))
+                    .where(Operation.OPERATION.FALL_ID.eq(fallID))
                     .fetchInto(OperationRecord.class);
             // Create an ObservableList to store PatientRecord objects
             ObservableList<OperationRecord> opList = FXCollections.observableArrayList(op);
@@ -93,11 +93,16 @@ public class OPOverviewController implements Refreshable {
 
             opTable.setItems(opList);
 
-            System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
+            System.out.println("Daten erfolgreich in die Übersichtstabelle (ops) geladen.");
 
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error loading patients into ComboBox.");
+
         }
+    }
+
+    @Override
+    public void fetchAndSetAll() {
+
     }
 }

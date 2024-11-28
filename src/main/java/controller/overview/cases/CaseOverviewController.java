@@ -3,6 +3,7 @@ package controller.overview.cases;
 import controller.DatabaseConnection;
 import controller.Refreshable;
 import controller.overview.PatientOverviewController;
+import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -10,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -29,9 +31,8 @@ import java.util.List;
 
 @SuppressWarnings({"unused", "Convert2MethodRef"})
 public class CaseOverviewController implements Refreshable {
-    private PatientOverviewController patientOverviewController;
+    private final OPOverviewController opOverviewController;
     private DSLContext context;
-    private int selectedPatientID;
 
     @FXML
     private TableView<FallRecord> caseOPTable;
@@ -44,6 +45,10 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private Button btnDiag;
 
+    public CaseOverviewController(OPOverviewController opOverviewController) {
+        this.opOverviewController = opOverviewController;
+    }
+
 
     @FXML
     private void initialize() {
@@ -55,10 +60,7 @@ public class CaseOverviewController implements Refreshable {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
         }
-
-        selectedPatientID = PatientOverviewController.getSelectedPatientID();
-        System.out.println("Selected Patient ID: " + selectedPatientID);
-        fetchAndSetAll();
+        caseOPTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
     }
 
@@ -79,36 +81,46 @@ public class CaseOverviewController implements Refreshable {
         }
     }
 
+    private void handleRowSelection(FallRecord clickedFall) {
+        opOverviewController.fetchForFall(clickedFall.getFallId());
+        System.out.println("Ausgewählter Fall: " + clickedFall.getFallId());
+    }
 
-
-    @Override
-    public void fetchAndSetAll() {
-
-        //selectedPatientID = patientOverviewController.getSelectedPatientID();
-        System.out.println("selectedPatientID: " + selectedPatientID);
+    public void fetchForPatient(int patientID){
+        opOverviewController.fetchForFall(0);
         try {
-                List<FallRecord> cases = context
+            List<FallRecord> cases = context
                     .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM)
                     .from(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(selectedPatientID))
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientID))
                     .fetchInto(FallRecord.class);
-                // Create an ObservableList to store PatientRecord objects
-                ObservableList<FallRecord> caseList = FXCollections.observableArrayList(cases);
-                System.out.println(caseList);
+            // Create an ObservableList to store PatientRecord objects
+            ObservableList<FallRecord> caseList = FXCollections.observableArrayList(cases);
+            System.out.println(caseList);
 
-                // Bind TableColumn properties
-                fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
-                aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
-                entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
+            // Bind TableColumn properties
+            fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
+            aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
+            entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
 
-                caseOPTable.setItems(caseList);
+            caseOPTable.setItems(caseList);
 
-                System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
+            System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
 
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error loading patients into ComboBox.");
         }
+        caseOPTable.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                handleRowSelection(newValue);
+            }
+        });
+    }
+
+    @Override
+    public void fetchAndSetAll() {
+
     }
 
 
