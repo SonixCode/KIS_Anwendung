@@ -38,8 +38,6 @@ public class OPController /*implements EditController<POJO>*/ {
 
     //von mir hinzugefügt
     @FXML
-    private ComboBox<Integer> OP_ID;
-    @FXML
     private ComboBox<Integer> Fall_ID;
     @FXML
     private ComboBox<String>  Station;
@@ -101,7 +99,10 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to connect to database");
         }
 	}
-    // Diese Methode holt die Fall-IDs aus der Datenbank und fügt sie der ComboBox hinzu
+
+    /**
+     * Method to load the Fall-IDs from the database for selection in the ComboBox in GUI
+     */
     private void loadFallIDs() {
         try {
             // Hole alle Fälle aus der Fall-Tabelle
@@ -116,9 +117,12 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to load Fall IDs.");
         }
     }
+    /**
+     * Method to load the stations from the database for selection in the ComboBox in GUI
+     */
     private void loadStations() {
         try {
-            // Hole alle Stationen aus der Station-Tabelle oder einer ähnlichen Tabelle
+            // Hole alle Stationen aus der Station-Tabelle
             List<String> stationList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
 
             // Füge die Stationen der ComboBox hinzu
@@ -130,6 +134,9 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to load stations.");
         }
     }
+    /**
+     * Method to load the Statustypen from the database for selection in the ComboBox in GUI
+     */
     private void loadStatustyp() {
         try {
             // Hole alle Statustypen aus der Statustyp-Tabelle
@@ -145,6 +152,12 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to load statustyp.");
         }
     }
+
+    /**
+     * This method returns an Integer from the TextField
+     * @param textField the TextField you want to extract a number from
+     * @return Integer
+     */
     private Integer getIntegerFromTextField(TextField textField) {
         try {
             return Integer.parseInt(textField.getText());
@@ -156,12 +169,39 @@ public class OPController /*implements EditController<POJO>*/ {
     }
 
     /**
+     * Method for clearing the fields in the GUI if the Speichern-Button is clicked
+     */
+    private void clearFields() {
+        // Textfelder leeren
+        OP_Saal.clear();
+        Hinweise.clear();
+        Anzahl_Bauchtuecher_Beginn.clear();
+        Anzahl_Bauchtuecher_Ende.clear();
+        OP_bericht.clear();
+
+        // ComboBoxen zurücksetzen
+        Fall_ID.setValue(null);
+        Station.setValue(null);
+        Statustyp.setValue(null);
+
+        // DatePicker zurücksetzen
+        Datum.setValue(null);
+        Vorbereitungsbeginn.setValue(null);
+        Schnittzeitbeginn.setValue(null);
+        Nahtzeitbeginn.setValue(null);
+        Nachbereitungsbeginn.setValue(null);
+        OP_Ende.setValue(null);
+    }
+
+    /**
      * Logik für den Speichern-Button in der GUI
      * @param actionEvent
      */
     public void saveOpDetails(ActionEvent actionEvent) {
         createOP();
+        clearFields();
     }
+
     /**
     Method to create a new OP
      */
@@ -170,7 +210,7 @@ public class OPController /*implements EditController<POJO>*/ {
         System.out.println("Creating operation!");
 
         try {
-            Integer opID = 7;
+
             Integer fall_ID = Fall_ID.getValue();
             String station = Station.getValue();
             String statustyp = Statustyp.getValue();
@@ -196,7 +236,7 @@ public class OPController /*implements EditController<POJO>*/ {
             }
 
             OperationRecord newOP = context.newRecord(Operation.OPERATION);
-            newOP.setOpId(opID);
+
             newOP.setFallId(fall_ID);
             newOP.setStation(station);
             newOP.setStatustyp(statustyp);
@@ -217,8 +257,6 @@ public class OPController /*implements EditController<POJO>*/ {
             newOP.setGeaendert(Geaendert);
             newOP.setStorniert(Storniert);
             newOP.setOpBericht(oP_Bericht);
-
-
 
             newOP.store();
 
