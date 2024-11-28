@@ -5,12 +5,11 @@ import controller.MainController;
 import controller.admission.AdmissionController;
 import controller.admission.CaseController;
 import controller.admission.OPController;
-import controller.admission.ProcedureController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
-import controller.overview.StationOverviewController;
-import controller.overview.caseop.CaseOPOverviewController;
+import controller.overview.op.OPOverviewController;
+import controller.overview.cases.CaseOverviewController;
 import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -31,6 +30,9 @@ public class Main extends Application {
 
     @Override
     public void init() throws Exception {
+        OPOverviewController opOverviewController = new OPOverviewController();
+        CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController);
+
         root = ControllerInjection.load("/fxml/MainForm.fxml",
                 Map.of(
                         MainController.class, () -> new MainController(),
@@ -38,14 +40,17 @@ public class Main extends Application {
                         CaseController.class, () -> new CaseController(),
                         OPController.class, () -> new OPController(),
 
-                        OverviewController.class, () -> new OverviewController(),
-                        PatientOverviewController.class, () -> new PatientOverviewController(),
-                        CaseOPOverviewController.class, () -> new CaseOPOverviewController(),
-                        StationOverviewController.class, () -> new StationOverviewController(),
+                       //OverviewController.class, () -> new OverviewController(),
+
+
+                        PatientOverviewController.class, () -> new PatientOverviewController(caseOverviewController),
+                        CaseOverviewController.class, () -> caseOverviewController,
+                        OPOverviewController.class, () -> opOverviewController,
 
                         CommunicationsController.class, () -> new CommunicationsController()
                 )
         );
+
     }
 
     @Override

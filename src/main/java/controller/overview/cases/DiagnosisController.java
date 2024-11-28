@@ -1,4 +1,4 @@
-package controller.overview.caseop;
+package controller.overview.cases;
 import controller.Refreshable;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
