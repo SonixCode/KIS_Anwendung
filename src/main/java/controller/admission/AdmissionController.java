@@ -52,17 +52,6 @@ public class AdmissionController {
     private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
 
 
-	@FXML
-	private void initialize() {
-		System.out.println("Initialize Admission-Tab!");
-		try {
-			//Access to Singleton-DSLContext
-			context = DatabaseConnection.getInstance().getContext();
-		} catch (SQLException e) {
-			e.printStackTrace();
-			System.out.println("Failed to connect to database");
-		}
-	}
 	private void loadPatients() {
 		try {
 			// Fetch patients from the database
@@ -102,28 +91,6 @@ public class AdmissionController {
         }
     }
 
-    private void loadPatients() {
-        try {
-            // Fetch patients from the database
-            List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
-
-            // Create an ObservableList to store full names
-            ObservableList<String> patientNames = FXCollections.observableArrayList();
-
-            // Populate the list with full names (Firstname + Lastname)
-            for (PatientRecord patient : patients) {
-                String fullName = patient.getPatientenId() + ": " + patient.getNachname() + "," + patient.getVorname();
-                patientNames.add(fullName);
-            }
-
-            // Set the items in the ComboBox
-            selectPatient.setItems(patientNames);
-            System.out.println("Patients loaded into ComboBox.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error loading patients into ComboBox.");
-        }
-    }
 
     @FXML
     private void createCase() {
