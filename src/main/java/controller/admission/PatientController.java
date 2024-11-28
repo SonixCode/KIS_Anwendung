@@ -73,6 +73,8 @@ public class PatientController {
     @FXML
     private TextField user;
 
+    private Integer patientId;
+
 
     // Database connection details
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
@@ -81,18 +83,40 @@ public class PatientController {
 
     private DSLContext context;
 
+
+
+
+    public PatientController(int patientId) {
+        this.patientId = patientId;
+        try {
+            // Access the database connection (Singleton)
+            context = DatabaseConnection.getInstance().getContext();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed to connect to database.");
+        }
+    }
+    public PatientController() {
+
+    }
+
     /**
      * This Method get compiled before the class [objects] is compiled. It establishs the connection to the database before compiling the class
      */
     @FXML
     private void initialize() {
-        System.out.println("Initialize Patient-Tab!");
+        System.out.println("Initializing PatientController...");
         try {
-            //Access to Singleton-DSLContext
+            // Access the database connection
             context = DatabaseConnection.getInstance().getContext();
+
+            // Load patient details after FXML components are initialized
+            if (patientId != null) {
+                loadPatientDetails();
+            }
         } catch (SQLException e) {
             e.printStackTrace();
-            System.out.println("Failed to connect to database");
+            System.out.println("Failed to connect to database.");
         }
     }
 
@@ -156,39 +180,102 @@ public class PatientController {
     /**
      * the  rest of the methodes is needs to be adjusted later as well. For now only focus on creating
      */
-    @FXML
-    private void readPatients() {
-        System.out.println("Reading patients...");
 
+
+    private void loadPatientDetails() {
         try {
-            List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
-            for (PatientRecord patient : patients) {
-                System.out.println("Patient ID: " + patient.getPatientenId() + ", Name: " + patient.getVorname() + " " + patient.getNachname());
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error reading patients.");
-        }
-    }
+            // Fetch the patient's details from the database
+            PatientRecord patientRecord = context.selectFrom(Patient.PATIENT)
+                    .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
+                    .fetchOne();
 
-    @FXML
-    private void updatePatient(int patientId, String newFirstname) {
-        System.out.println("Updating patient...");
+            if (patientRecord != null) {
+                // Populate the fields with the patient's data
+                patientFirstname.setText(patientRecord.getVorname());
+                patientLastname.setText(patientRecord.getNachname());
+                if (patientRecord.getGeburtsdatum() != null) {
+                    patientBirthdate.setValue(patientRecord.getGeburtsdatum());
+                }
+                patientBirthplace.setText(patientRecord.getLand());
 
-        try {
-            PatientRecord patient = context.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(patientId));
-            if (patient != null) {
-                patient.setVorname(newFirstname);
-                patient.store();
-                System.out.println("Patient updated successfully.");
+                // Set gender
+                if ("w".equals(patientRecord.getGeschlecht())) {
+                    patientFemale.setSelected(true);
+                } else if ("m".equals(patientRecord.getGeschlecht())) {
+                    patientMale.setSelected(true);
+                } else if ("d".equals(patientRecord.getGeschlecht())) {
+                    patientDiv.setSelected(true);
+                }
+
+                patientStreet.setText(patientRecord.getStrasse());
+                patientPostcode.setText(patientRecord.getPlz());
+                patientCellphone.setText(patientRecord.getTelefon());
+                insuranceNumber.setText(patientRecord.getKrankenversichertennr());
+                patientCity.setText(patientRecord.getStadt());
+                patientCountry.setText(patientRecord.getLand());
+                user.setText(patientRecord.getNutzer() != null ? patientRecord.getNutzer().toString() : "");
+                creatorName.setText(patientRecord.getErstellername() != null ? patientRecord.getErstellername().toString() : "");
+                creationDate.setText(patientRecord.getErstellungsdatum() != null ? patientRecord.getErstellungsdatum().toString() : "");
+                Hints.setText(patientRecord.getHinweise());
+                System.out.println("Patient data loaded successfully.");
             } else {
-                System.out.println("Patient not found.");
+                System.out.println("Patient not found in the database.");
             }
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error updating patient.");
+            System.out.println("Error loading patient details.");
         }
     }
+    @FXML
+    private void savePatientChanges() {
+        System.out.println("Saving patient changes...");
+        try {
+            // Fetch the existing patient record
+            PatientRecord patientRecord = context.selectFrom(Patient.PATIENT)
+                    .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
+                    .fetchOne();
+
+            if (patientRecord != null) {
+                // Update the patient record with new values from the input fields
+                patientRecord.setVorname(patientFirstname.getText());
+                patientRecord.setNachname(patientLastname.getText());
+                if (patientBirthdate.getValue() != null) {
+                    patientRecord.setGeburtsdatum(patientBirthdate.getValue());
+                }
+                patientRecord.setLand(patientBirthplace.getText());
+
+                // Update gender
+                if (patientFemale.isSelected()) {
+                    patientRecord.setGeschlecht("w");
+                } else if (patientMale.isSelected()) {
+                    patientRecord.setGeschlecht("m");
+                } else if (patientDiv.isSelected()) {
+                    patientRecord.setGeschlecht("d");
+                }
+
+                patientRecord.setStrasse(patientStreet.getText());
+                patientRecord.setPlz(patientPostcode.getText());
+                patientRecord.setTelefon(patientCellphone.getText());
+                patientRecord.setKrankenversichertennr(insuranceNumber.getText());
+                patientRecord.setStadt(patientCity.getText());
+                patientRecord.setLand(patientCountry.getText());
+                patientRecord.setNutzer(user.getText() != null && !user.getText().isEmpty() ? Integer.valueOf(user.getText()) : null);
+                patientRecord.setErstellername(creatorName.getText() != null && !creatorName.getText().isEmpty() ? Integer.valueOf(creatorName.getText()) : null);
+                patientRecord.setErstellungsdatum(creationDate.getText() != null && !creationDate.getText().isEmpty() ? java.time.LocalDateTime.parse(creationDate.getText()) : null);
+                patientRecord.setHinweise(Hints.getText());
+
+                // Save the changes to the database
+                patientRecord.store();
+                System.out.println("Patient data updated successfully.");
+            } else {
+                System.out.println("Patient not found in the database.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error saving patient changes.");
+        }
+    }
+
 
     @FXML
     private void deletePatient(int patientId) {

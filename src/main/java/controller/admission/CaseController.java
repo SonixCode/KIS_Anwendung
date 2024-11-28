@@ -50,6 +50,8 @@ public class CaseController {
     @FXML
     private TextField caseStorniert;
 
+    private Integer patientId;
+
     // Database connection parameters
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
     private static final String DB_USER = "pmiw24ops";
@@ -57,6 +59,13 @@ public class CaseController {
 
     private DSLContext context;
 
+
+    public CaseController(int patientId) {
+        this.patientId = patientId;
+    }
+    public CaseController() {
+
+    }
     @FXML
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
@@ -91,7 +100,7 @@ public class CaseController {
 
 
             // Validate required fields
-            if (fallid == 0 || patientenid == 0 || aufnahmedatum == null || erstellername == 0) {
+            if (fallid == 0 || patientId == 0 || aufnahmedatum == null || erstellername == 0) {
                 System.out.println("Required fields are missing.");
                 return;
             }
