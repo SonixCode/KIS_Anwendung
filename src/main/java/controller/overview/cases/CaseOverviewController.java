@@ -56,7 +56,8 @@ public class CaseOverviewController implements Refreshable {
             System.out.println("Failed to connect to database");
         }
 
-        selectedPatientID = 5;
+        selectedPatientID = PatientOverviewController.getSelectedPatientID();
+        System.out.println("Selected Patient ID: " + selectedPatientID);
         fetchAndSetAll();
 
     }
@@ -82,13 +83,7 @@ public class CaseOverviewController implements Refreshable {
 
     @Override
     public void fetchAndSetAll() {
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-            System.out.println("Connection successful");
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
+
         //selectedPatientID = patientOverviewController.getSelectedPatientID();
         System.out.println("selectedPatientID: " + selectedPatientID);
         try {

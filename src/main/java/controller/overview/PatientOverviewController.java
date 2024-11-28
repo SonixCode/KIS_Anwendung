@@ -1,27 +1,41 @@
 package controller.overview;
 
 import controller.DatabaseConnection;
+import controller.MainController;
 import controller.Refreshable;
+import controller.admission.AdmissionController;
+import controller.admission.CaseController;
+import controller.admission.OPController;
+import controller.communication.CommunicationsController;
 import controller.overview.cases.CaseOverviewController;
+import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
+import util.ControllerInjection;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings("unused")
 public class PatientOverviewController implements Refreshable {
     private DSLContext context;
     private static int selectedPatientID;
     private static PatientRecord selectedPatient;
-    private CaseOverviewController caseOverviewController = new CaseOverviewController();
+    private CaseOverviewController caseOverviewController;
+    private Parent root;
 
     @FXML
     private ComboBox<?> stations;
@@ -42,7 +56,6 @@ public class PatientOverviewController implements Refreshable {
     private void initialize() {
         System.out.println("Initialize PatientOverviewController!");
         try {
-            //Access to Singleton-DSLContext
             context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -54,17 +67,17 @@ public class PatientOverviewController implements Refreshable {
 
     private void handleRowSelection(PatientRecord clickedPatient) {
         selectedPatient = clickedPatient;
-        //caseOverviewController.fetchAndSetAll();
+        caseOverviewController = new CaseOverviewController(); //hier müssten auch die FXML Sachen neu geladen werden, so ist am Ende fallID etc. = null
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
     }
 
 
     public static int getSelectedPatientID() {
-        if (selectedPatient != null) {
-            selectedPatientID = selectedPatient.getPatientenId();
+        //if (selectedPatient != null) {
+            selectedPatientID = 5; //selectedPatient.getPatientenId();
             return selectedPatientID;
-        } else
-            return 0;
+       /* } else
+            return 0;*/
     }
 
     @Override
