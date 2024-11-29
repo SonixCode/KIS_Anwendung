@@ -2,12 +2,14 @@ package controller.overview.op;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -30,6 +32,7 @@ import java.util.List;
 public class OPOverviewController implements Refreshable {
     private DSLContext context;
     private int selectedFallID;
+    private OperationRecord selectedOperation;
 
     @FXML
     private TableView<OperationRecord> opTable;
@@ -41,6 +44,8 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
     @FXML
     private TableColumn<OperationRecord, String> statustyp;
+    @FXML
+    private TableColumn<OperationRecord, String> planung;
 
     @FXML
     private void initialize() {
@@ -70,14 +75,42 @@ public class OPOverviewController implements Refreshable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+    }
+
+    @FXML
+    private void cancelOperation() {
+        if (selectedOperation == null){
+            System.out.println("Operation was null!");
+        }
+        else{
+            System.out.println("OP: " + selectedOperation.getOpId());
+            selectedOperation.setStorniert((byte) 1);
+            selectedOperation.store();
+            System.out.println("storniert: " + selectedOperation.getStorniert());
+            System.out.println("Cancel Operation!");
+        };
+    }
+
+    private void handleRowSelection(OperationRecord clickedOperation) {
+        this.setSelectedOperation(clickedOperation);
+        System.out.println("Ausgewählte OP: " + clickedOperation.getOpId());
+    }
+
+    private void setSelectedOperation(OperationRecord operation) {
+        this.selectedOperation = operation;
     }
 
 
-
     public void fetchForFall(int fallID) {
+        opTable.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                handleRowSelection(newValue);
+            }
+        });
         try {
             List<OperationRecord> op = context
-                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STATUSTYP)
+                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STATUSTYP, Operation.OPERATION.STORNIERT)
                     .from(Operation.OPERATION)
                     .where(Operation.OPERATION.FALL_ID.eq(fallID))
                     .fetchInto(OperationRecord.class);
@@ -90,6 +123,11 @@ public class OPOverviewController implements Refreshable {
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
             statustyp.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
+            planung.setCellValueFactory(cellData -> {
+                int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
+                String anzeigeWert = (wert == 0) ? "geplant" : "storniert";
+                return new SimpleStringProperty(anzeigeWert);
+            });
 
             opTable.setItems(opList);
 
