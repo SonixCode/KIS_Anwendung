@@ -18,6 +18,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import org.joda.time.DateTime;
@@ -30,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 @SuppressWarnings("unused")
-public class PatientOverviewController implements Refreshable {
+public class PatientOverviewController {
     private DSLContext context;
     private final CaseOverviewController caseOverviewController;
 
@@ -63,7 +65,6 @@ public class PatientOverviewController implements Refreshable {
             System.out.println("Failed to connect to database");
         }
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-        fetchAndSetAll();
     }
 
     private void handleRowSelection(PatientRecord clickedPatient) {
@@ -72,17 +73,27 @@ public class PatientOverviewController implements Refreshable {
     }
 
 
-    @Override
-    public void fetchAndSetAll() {
+
+    public void fetchForPatient(String station) {
+        List<PatientRecord> patients;
         opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
                 handleRowSelection(newValue);
             }
         });
         try {
-            // Fetch patients from the database
-            List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
-
+            if (station != null) {
+                // Fetch patients from the database
+                patients = context.selectDistinct(Patient.PATIENT.fields())
+                        .from(Patient.PATIENT)
+                        .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
+                        .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
+                        .where(Operation.OPERATION.STATION.eq(station))
+                        .fetchInto(PatientRecord.class);
+            }
+            else{
+                patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
+            }
             // Create an ObservableList to store PatientRecord objects
             ObservableList<PatientRecord> patientList = FXCollections.observableArrayList(patients);
 

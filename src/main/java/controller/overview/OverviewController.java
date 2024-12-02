@@ -33,6 +33,10 @@ public class OverviewController implements Refreshable {
     @FXML
     private ComboBox<String> selectStation;
 
+    public OverviewController(PatientOverviewController patientOverviewController) {
+        this.patientOverviewController = patientOverviewController;
+    }
+
     @FXML
     private void initialize() {
 
@@ -45,30 +49,54 @@ public class OverviewController implements Refreshable {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
         }
+        patientOverviewController.fetchForPatient(null);
+        selectStation.setOnAction(event -> {
+            String beforeColon;
+            String selectedStation = selectStation.getValue();
+            if (selectedStation != null) {
+                String[] parts = selectedStation.split(":");
+                beforeColon = parts[0].trim();
+            }
+            else{
+                beforeColon = null;
+            }
+            patientOverviewController.fetchForPatient(beforeColon);
+
+            if ("Alle".equals(selectedStation)) {
+                System.out.println("Keine Einschränkung: Alle Stationen werden berücksichtigt.");
+            } else {
+                System.out.println("Ausgewählte Station: " + selectedStation);
+            }
+        });
+    }
+
+    @FXML
+    private void clearSelection() {
+        selectStation.setValue(null);
+        System.out.println("ComboBox-Auswahl wurde zurückgesetzt.");
     }
 
     private void loadStations() {
         try {
-            // Fetch patients from the database
             List<StammdatenStationRecord> stationList = context.selectFrom(StammdatenStation.STAMMDATEN_STATION).fetchInto(StammdatenStationRecord.class);
 
-            // Create an ObservableList to store full names
             ObservableList<String> stationNames = FXCollections.observableArrayList();
 
-            // Populate the list with full names (Firstname + Lastname)
             for (StammdatenStationRecord station : stationList) {
                 String fullName = station.getStation()+ ": " + station.getBezeichnung();
                 stationNames.add(fullName);
             }
 
-            // Set the items in the ComboBox
             selectStation.setItems(stationNames);
+
             System.out.println("Patients loaded into ComboBox.");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error loading patients into ComboBox.");
         }
     }
+
+
 
     @Override
     public void fetchAndSetAll() {
