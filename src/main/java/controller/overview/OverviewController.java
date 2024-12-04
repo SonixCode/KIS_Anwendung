@@ -25,6 +25,8 @@ import java.util.List;
 public class OverviewController implements Refreshable {
     private DSLContext context;
     private List<PatientRecord> patients;
+    private String selectedStation;
+    private String station;
 
     @FXML
     private PatientOverviewController patientOverviewController; //line 7 in TabOverview.fxml
@@ -71,21 +73,22 @@ public class OverviewController implements Refreshable {
         filterPostOp.setSelected(false);
         filterPraeOp.setSelected(false);
         patientOverviewController.fetchForPatient(null);
+        patientOverviewController.clearTable();
         System.out.println("Reset combo-box selection and filter.");
     }
 
     private void stationSelection(){
         selectStation.setOnAction(event -> {
-            String beforeColon;
-            String selectedStation = selectStation.getValue();
+            patientOverviewController.clearTable();
+            selectedStation = selectStation.getValue();
             if (selectedStation != null) {
                 String[] parts = selectedStation.split(":");
-                beforeColon = parts[0].trim();
+                station = parts[0].trim();
             }
             else{
-                beforeColon = null;
+                station = null;
             }
-            patientOverviewController.fetchForPatient(beforeColon);
+            patientOverviewController.fetchForPatient(station);
 
             if ("Alle".equals(selectedStation)) {
                 System.out.println("Keine Einschränkung: Alle Stationen werden berücksichtigt.");
@@ -95,38 +98,44 @@ public class OverviewController implements Refreshable {
         });
     }
 
+    /*public String getSelectedStation() {
+        String station;
+        if (selectStation != null) {
+            String[] parts = selectedStation.split(":");
+            station = parts[0].trim();
+            return station;
+        }
+        else{
+            return null;
+        }
+    }*/
+
     private void filterOptions(){
         List<Integer> patientIds = patientOverviewController.getPatientIDs();
         LocalDateTime now = LocalDateTime.now();
-
         filterPostOp.setOnAction(event -> {
-            if (filterPostOp.isSelected() && !filterPraeOp.isSelected()) {                                      //TODO: mit cases vereinfachen
+            //TODO: mit cases vereinfachen
+            if (filterPostOp.isSelected() && !filterPraeOp.isSelected()){
                 patients = context.selectDistinct(Patient.PATIENT.fields())
                         .from(Patient.PATIENT)
                         .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
                         .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
                         .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter nach IDs
                         .and(Operation.OPERATION.OP_ENDE.lt(now)) // less than
+                        .and(
+                                station == null
+                                        ? Operation.OPERATION.STATION.isNotNull()
+                                        : Operation.OPERATION.STATION.eq(station)
+                        )
                         .fetchInto(PatientRecord.class);
-
                 System.out.println("Postoperative Patienten: " + patients.size());
                 patientOverviewController.fetchAndSet(patients);
+                patientOverviewController.clearTable();
             }
             if (!filterPraeOp.isSelected() && !filterPostOp.isSelected()) {
-                patientOverviewController.fetchForPatient(null);
+                patientOverviewController.fetchForPatient(station);
+                patientOverviewController.clearTable();
             }
-            /*if (!filterPraeOp.isSelected() && filterPostOp.isSelected()) {
-                patients = context.selectDistinct(Patient.PATIENT.fields())
-                        .from(Patient.PATIENT)
-                        .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
-                        .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
-                        .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter nach IDs
-                        .and(Operation.OPERATION.OP_ENDE.gt(now)) // greater than
-                        .fetchInto(PatientRecord.class);
-
-                System.out.println("Praeoperative Patienten: " + patients.size());
-                patientOverviewController.fetchAndSet(patients);
-            }*/
             if (filterPraeOp.isSelected() && filterPostOp.isSelected()) {
                 JOptionPane.showMessageDialog(null, "Bitte wähle nur einen Filter aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
             }
@@ -136,32 +145,27 @@ public class OverviewController implements Refreshable {
 
         filterPraeOp.setOnAction(event -> {
             if (filterPraeOp.isSelected() && !filterPostOp.isSelected()) {
+                patientOverviewController.clearTable();
                 patients = context.selectDistinct(Patient.PATIENT.fields())
                         .from(Patient.PATIENT)
                         .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
                         .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
                         .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter nach IDs
                         .and(Operation.OPERATION.OP_ENDE.gt(now)) // greater than
+                        .and(
+                                station == null
+                                        ? Operation.OPERATION.STATION.isNotNull()
+                                        : Operation.OPERATION.STATION.eq(station)
+                        )
                         .fetchInto(PatientRecord.class);
 
                 System.out.println("Praeoperative Patienten: " + patients.size());
+                patientOverviewController.clearTable();
                 patientOverviewController.fetchAndSet(patients);
             }
             if (!filterPraeOp.isSelected() && !filterPostOp.isSelected()) {
-                patientOverviewController.fetchForPatient(null);
+                patientOverviewController.fetchForPatient(station);
             }
-            /*if (!filterPraeOp.isSelected() && filterPostOp.isSelected()) {
-                patients = context.selectDistinct(Patient.PATIENT.fields())
-                        .from(Patient.PATIENT)
-                        .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
-                        .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
-                        .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter nach IDs
-                        .and(Operation.OPERATION.OP_ENDE.lt(now)) // less than
-                        .fetchInto(PatientRecord.class);
-
-                System.out.println("Postoperative Patienten: " + patients.size());
-                patientOverviewController.fetchAndSet(patients);
-            }*/
             if (filterPraeOp.isSelected() && filterPostOp.isSelected()) {
                 JOptionPane.showMessageDialog(null, "Bitte wähle nur einen Filter aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
             }

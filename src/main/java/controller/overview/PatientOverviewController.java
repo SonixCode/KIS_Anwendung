@@ -70,12 +70,14 @@ public class PatientOverviewController {
     private void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
+
     }
 
 
 
     public void fetchForPatient(String station) {
         List<PatientRecord> patients;
+        caseOverviewController.fetchForPatient(0);
         opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
                 handleRowSelection(newValue);
@@ -121,7 +123,13 @@ public class PatientOverviewController {
         return patientIds;
     }
 
+    public void clearTable(){
+        caseOverviewController.fetchForPatient(0);
+        caseOverviewController.clearTable();
+    }
+
     public void fetchAndSet(List<PatientRecord> patients){
+        caseOverviewController.fetchForPatient(0);
         try{
             patientList = FXCollections.observableArrayList(patients);
             opListPatients.setItems(patientList);

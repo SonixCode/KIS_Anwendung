@@ -94,11 +94,9 @@ public class CaseOverviewController implements Refreshable {
                     .from(Fall.FALL)
                     .where(Fall.FALL.PATIENTEN_ID.eq(patientID))
                     .fetchInto(FallRecord.class);
-            // Create an ObservableList to store PatientRecord objects
             ObservableList<FallRecord> caseList = FXCollections.observableArrayList(cases);
             System.out.println(caseList);
 
-            // Bind TableColumn properties
             fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
             aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
             entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
@@ -116,6 +114,10 @@ public class CaseOverviewController implements Refreshable {
                 handleRowSelection(newValue);
             }
         });
+    }
+
+    public void clearTable(){
+        opOverviewController.fetchForFall(0);
     }
 
     @Override
