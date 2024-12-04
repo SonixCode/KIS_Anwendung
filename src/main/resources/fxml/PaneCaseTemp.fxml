@@ -10,6 +10,8 @@
 <?import javafx.scene.text.Text?>
 
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.layout.HBox?>
 <AnchorPane prefHeight="684.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
     <children>
         <Button layoutX="120.0" layoutY="614.0" mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="25.0" prefWidth="106.0" text="Speichern" />

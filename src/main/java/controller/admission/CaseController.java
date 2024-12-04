@@ -8,6 +8,7 @@ import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
+import static org.jooq.impl.DSL.max;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -68,8 +69,10 @@ public class CaseController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
+
         try {
             context = DatabaseConnection.getInstance().getContext();
+            loadNextFallID();
             //loadFallIDs();
             loadPatientenIDs();
             loadStations();
@@ -78,6 +81,24 @@ public class CaseController {
         } catch (SQLException e) {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
+        }
+    }
+    /**
+     * Loads the next available case ID and places it in the input field.
+     */
+    private void loadNextFallID() {
+        try {
+            Integer maxFallId = context.select(max(Fall.FALL.FALL_ID))
+                    .from(Fall.FALL)
+                    .fetchOneInto(Integer.class);
+
+            int nextFallId = (maxFallId != null) ? maxFallId + 1 : 1;
+
+            caseFallId.setText(String.valueOf(nextFallId));
+            System.out.println("Next Fall_ID: " + nextFallId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load next Fall_ID.");
         }
     }
 
@@ -211,19 +232,24 @@ public class CaseController {
         try {
             String fallid = caseFallId.getText();
             Integer patientenid = casePatientenId.getValue();
-            LocalDateTime aufnahmedatum = caseAufnahmedatum.getValue().atTime(14, 30);
-            LocalDateTime entlassungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
+            LocalDateTime aufnahmedatum = LocalDateTime.now();
+            //LocalDateTime aufnahmedatum = caseAufnahmedatum.getValue().atTime(14, 30);
+            LocalDateTime entlassungsdatum = LocalDateTime.now();
+            //LocalDateTime entlassungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
             String station = caseStation.getValue();
             Integer erstellername = caseErstellername.getValue();
-            LocalDate erstellungsdatum = caseErstellungsdatum.getValue();
+            LocalDateTime erstellungsdatum = LocalDateTime.now();
+            //LocalDateTime erstellungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
             Integer nutzer = caseNutzer.getValue();
+            LocalDateTime aenderungsdatum = LocalDateTime.now();
+            //LocalDateTime aenderungsdatum = caseAenderungsdatum.getValue().atTime(15, 30);
             Byte geaendert = getByteFromTextField(caseGeaendert, (byte) 0);
             Byte storniert = getByteFromTextField(caseStorniert, (byte) 0);
 
-            if (fallid == null || patientenid == null || aufnahmedatum == null || erstellername == null) {
+            /*if (fallid == null || patientenid == null || aufnahmedatum == null || erstellername == null) {
                 System.out.println("Required fields are missing.");
                 return;
-            }
+            }*/
 
             FallRecord newFall = context.newRecord(Fall.FALL);
             newFall.setFallId(Integer.valueOf(fallid));
@@ -232,8 +258,9 @@ public class CaseController {
             newFall.setEntlassungsdatum(entlassungsdatum);
             newFall.setStation(station);
             newFall.setErstellername(erstellername);
-            newFall.setErstellungsdatum(erstellungsdatum.atStartOfDay());
+            newFall.setErstellungsdatum(erstellungsdatum);
             newFall.setNutzer(nutzer);
+            newFall.setAenderungsdatum(aenderungsdatum);
             newFall.setGeaendert(geaendert);
             newFall.setStorniert(storniert);
 
