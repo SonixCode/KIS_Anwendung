@@ -30,14 +30,14 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
 public class PatientOverviewController {
     private DSLContext context;
     private final CaseOverviewController caseOverviewController;
+    private ObservableList<PatientRecord> patientList;
 
-    @FXML
-    private ComboBox<?> stations;
     @FXML
     private TableView<PatientRecord> opListPatients;
     @FXML
@@ -95,7 +95,7 @@ public class PatientOverviewController {
                 patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
             }
             // Create an ObservableList to store PatientRecord objects
-            ObservableList<PatientRecord> patientList = FXCollections.observableArrayList(patients);
+            patientList = FXCollections.observableArrayList(patients);
 
             // Bind TableColumn properties
             pat_ID.setCellValueFactory(new PropertyValueFactory<>("patientenId"));
@@ -110,6 +110,26 @@ public class PatientOverviewController {
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error loading patients into ComboBox.");
+        }
+    }
+
+    public List<Integer> getPatientIDs(){
+        List<Integer> patientIds = patientList.stream()
+                .map(PatientRecord::getPatientenId)
+                .collect(Collectors.toList());
+        System.out.println("Patient IDs: " + patientIds);
+        return patientIds;
+    }
+
+    public void fetchAndSet(List<PatientRecord> patients){
+        try{
+            patientList = FXCollections.observableArrayList(patients);
+            opListPatients.setItems(patientList);
+
+            System.out.println("Daten erfolgreich in die Übersichtstabelle geladen.");}
+         catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading patients into Table.");
         }
     }
 }

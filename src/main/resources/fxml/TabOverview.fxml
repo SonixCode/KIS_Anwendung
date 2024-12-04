@@ -17,8 +17,8 @@
             </VBox.margin>
             <ComboBox fx:id="selectStation" prefWidth="150.0" promptText="Station"/>
             <Button onAction="#clearSelection" minWidth="100" mnemonicParsing="false" text="Auswahl zurücksetzen" VBox.vgrow="NEVER" />
-            <CheckBox fx:id="overviewListFilterPostOp" mnemonicParsing="false" text="Postoperativ" />
-            <CheckBox fx:id="overviewListFilterPraeOp" mnemonicParsing="false" text="Präoperativ" />
+            <CheckBox fx:id="filterPostOp" mnemonicParsing="false" text="Postoperativ" />
+            <CheckBox fx:id="filterPraeOp" mnemonicParsing="false" text="Präoperativ" />
          </HBox>
          <HBox alignment="CENTER" spacing="15.0">
             <fx:include fx:id="patientOverview" source="overview/PanePatientOverview.fxml" />

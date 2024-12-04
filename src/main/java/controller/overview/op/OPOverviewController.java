@@ -23,6 +23,7 @@ import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -81,14 +82,20 @@ public class OPOverviewController implements Refreshable {
     @FXML
     private void cancelOperation() {
         if (selectedOperation == null){
-            System.out.println("Operation was null!");
+            JOptionPane.showMessageDialog(null, "Bitte wähle einen Fall aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
         }
         else{
-            System.out.println("OP: " + selectedOperation.getOpId());
-            selectedOperation.setStorniert((byte) 1);
-            selectedOperation.store();
-            System.out.println("storniert: " + selectedOperation.getStorniert());
-            System.out.println("Cancel Operation!");
+            if (selectedOperation.getStorniert() == 0) {
+                System.out.println("OP: " + selectedOperation.getOpId());
+                selectedOperation.setStorniert((byte) 1);
+                selectedOperation.store();
+                System.out.println("storniert: " + selectedOperation.getStorniert());
+                System.out.println("Cancel Operation!");
+            }
+            else{
+                JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+            };
+
         };
     }
 
