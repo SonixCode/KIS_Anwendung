@@ -46,52 +46,52 @@ public class LoginController {
 
     public void initialize() {
         System.out.println("Initialize Login-Tab!");
-        //getPersonalData();
-
+        getPersonalData();
     }
 
 
     public List<StammdatenPersonalRecord> getPersonalData() {
-        personalIDs = context.selectDistinct(StammdatenPersonal.STAMMDATEN_PERSONAL)
+        personalIDs = context.selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
                 .fetchInto(StammdatenPersonalRecord.class);
+        System.out.println(personalIDs);
         return personalIDs;
     }
 
     public void setLoginButton() {
         try {
-            //for (StammdatenPersonalRecord personalID : personalIDs) {
-            // if (usernameField.getText().equals(Integer.toString(personalID.getPersonalId()))) {
+            for (StammdatenPersonalRecord personalID : personalIDs) {
+                if (usernameField.getText().equals(Integer.toString(personalID.getPersonalId())) && passwordField.getText().equals(Integer.toString(personalID.getPasswort()))) {
 
-            OPOverviewController opOverviewController = new OPOverviewController(context);
-            CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
-            PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
-            Map<Class<?>, Supplier<Object>> map = new HashMap<>();
-            map.put(MainController.class, () -> new MainController(context));
-            map.put(AdmissionController.class, () -> new AdmissionController(context));
-            map.put(CaseController.class, () -> new CaseController(context));
-            map.put(OPController.class, () -> new OPController(context));
-            map.put(PatientController.class, () -> new PatientController(context));
-            map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
-            map.put(PatientOverviewController.class, () -> patientOverviewController);
-            map.put(CaseOverviewController.class, () -> caseOverviewController);
-            map.put(OPOverviewController.class, () -> opOverviewController);
-            map.put(CommunicationsController.class, () -> new CommunicationsController(context));
-            map.put(ProcedureController.class, () -> new ProcedureController(context));
-            map.put(DiagnosisController.class, () -> new DiagnosisController(context));
-
-
-            Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
-                    map
-            );
+                    OPOverviewController opOverviewController = new OPOverviewController(context);
+                    CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
+                    PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
+                    Map<Class<?>, Supplier<Object>> map = new HashMap<>();
+                    map.put(MainController.class, () -> new MainController(context));
+                    map.put(AdmissionController.class, () -> new AdmissionController(context));
+                    map.put(CaseController.class, () -> new CaseController(context));
+                    map.put(OPController.class, () -> new OPController(context));
+                    map.put(PatientController.class, () -> new PatientController(context));
+                    map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
+                    map.put(PatientOverviewController.class, () -> patientOverviewController);
+                    map.put(CaseOverviewController.class, () -> caseOverviewController);
+                    map.put(OPOverviewController.class, () -> opOverviewController);
+                    map.put(CommunicationsController.class, () -> new CommunicationsController(context));
+                    map.put(ProcedureController.class, () -> new ProcedureController(context));
+                    map.put(DiagnosisController.class, () -> new DiagnosisController(context));
 
 
-            Stage stage = (Stage) usernameField.getScene().getWindow();
+                    Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
+                            map
+                    );
 
-            // Neue Szene setzen
-            stage.setScene(new Scene(root));
-            stage.setTitle("Hauptseite");
-            // }
-            //}
+
+                    Stage stage = (Stage) usernameField.getScene().getWindow();
+
+                    // Neue Szene setzen
+                    stage.setScene(new Scene(root));
+                    stage.setTitle("Hauptseite");
+                }
+            }
 
         } catch (IOException e) {
             e.printStackTrace();

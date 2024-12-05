@@ -125,6 +125,10 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
      */
     public final TableField<StammdatenPersonalRecord, String> FACHRICHTUNG_KURZ = createField(DSL.name("Fachrichtung_kurz"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
+    public final TableField<StammdatenPersonalRecord, Integer> PASSWORT = createField(DSL.name("Passwort"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+
+
+
     private StammdatenPersonal(Name alias, Table<StammdatenPersonalRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
