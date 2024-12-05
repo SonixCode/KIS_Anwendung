@@ -49,21 +49,20 @@ public class ProcedureController {
     /**
      Open connection to the Database
      */
+     public  ProcedureController(DSLContext context){
+         this.context = context;
+
+     }
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-            loadNextProzedurID();
-            loadOpIds();
-            loadOpsCodes();
-            loadDurchgefuehrtVon();
-            loadErstellername();
-            loadNutzer();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
+        loadNextProzedurID();
+        loadOpIds();
+        loadOpsCodes();
+        loadDurchgefuehrtVon();
+        loadErstellername();
+        loadNutzer();
+
     }
 
     private void loadNextProzedurID() {

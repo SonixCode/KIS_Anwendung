@@ -6,14 +6,19 @@ import ca.uhn.hl7v2.app.Connection;
 import ca.uhn.hl7v2.app.Initiator;
 import ca.uhn.hl7v2.model.v26.message.BAR_P05;
 import ca.uhn.hl7v2.parser.PipeParser;
-import controller.DatabaseConnection;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 
+import java.util.List;
+
 public class CommunicationsController {
+
+    private DSLContext context;
 
     @FXML
     private TextField communicationsIpAddress; // Field for target address
@@ -25,24 +30,15 @@ public class CommunicationsController {
     private TableView<?> ts;
 
     public CommunicationsController(DSLContext context) {
+        this.context = context;
     }
 
     @FXML
 	private void initialize() {
-    	System.out.println("Initialize Communications-Tab!");        
-    }	
-	
-    @FXML
-    private void initialize() {
-        System.out.println("Initialize Communications-Tab!");
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-            loadPatients();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database.");
-        }
+    	System.out.println("Initialize Communications-Tab!");
+        loadPatients();
     }
+
 
     /**
      * Load patients from the database into the ComboBox.
@@ -162,6 +158,6 @@ public class CommunicationsController {
      */
     private void addMessageToTable(String messageContent) {
         MessageLog log = new MessageLog(messageContent, java.time.LocalDateTime.now().toString());
-        ts.getItems().add(log);
+       // ts.getItems().add(log); TODO
     }
 }

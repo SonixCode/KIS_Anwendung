@@ -52,7 +52,7 @@ public class CaseController {
     public CaseController(int patientId, DSLContext context) {
         this.patientId = patientId;
     }
-    public CaseController(DSLContext context) {
+    public CaseController(DSLContext context) {}
 
     /**
      * Default constructor.
