@@ -74,6 +74,7 @@ public class PatientController {
     private TextField user;
 
     private Integer patientId;
+    private AdmissionController admissionController;
 
 
     // Database connection details
@@ -86,8 +87,10 @@ public class PatientController {
 
 
 
-    public PatientController(int patientId) {
+    public PatientController(int patientId, AdmissionController admissionController) {
         this.patientId = patientId;
+        this.admissionController = admissionController;
+
         try {
             // Access the database connection (Singleton)
             context = DatabaseConnection.getInstance().getContext();
@@ -130,50 +133,55 @@ public class PatientController {
      */
     @FXML
     private void createPatient() {
-        System.out.println("Creating patient!");
+        if (patientId == null) { // wenn eine PatId nicht vorhanden ist --> erstellen neues Record
 
-        try {
-            String firstname = patientFirstname.getText();
-            String lastname = patientLastname.getText();
-            LocalDate birthdate = patientBirthdate.getValue();
-            String birthplace = patientBirthplace.getText();
-            String street = patientStreet.getText();
-            String postcode = patientPostcode.getText();
-            String cellphone = patientCellphone.getText();
-            String geschlechtId = null;
+            System.out.println("Creating patient!");
+            try {
+                String firstname = patientFirstname.getText();
+                String lastname = patientLastname.getText();
+                LocalDate birthdate = patientBirthdate.getValue();
+                String birthplace = patientBirthplace.getText();
+                String street = patientStreet.getText();
+                String postcode = patientPostcode.getText();
+                String cellphone = patientCellphone.getText();
+                String geschlechtId = null;
 
-            if (patientMale.isSelected()) {
-                geschlechtId = "m";
-            } else if (patientFemale.isSelected()) {
-                geschlechtId = "w";
-            } else if (patientDiv.isSelected()) {
-                geschlechtId = "d";
+                if (patientMale.isSelected()) {
+                    geschlechtId = "m";
+                } else if (patientFemale.isSelected()) {
+                    geschlechtId = "w";
+                } else if (patientDiv.isSelected()) {
+                    geschlechtId = "d";
+                }
+
+                if (geschlechtId == null) {
+                    throw new IllegalArgumentException("Invalid gender selection.");
+                }
+                // create a new row in the Dataset with the saved vlues
+                PatientRecord newPatient = context.newRecord(Patient.PATIENT);
+                newPatient.setVorname(firstname);
+                newPatient.setNachname(lastname);
+                newPatient.setGeburtsdatum(birthdate);
+                newPatient.setStadt(birthplace);
+                newPatient.setStrasse(street);
+                newPatient.setPlz(postcode);
+                newPatient.setTelefon(cellphone);
+                newPatient.setGeschlecht(geschlechtId);
+                // static value herer
+                newPatient.setErstellername(101040);
+                // store the row in the database
+                newPatient.store();
+                System.out.println("Patient created successfully.");
+                // Close the stage
+                Stage stage = (Stage) patientFirstname.getScene().getWindow();
+                stage.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.out.println("Error creating patient.");
             }
-
-            if (geschlechtId == null) {
-                throw new IllegalArgumentException("Invalid gender selection.");
-            }
-            // create a new row in the Dataset with the saved vlues
-            PatientRecord newPatient = context.newRecord(Patient.PATIENT);
-            newPatient.setVorname(firstname);
-            newPatient.setNachname(lastname);
-            newPatient.setGeburtsdatum(birthdate);
-            newPatient.setStadt(birthplace);
-            newPatient.setStrasse(street);
-            newPatient.setPlz(postcode);
-            newPatient.setTelefon(cellphone);
-            newPatient.setGeschlecht(geschlechtId);
-            // static value herer
-            newPatient.setErstellername(101040);
-            // store the row in the database
-            newPatient.store();
-            System.out.println("Patient created successfully.");
-            // Close the stage
-            Stage stage = (Stage) patientFirstname.getScene().getWindow();
-            stage.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error creating patient.");
+        }
+        else {
+            savePatientChanges(); // save changes if only data edited
         }
     }
 
@@ -235,7 +243,7 @@ public class PatientController {
                     .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
                     .fetchOne();
 
-            if (patientRecord != null) {
+            if (patientRecord != null && patientId != null) {
                 // Update the patient record with new values from the input fields
                 patientRecord.setVorname(patientFirstname.getText());
                 patientRecord.setNachname(patientLastname.getText());
@@ -266,6 +274,9 @@ public class PatientController {
 
                 // Save the changes to the database
                 patientRecord.store();
+                //update the GUI
+                admissionController.loadPatients();
+                // TODO:update the gui with the loadpatient method from the AdmissionController
                 System.out.println("Patient data updated successfully.");
             } else {
                 System.out.println("Patient not found in the database.");

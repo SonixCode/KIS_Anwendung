@@ -53,7 +53,7 @@ public class AdmissionController {
     private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
 
 
-	private void loadPatients() {
+	public void loadPatients() {
 		try {
             selectPatient.setText(patExample -> patExample.id()+ ": " +  patExample.vorname() + " " + patExample.nachname());
 
@@ -150,12 +150,8 @@ public class AdmissionController {
                 return;
             }
 
-            // Extract Patient_ID from the selected item (e.g., "ID: Lastname, Firstname")
-           // Integer patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
-
-            // Load the patient editing window, passing the selected Patient_ID
             root = ControllerInjection.load("/fxml/PanePatient.fxml",
-                    PatientController.class, () -> new PatientController(selectedPatient.id())); // Pass Patient_ID to PatientController
+                    PatientController.class, () -> new PatientController(selectedPatient.id(), this )); // Pass Patient_ID to PatientController
 
             Stage stage = new Stage();
             stage.setTitle("Edit Patient");
