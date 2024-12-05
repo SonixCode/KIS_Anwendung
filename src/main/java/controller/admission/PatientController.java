@@ -77,27 +77,21 @@ public class PatientController {
 
 
     // Database connection details
-    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
-    private static final String DB_USER = "pmiw24ops";
-    private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
+    //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
+    //private static final String DB_USER = "pmiw24ops";
+    //private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
 
     private DSLContext context;
 
 
 
 
-    public PatientController(int patientId) {
+    public PatientController(int patientId, DSLContext context) {
         this.patientId = patientId;
-        try {
-            // Access the database connection (Singleton)
-            context = DatabaseConnection.getInstance().getContext();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database.");
-        }
+        this.context = context;
     }
-    public PatientController() {
-
+    public PatientController(DSLContext context) {
+        this.context = context;
     }
 
     /**
@@ -106,17 +100,9 @@ public class PatientController {
     @FXML
     private void initialize() {
         System.out.println("Initializing PatientController...");
-        try {
-            // Access the database connection
-            context = DatabaseConnection.getInstance().getContext();
 
-            // Load patient details after FXML components are initialized
-            if (patientId != null) {
-                loadPatientDetails();
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database.");
+        if (patientId != null) {
+            loadPatientDetails();
         }
     }
 

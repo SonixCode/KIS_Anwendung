@@ -26,8 +26,8 @@ import java.util.Map;
 
 @SuppressWarnings({"Convert2MethodRef", "FieldCanBeLocal"})
 public class AdmissionController {
-
     private DSLContext context;
+
 
     private Parent root;
 
@@ -47,12 +47,16 @@ public class AdmissionController {
     private OPController opController; //line 26-27 in TabAdmission.fxml
 
     // Database connection details
-    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
-    private static final String DB_USER = "pmiw24ops";
-    private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
+    //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01"; //TODO: soll rausgelöscht werden
+    //private static final String DB_USER = "pmiw24ops";
+    //private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
 
 
-	private void loadPatients() {
+    public AdmissionController(DSLContext context) {
+        this.context = context;
+    }
+
+    private void loadPatients() {
 		try {
 			// Fetch patients from the database
 			List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
@@ -77,18 +81,7 @@ public class AdmissionController {
     @FXML
     private void initialize() {
         System.out.println("Initialize Admission-Tab!");
-        try {
-            // Establish database connection and initialize DSLContext
-            Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            context = DSL.using(conn, SQLDialect.MARIADB);
-            System.out.println("Database connection established successfully.");
-
-            // Populate the ComboBox with patient data
-            loadPatients();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to establish database connection.");
-        }
+        loadPatients();
     }
 
 
@@ -109,7 +102,7 @@ public class AdmissionController {
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(patientId))
+                    Map.of(CaseController.class, () -> new CaseController(patientId, context))
 			); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall/OP");
@@ -128,7 +121,7 @@ public class AdmissionController {
         System.out.println("Diagnose Window!");
         try {
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-                    PatientController.class, () -> new PatientController());
+                    PatientController.class, () -> new PatientController(context));
             Stage stage = new Stage();
             stage.setTitle("Diagnose");
             stage.setScene(new Scene(root));
@@ -154,7 +147,7 @@ public class AdmissionController {
 
             // Load the patient editing window, passing the selected Patient_ID
             root = ControllerInjection.load("/fxml/PanePatient.fxml",
-                    PatientController.class, () -> new PatientController(patientId)); // Pass Patient_ID to PatientController
+                    PatientController.class, () -> new PatientController(patientId, context)); // Pass Patient_ID to PatientController
 
             Stage stage = new Stage();
             stage.setTitle("Edit Patient");

@@ -11,12 +11,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import model.db.jooq.tables.Patient;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
-
-import java.sql.SQLException;
-import java.util.List;
 
 public class CommunicationsController {
 
@@ -27,13 +22,16 @@ public class CommunicationsController {
     @FXML
     private ComboBox<String> communicationsObject; // Dropdown for selecting patients
     @FXML
-    private TableView<MessageLog> ts;          // Table for displaying messages
+    private TableView<?> ts;
 
-    private DSLContext context;
+    public CommunicationsController(DSLContext context) {
+    }
 
-    /**
-     * Initialize the communications tab, connect to the database, and load patients.
-     */
+    @FXML
+	private void initialize() {
+    	System.out.println("Initialize Communications-Tab!");        
+    }	
+	
     @FXML
     private void initialize() {
         System.out.println("Initialize Communications-Tab!");

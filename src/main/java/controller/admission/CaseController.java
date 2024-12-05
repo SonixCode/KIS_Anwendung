@@ -48,14 +48,11 @@ public class CaseController {
 
     private DSLContext context;
 
-    /**
-     * Constructor that initializes the controller with a patient ID.
-     *
-     * @param patientId The ID of the patient.
-     */
-    public CaseController(int patientId) {
+
+    public CaseController(int patientId, DSLContext context) {
         this.patientId = patientId;
     }
+    public CaseController(DSLContext context) {
 
     /**
      * Default constructor.
