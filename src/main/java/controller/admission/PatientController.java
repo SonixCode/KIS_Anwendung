@@ -291,6 +291,5 @@ public class PatientController {
             System.out.println("Error saving patient changes.");
         }
     }
-
 }
 

@@ -65,6 +65,10 @@ public class PatientOverviewController implements Refreshable {
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         fetchAndSetAll();
     }
+    @FXML
+    void OverviewPat() {
+
+    }
 
     private void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());

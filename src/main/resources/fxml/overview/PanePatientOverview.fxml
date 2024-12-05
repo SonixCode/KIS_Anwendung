@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Button?>
 
-<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.PatientOverviewController">
+<Pane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.PatientOverviewController">
     <VBox alignment="CENTER" spacing="15.0">
         <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="400.0" prefWidth="420.0">
             <columns>
@@ -21,7 +19,7 @@
         </TableView>
         <HBox alignment="CENTER" layoutY="370.0" prefWidth=".0" spacing="45.0">
             <children>
-                <Button fx:id="pat_editing" minWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
+                <Button fx:id="pat_editing" minWidth="100" mnemonicParsing="false" onAction="#OverviewPat" text="Bearbeiten" HBox.hgrow="ALWAYS" />
             </children>
         </HBox>
     </VBox>
