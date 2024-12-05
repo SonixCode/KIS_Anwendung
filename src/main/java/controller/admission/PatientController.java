@@ -276,24 +276,5 @@ public class PatientController {
         }
     }
 
-
-    @FXML
-    private void deletePatient(int patientId) {
-        System.out.println("Deleting patient...");
-
-        try {
-            int rowsDeleted = context.deleteFrom(Patient.PATIENT)
-                    .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
-                    .execute();
-            if (rowsDeleted > 0) {
-                System.out.println("Patient deleted successfully.");
-            } else {
-                System.out.println("Patient not found.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error deleting patient.");
-        }
-    }
 }
 
