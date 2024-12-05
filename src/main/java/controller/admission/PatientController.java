@@ -182,6 +182,8 @@ public class PatientController {
         }
         else {
             savePatientChanges(); // save changes if only data edited
+            Stage stage = (Stage) patientFirstname.getScene().getWindow();
+            stage.close();
         }
     }
 
@@ -277,6 +279,9 @@ public class PatientController {
                 //update the GUI
                 admissionController.loadPatients();
                 // TODO:update the gui with the loadpatient method from the AdmissionController
+                // Close the stage
+                Stage stage = (Stage) patientFirstname.getScene().getWindow();
+                stage.close();
                 System.out.println("Patient data updated successfully.");
             } else {
                 System.out.println("Patient not found in the database.");
