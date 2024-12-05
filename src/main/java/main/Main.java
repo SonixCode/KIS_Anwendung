@@ -1,6 +1,8 @@
 package main;
 
 import atlantafx.base.theme.*;
+import controller.DatabaseConnection;
+import controller.LoginController;
 import controller.MainController;
 import controller.admission.AdmissionController;
 import controller.admission.CaseController;
@@ -14,15 +16,21 @@ import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import java.sql.SQLException;
 import java.util.Map;
 
 
 @SuppressWarnings("Convert2MethodRef")
 public class Main extends Application {
-
+    public DSLContext context;
     private Parent root;
+    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
+    private static final String DB_USER = "pmiw24ops";
+    private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
+
 
     public static void main(String[] args) {
         Application.launch(Main.class, args);
@@ -30,25 +38,18 @@ public class Main extends Application {
 
     @Override
     public void init() throws Exception {
-        OPOverviewController opOverviewController = new OPOverviewController();
-        CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController);
-        PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController);
+        try {
+            context = DatabaseConnection.getInstance().getContext();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed to connect to database");
+        }
 
-        root = ControllerInjection.load("/fxml/MainForm.fxml",
+
+        root = ControllerInjection.load("/fxml/LoginForm.fxml",
                 Map.of(
-                        MainController.class, () -> new MainController(),
-                        AdmissionController.class, () -> new AdmissionController(),
-                        CaseController.class, () -> new CaseController(),
-                        OPController.class, () -> new OPController(),
+                        LoginController.class, () -> new LoginController(context)
 
-                        OverviewController.class, () -> new OverviewController(patientOverviewController),
-
-
-                        PatientOverviewController.class, () -> patientOverviewController,
-                        CaseOverviewController.class, () -> caseOverviewController,
-                        OPOverviewController.class, () -> opOverviewController,
-
-                        CommunicationsController.class, () -> new CommunicationsController()
                 )
         );
 

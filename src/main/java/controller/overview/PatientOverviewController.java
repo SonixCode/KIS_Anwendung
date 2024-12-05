@@ -1,35 +1,21 @@
 package controller.overview;
 
 import controller.DatabaseConnection;
-import controller.MainController;
-import controller.Refreshable;
-import controller.admission.AdmissionController;
-import controller.admission.CaseController;
-import controller.admission.OPController;
-import controller.communication.CommunicationsController;
 import controller.overview.cases.CaseOverviewController;
-import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
-import util.ControllerInjection;
 
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
@@ -51,19 +37,14 @@ public class PatientOverviewController {
     @FXML
     private CheckBox opListFilterPostOp;
 
-    public PatientOverviewController(CaseOverviewController caseOverviewController) {
+    public PatientOverviewController(CaseOverviewController caseOverviewController, DSLContext context) {
         this.caseOverviewController = caseOverviewController;
+        this.context = context;
     }
 
     @FXML
     private void initialize() {
         System.out.println("Initialize PatientOverviewController!");
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
 

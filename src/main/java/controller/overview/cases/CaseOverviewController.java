@@ -2,7 +2,6 @@ package controller.overview.cases;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
-import controller.overview.PatientOverviewController;
 import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,10 +16,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.FallRecord;
-import model.db.jooq.tables.records.PatientRecord;
-import org.joda.time.DateTime;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
@@ -45,21 +41,15 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private Button btnDiag;
 
-    public CaseOverviewController(OPOverviewController opOverviewController) {
+    public CaseOverviewController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
+        this.context = context;
     }
 
 
     @FXML
     private void initialize() {
         System.out.println("Initialize CasesOverviewController!");
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-            System.out.println("Connection successful");
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
         caseOPTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
     }

@@ -48,18 +48,13 @@ public class OPOverviewController implements Refreshable {
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
+    public OPOverviewController(DSLContext context) {
+        this.context = context;
+    }
+
     @FXML
     private void initialize() {
         System.out.println("Initialize OpOverviewController!");
-        try {
-            context = DatabaseConnection.getInstance().getContext();
-            System.out.println("Connection successful");
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
-
-
     }
 
     @FXML

@@ -52,30 +52,19 @@ public class CaseController {
 
     private Integer patientId;
 
-    // Database connection parameters
-    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
-    private static final String DB_USER = "pmiw24ops";
-    private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
-
     private DSLContext context;
 
 
-    public CaseController(int patientId) {
+    public CaseController(int patientId, DSLContext context) {
         this.patientId = patientId;
     }
-    public CaseController() {
+    public CaseController(DSLContext context) {
 
     }
     @FXML
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
-        try {
-            //Access to Singleton-DSLContext
-            context = DatabaseConnection.getInstance().getContext();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
+
     }
 
     /**

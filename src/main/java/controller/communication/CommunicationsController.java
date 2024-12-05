@@ -3,6 +3,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import org.jooq.DSLContext;
 
 @SuppressWarnings("unused")
 public class CommunicationsController {
@@ -15,8 +16,11 @@ public class CommunicationsController {
     private ComboBox<?> communicationsObject;
     @FXML
     private TableView<?> ts;
-    
-	@FXML
+
+    public CommunicationsController(DSLContext context) {
+    }
+
+    @FXML
 	private void initialize() {
     	System.out.println("Initialize Communications-Tab!");        
     }	
