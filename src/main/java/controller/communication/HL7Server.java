@@ -1,0 +1,36 @@
+package controller.communication;
+
+import ca.uhn.hl7v2.DefaultHapiContext;
+import ca.uhn.hl7v2.HapiContext;
+import ca.uhn.hl7v2.app.HL7Service;
+import org.jooq.DSLContext;
+import controller.DatabaseConnection;
+
+public class HL7Server {
+
+    public static void main(String[] args) {
+        try {
+            // Create the HAPI context
+            HapiContext hapiContext = new DefaultHapiContext();
+
+            // Start the HL7 server on port 1010
+            HL7Service server = hapiContext.newServer(1010, false);
+
+            // Get the database context using JOOQ
+            DSLContext dslContext = DatabaseConnection.getInstance().getContext();
+
+            // Register the handler for ADT A01 messages
+            server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext));
+
+            // Register the handler for BAR P05 messages
+            server.registerApplication("BAR", "P05", new BARMessageSender(dslContext));
+
+            // Start the server and keep it running
+            server.startAndWait();
+
+            System.out.println("HL7 Server started on port 1010...");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
