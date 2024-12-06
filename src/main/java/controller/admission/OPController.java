@@ -69,13 +69,11 @@ public class OPController /*implements EditController<POJO>*/ {
     private TextField OP_bericht;
 
 
-
-    // Database connection details
-    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
-    private static final String DB_USER = "pmiw24ops";
-    private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
-
     private DSLContext context;
+
+    public OPController(DSLContext context) {
+        this.context = context;
+    }
 
 
     /**
@@ -83,21 +81,14 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-    	try {
-            //Access to Singleton-DSLContext
-            context = DatabaseConnection.getInstance().getContext();
-            //Fall-IDs for the ComboBox
-            loadFallIDs();
-            //Stationen for the ComboBox
-            loadStations();
-            //Statustypen for ComboBox
-            loadStatustyp();
 
+        //Fall-IDs for the ComboBox
+        loadFallIDs();
+        //Stationen for the ComboBox
+        loadStations();
+        //Statustypen for ComboBox
+        loadStatustyp();
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database");
-        }
 	}
 
     /**

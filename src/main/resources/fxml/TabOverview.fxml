@@ -7,17 +7,19 @@
 <?import javafx.geometry.Insets?>
 
 <?import javafx.scene.control.CheckBox?>
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="476.0" prefWidth="1156.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.OverviewController">
+<?import javafx.scene.control.Button?>
+<?import util.DBComboBox?>
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="476.0" prefWidth="1156.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.OverviewController">
    <children>
       <VBox alignment="TOP_LEFT" spacing="15.0">
          <HBox alignment="CENTER_LEFT" spacing="15.0">
             <VBox.margin>
                <Insets top="15.0" right="0.0" bottom="0.0" left="15.0" />
             </VBox.margin>
-            <ComboBox fx:id="stations" prefWidth="150.0" promptText="Station"/>
-            <CheckBox fx:id="overviewListFilterambulant" mnemonicParsing="false" text="Ambulant" />
-            <CheckBox fx:id="overviewListFilterstationär" mnemonicParsing="false" text="Stationär" />
-            <CheckBox fx:id="overviewListFilterPostOp" mnemonicParsing="false" text="Entlassen (KIS)" />
+            <DBComboBox fx:id="selectStation" prefWidth="150.0" promptText="Station"/>
+            <Button onAction="#clearSelection" minWidth="100" mnemonicParsing="false" text="Auswahl zurücksetzen" VBox.vgrow="NEVER" />
+            <CheckBox fx:id="filterPostOp" mnemonicParsing="false" text="Postoperativ" />
+            <CheckBox fx:id="filterPraeOp" mnemonicParsing="false" text="Präoperativ" />
          </HBox>
          <HBox alignment="CENTER" spacing="15.0">
             <fx:include fx:id="patientOverview" source="overview/PanePatientOverview.fxml" />

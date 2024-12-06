@@ -15,11 +15,13 @@
                 <TableColumn fx:id="vorbereitungsbeginn" prefWidth="170.0" text="Vorbereitungsbeginn" />
                 <TableColumn fx:id="opEnde" prefWidth="150.0" text="OP-Ende" />
                 <TableColumn fx:id="statustyp" prefWidth="70.0" text="Status" />
+                <TableColumn fx:id="planung" prefWidth="70.0" text="Planung" />
             </columns>
         </TableView>
         <HBox alignment="CENTER"  layoutY="370.0" prefWidth="390.0" spacing="45.0">
             <children>
                 <Button fx:id="op_editing" minWidth="100" maxWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
+                <Button fx:id="op_cancel" onAction="#cancelOperation" minWidth="100" maxWidth="100" mnemonicParsing="false" text="Stornieren" HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnProc" minWidth="100" mnemonicParsing="false" onAction="#createAndShowProcedureWindow" text="Prozeduren" HBox.hgrow="ALWAYS" />
             </children>
         </HBox>

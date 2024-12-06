@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="controller.LoginController" spacing="10" alignment="CENTER" style="-fx-padding: 20;">
+    <!-- Titel der Login-Seite -->
+    <Label text="Login" style="-fx-font-size: 20; -fx-font-weight: bold;" />
+
+    <!-- Benutzername -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Personal_ID:" minWidth="100" />
+        <TextField fx:id="usernameField" promptText="Gib 101040 ein!" />
+    </HBox>
+
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Passwort:" minWidth="100" />
+        <PasswordField fx:id="passwordField" promptText="Gib 1 ein!" />
+    </HBox>
+
+
+    <!-- Login-Button -->
+    <Button text="Login" fx:id="loginButton" onAction="#setLoginButton" style="-fx-padding: 10; -fx-font-size: 14;" />
+
+    <!-- Abstände hinzufügen -->
+    <VBox.margin>
+        <Insets top="10" />
+    </VBox.margin>
+</VBox>

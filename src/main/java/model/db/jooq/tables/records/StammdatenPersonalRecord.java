@@ -202,6 +202,12 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
         return (String) get(12);
     }
 
+
+    public Integer getPasswort() {
+        return (Integer) get(13);
+    }
+
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
