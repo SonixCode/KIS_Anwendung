@@ -202,11 +202,19 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
         return (String) get(12);
     }
 
+    /**
+     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Passwort</code>.
+     */
+    public void setPasswort(Integer value) {
+        set(13, value);
+    }
 
+    /**
+     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Passwort</code>.
+     */
     public Integer getPasswort() {
         return (Integer) get(13);
     }
-
 
     // -------------------------------------------------------------------------
     // Primary key information
@@ -231,7 +239,7 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
     /**
      * Create a detached, initialised StammdatenPersonalRecord
      */
-    public StammdatenPersonalRecord(Integer personalId, String nachname, String vorname, String titel, String anrede, String strasse, String strasse2, String land, String plz, String stadt, String telefon, String fachrichtung, String fachrichtungKurz) {
+    public StammdatenPersonalRecord(Integer personalId, String nachname, String vorname, String titel, String anrede, String strasse, String strasse2, String land, String plz, String stadt, String telefon, String fachrichtung, String fachrichtungKurz, Integer passwort) {
         super(StammdatenPersonal.STAMMDATEN_PERSONAL);
 
         setPersonalId(personalId);
@@ -247,6 +255,7 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
         setTelefon(telefon);
         setFachrichtung(fachrichtung);
         setFachrichtungKurz(fachrichtungKurz);
+        setPasswort(passwort);
         resetChangedOnNotNull();
     }
 }

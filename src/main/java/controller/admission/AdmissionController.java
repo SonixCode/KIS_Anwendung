@@ -58,7 +58,7 @@ public class AdmissionController {
         this.context = context;
     }
 
-    private void loadPatients() {
+    public void loadPatients() {
 		try {
             selectPatient.setText(patExample -> patExample.id()+ ": " +  patExample.vorname() + " " + patExample.nachname());
 
@@ -104,7 +104,7 @@ public class AdmissionController {
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context)))
+                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context))
 
 			); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
