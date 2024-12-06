@@ -14,6 +14,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
+import util.DBComboBox;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -32,7 +33,7 @@ public class AdmissionController {
     private Parent root;
 
     @FXML
-    private ComboBox<String> selectPatient;
+    private DBComboBox<PatExample> selectPatient;
 
     /**
      * For KIS System
@@ -52,22 +53,23 @@ public class AdmissionController {
     //private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
 
 
+
     public AdmissionController(DSLContext context) {
         this.context = context;
     }
 
     private void loadPatients() {
 		try {
+            selectPatient.setText(patExample -> patExample.id()+ ": " +  patExample.vorname() + " " + patExample.nachname());
+
 			// Fetch patients from the database
 			List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
 
 			// Create an ObservableList to store full names
-			ObservableList<String> patientNames = FXCollections.observableArrayList();
+			ObservableList<PatExample> patientNames = FXCollections.observableArrayList();
 
-			// Populate the list with full names (Firstname + Lastname)
 			for (PatientRecord patient : patients) {
-				String fullName = patient.getPatientenId()+ ": " + patient.getNachname()+ ", " + patient.getVorname();
-				patientNames.add(fullName);
+				patientNames.add(new PatExample(patient.getPatientenId(),patient.getVorname(), patient.getNachname()));
 			}
 
 			// Set the items in the ComboBox
@@ -91,18 +93,19 @@ public class AdmissionController {
 
         try {
             // Get the selected patient from the ComboBox
-            String selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
+            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
             if (selectedPatient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
 
             // Extract the patient ID from the selected item (format: "ID: Lastname,Firstname")
-            int patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
+           // int patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(patientId, context))
+                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context)))
+
 			); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall/OP");
@@ -136,18 +139,16 @@ public class AdmissionController {
 
         try {
             // Get the selected patient from the ComboBox
-            String selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
+            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
             if (selectedPatient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
 
-            // Extract Patient_ID from the selected item (e.g., "ID: Lastname, Firstname")
-            Integer patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
-
-            // Load the patient editing window, passing the selected Patient_ID
             root = ControllerInjection.load("/fxml/PanePatient.fxml",
-                    PatientController.class, () -> new PatientController(patientId, context)); // Pass Patient_ID to PatientController
+
+                    PatientController.class, () -> new PatientController(selectedPatient.id(), this, context )); // Pass Patient_ID to PatientController
+
 
             Stage stage = new Stage();
             stage.setTitle("Edit Patient");

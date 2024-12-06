@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Text?>
 
+<?import util.DBComboBox?>
 <AnchorPane prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.AdmissionController">
 	<children>
       <Pane prefHeight="109.0" prefWidth="876.0" AnchorPane.topAnchor="0.0">
@@ -13,7 +14,7 @@
           <AnchorPane minWidth="-Infinity" prefHeight="110.0" prefWidth="876.0">
                <children>
             		<Text layoutX="234.0" layoutY="48.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient auswählen" />
-                  <ComboBox fx:id="selectPatient" layoutX="346.0" layoutY="31.0" prefWidth="150.0" />
+                  <DBComboBox fx:id="selectPatient" layoutX="346.0" layoutY="31.0" prefWidth="150.0" />
                </children>
             </AnchorPane>
          </children>

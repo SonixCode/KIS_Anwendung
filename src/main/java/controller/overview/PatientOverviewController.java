@@ -47,6 +47,10 @@ public class PatientOverviewController {
         System.out.println("Initialize PatientOverviewController!");
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
+    @FXML
+    void OverviewPat() {
+
+    }
 
     private void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
