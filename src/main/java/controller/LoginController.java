@@ -43,6 +43,7 @@ public class LoginController {
 
     public static LoginController loginController;
     public static Integer userID;          //TODO: globale Variable ggf ändern
+    public boolean loginSuccess;
 
 
     public LoginController(DSLContext context) {
@@ -50,6 +51,7 @@ public class LoginController {
     }
 
     public void initialize() {
+        loginSuccess = false;
         System.out.println("Initialize Login-Tab!");
         getPersonalData();
         loginButton.setDefaultButton(true);
@@ -59,7 +61,6 @@ public class LoginController {
     public List<StammdatenPersonalRecord> getPersonalData() {
         personalIDs = context.selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
                 .fetchInto(StammdatenPersonalRecord.class);
-        System.out.println(personalIDs);
         return personalIDs;
     }
 
@@ -67,50 +68,43 @@ public class LoginController {
         return loginController;
     }
 
-    public void setLoginButton() {
+    public void setLoginButton() throws IOException {
         userID = Integer.parseInt(usernameField.getText());
-        try {
-            for (StammdatenPersonalRecord personalID : personalIDs) {
-                if (userID.equals(personalID.getPersonalId()) && passwordField.getText().equals(Integer.toString(personalID.getPasswort()))) {
+        String password = passwordField.getText();
+        for (StammdatenPersonalRecord personalID : personalIDs) {
+            if (userID.equals(personalID.getPersonalId()) && password.equals(Integer.toString(personalID.getPasswort()))) {
+                loginSuccess = true;
+                OPOverviewController opOverviewController = new OPOverviewController(context);
+                CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
+                PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
+                Map<Class<?>, Supplier<Object>> map = new HashMap<>();
+                map.put(MainController.class, () -> new MainController(context));
+                map.put(AdmissionController.class, () -> new AdmissionController(context));
+                map.put(CaseController.class, () -> new CaseController(context));
+                map.put(OPController.class, () -> new OPController(context));
+                map.put(PatientController.class, () -> new PatientController(context));
+                map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
+                map.put(PatientOverviewController.class, () -> patientOverviewController);
+                map.put(CaseOverviewController.class, () -> caseOverviewController);
+                map.put(OPOverviewController.class, () -> opOverviewController);
+                map.put(CommunicationsController.class, () -> new CommunicationsController(context));
+                map.put(ProcedureController.class, () -> new ProcedureController(context));
+                map.put(DiagnosisController.class, () -> new DiagnosisController(context));
 
-                    OPOverviewController opOverviewController = new OPOverviewController(context);
-                    CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
-                    PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
-                    Map<Class<?>, Supplier<Object>> map = new HashMap<>();
-                    map.put(MainController.class, () -> new MainController(context));
-                    map.put(AdmissionController.class, () -> new AdmissionController(context));
-                    map.put(CaseController.class, () -> new CaseController(context));
-                    map.put(OPController.class, () -> new OPController(context));
-                    map.put(PatientController.class, () -> new PatientController(context));
-                    map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
-                    map.put(PatientOverviewController.class, () -> patientOverviewController);
-                    map.put(CaseOverviewController.class, () -> caseOverviewController);
-                    map.put(OPOverviewController.class, () -> opOverviewController);
-                    map.put(CommunicationsController.class, () -> new CommunicationsController(context));
-                    map.put(ProcedureController.class, () -> new ProcedureController(context));
-                    map.put(DiagnosisController.class, () -> new DiagnosisController(context));
-
-
-                    Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
-                            map
-                    );
-
-                    Stage stage = (Stage) usernameField.getScene().getWindow();
-                    stage.setScene(new Scene(root));
-                    stage.setTitle("Hauptseite");
-                    break;
-                }
-                else{
-                    JOptionPane.showMessageDialog(null, "Benutzername oder Passwort nicht korrekt!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
-                    break;
-                }
+                Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
+                        map
+                );
+                Stage stage = (Stage) usernameField.getScene().getWindow();
+                stage.setScene(new Scene(root));
+                stage.setTitle("OPS");
+                break;
             }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            //errorMessage.setText("Fehler beim Laden der Hauptseite.");
+        }
+        if (!loginSuccess) {
+            JOptionPane.showMessageDialog(null, "Benutzername oder Passwort nicht korrekt!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
         }
     }
+
 
     public String getUser(){
         String username = usernameField.getText();

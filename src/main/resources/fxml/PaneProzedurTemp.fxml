@@ -16,7 +16,7 @@
     <children>
         <Button layoutX="50.0" layoutY="550.0" mnemonicParsing="false" onAction="#saveProcedureDetails" prefHeight="25.0" prefWidth="100.0" text="Speichern" />
 
-        <GridPane hgap="15" layoutX="20.0" layoutY="20.0" prefHeight="500.0" prefWidth="750.0" vgap="10">
+        <GridPane fx:id="gridPane" hgap="15" layoutX="20.0" layoutY="20.0" prefHeight="500.0" prefWidth="750.0" vgap="10">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="50.0" prefWidth="150.0" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="300.0" minWidth="100.0" prefWidth="150.0" />
@@ -42,7 +42,7 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_ID" GridPane.rowIndex="1" />
                 <ComboBox fx:id="opId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS_Code" GridPane.rowIndex="2"/>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS_Code" GridPane.rowIndex="2" />
                 <ComboBox fx:id="opsCode" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur_Datum" GridPane.rowIndex="3" />
@@ -51,26 +51,27 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt Von" GridPane.rowIndex="4" />
                 <ComboBox fx:id="durchgefuehrtVon" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="5" />
-                <Label fx:id="prozedurErstellername" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="5" />
+                <TextField fx:id="freitext" prefHeight="50.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="6" />
-                <Label fx:id="prozedurErstellungsdatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="6" />
+                <Label fx:id="prozedurErstellername" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <!--<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
-                <ComboBox fx:id="prozedurNutzer" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />-->
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="7" />
+                <Label fx:id="prozedurErstellungsdatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="7" />
-                <DatePicker fx:id="modificationDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="8" />
+                <Label fx:id="prozedurNutzer" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geändert" GridPane.rowIndex="8" />
-                <TextField fx:id="changed" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="9" />
+                <Label fx:id="modificationDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="9" />
-                <TextField fx:id="canceled" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geändert" GridPane.rowIndex="10" />
+                <TextField fx:id="changed" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="10" />
-                <TextField fx:id="freitext" prefHeight="50.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="11" />
+                <TextField fx:id="canceled" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+
             </children>
         </GridPane>
     </children>

@@ -17,7 +17,7 @@
     <children>
         <Button layoutX="120.0" layoutY="614.0" mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
 
-        <GridPane layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="424.0">
+        <GridPane fx:id="gridPane" layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="424.0">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="217.0" minWidth="10.0" prefWidth="217.0" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="365.0" minWidth="10.0" prefWidth="364.0" />
@@ -57,17 +57,17 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="6" />
                 <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <!--<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
-                <ComboBox fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />-->
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
+                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aenderungsdatum" GridPane.rowIndex="7" />
-                <DatePicker fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aenderungsdatum" GridPane.rowIndex="8" />
+                <Label fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="8" />
-                <TextField fx:id="caseGeaendert" prefHeight="26.0" prefWidth="166.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="9" />
+                <TextField fx:id="caseGeaendert" prefHeight="26.0" prefWidth="166.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="9" />
-                <TextField fx:id="caseStorniert" prefHeight="26.0" prefWidth="305.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="10" />
+                <TextField fx:id="caseStorniert" prefHeight="26.0" prefWidth="305.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
             </children>
         </GridPane>
     </children>

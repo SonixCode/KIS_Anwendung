@@ -3,10 +3,9 @@ package controller.admission;
 import controller.DatabaseConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
@@ -18,6 +17,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static controller.LoginController.userID;
@@ -26,12 +27,6 @@ public class PatientController {
 
     @FXML
     private TextField Hints;
-
-    @FXML
-    private TextField creationDate;
-
-    @FXML
-    private TextField creatorName;
 
     @FXML
     private TextField insuranceNumber;
@@ -73,18 +68,24 @@ public class PatientController {
     private TextField patientStreet;
 
     @FXML
-    private TextField user;
+    private Label user;
+    @FXML
+    private Label changeDate;
+
+    @FXML
+    private Label creatorName;
+
+    @FXML
+    private Label creationDate;
+
+    @FXML
+    private GridPane gridPane;
+
 
     private Integer patientId;
     private AdmissionController admissionController;
 
-
-    // Database connection details
-    //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
-    //private static final String DB_USER = "pmiw24ops";
-    //private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
-
-    private DSLContext context;
+    private final DSLContext context;
 
 
 
@@ -93,15 +94,6 @@ public class PatientController {
         this.patientId = patientId;
         this.admissionController = admissionController;
         this.context = context;
-
-        try {
-            // Access the database connection (Singleton)
-            context = DatabaseConnection.getInstance().getContext();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            System.out.println("Failed to connect to database.");
-        }
-
     }
     public PatientController(DSLContext context) {
         this.context = context;
@@ -117,6 +109,32 @@ public class PatientController {
         if (patientId != null) {
             loadPatientDetails();
         }
+        else{
+            removeRow(14);
+            removeRow(14);
+            loadErstellung();
+        }
+    }
+
+    public void removeRow(int rowIndex) {
+        gridPane.getChildren().removeIf(child -> {
+            Integer row = GridPane.getRowIndex(child);
+            return row != null && row == rowIndex;
+        });
+
+        for (Node child : gridPane.getChildren()) {
+            Integer currentRow = GridPane.getRowIndex(child);
+            if (currentRow != null && currentRow > rowIndex) {
+                GridPane.setRowIndex(child, currentRow - 1);
+            }
+        }
+    }
+
+    private void loadErstellung() {
+        creatorName.setText(Integer.toString(userID));
+        creationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
     /**
@@ -129,6 +147,7 @@ public class PatientController {
      */
     @FXML
     private void createPatient() {
+
         if (patientId == null) { // wenn eine PatId nicht vorhanden ist --> erstellen neues Record
 
             System.out.println("Creating patient!");
@@ -153,7 +172,7 @@ public class PatientController {
                 if (geschlechtId == null) {
                     throw new IllegalArgumentException("Invalid gender selection.");
                 }
-                // create a new row in the Dataset with the saved vlues
+                // create a new row in the Dataset with the saved values
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
                 newPatient.setVorname(firstname);
                 newPatient.setNachname(lastname);
@@ -165,6 +184,7 @@ public class PatientController {
                 newPatient.setGeschlecht(geschlechtId);
                 // static value here
                 newPatient.setErstellername(userID);
+                newPatient.setErstellungsdatum(LocalDateTime.now());
                 // store the row in the database
                 newPatient.store();
                 System.out.println("Patient created successfully.");
@@ -219,7 +239,12 @@ public class PatientController {
                 insuranceNumber.setText(patientRecord.getKrankenversichertennr());
                 patientCity.setText(patientRecord.getStadt());
                 patientCountry.setText(patientRecord.getLand());
-                user.setText(patientRecord.getNutzer() != null ? patientRecord.getNutzer().toString() : "");
+                creatorName.setText(patientRecord.getErstellername().toString());
+                creationDate.setText(patientRecord.getErstellungsdatum().toString());
+                user.setText(Integer.toString(userID));
+                changeDate.setText(
+                        LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                );
                 creatorName.setText(patientRecord.getErstellername() != null ? patientRecord.getErstellername().toString() : "");
                 creationDate.setText(patientRecord.getErstellungsdatum() != null ? patientRecord.getErstellungsdatum().toString() : "");
                 Hints.setText(patientRecord.getHinweise());
@@ -227,6 +252,8 @@ public class PatientController {
             } else {
                 System.out.println("Patient not found in the database.");
             }
+
+
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error loading patient details.");
@@ -265,9 +292,10 @@ public class PatientController {
                 patientRecord.setKrankenversichertennr(insuranceNumber.getText());
                 patientRecord.setStadt(patientCity.getText());
                 patientRecord.setLand(patientCountry.getText());
-                patientRecord.setNutzer(user.getText() != null && !user.getText().isEmpty() ? Integer.valueOf(user.getText()) : null);
                 patientRecord.setErstellername(creatorName.getText() != null && !creatorName.getText().isEmpty() ? Integer.valueOf(creatorName.getText()) : null);
                 patientRecord.setErstellungsdatum(creationDate.getText() != null && !creationDate.getText().isEmpty() ? java.time.LocalDateTime.parse(creationDate.getText()) : null);
+                patientRecord.setNutzer(userID);
+                patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());
 
                 // Save the changes to the database

@@ -3,10 +3,12 @@ import com.sun.jna.platform.win32.WinDef;
 import controller.DatabaseConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
@@ -78,6 +80,8 @@ public class OPController /*implements EditController<POJO>*/ {
     private Label creationDate;
     @FXML
     private Label opID;
+    @FXML
+    private GridPane gridPane;
 
 
     private DSLContext context;
@@ -92,6 +96,10 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
+        removeRow(17); //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
+        removeRow(17);
+        removeRow(17);
+        removeRow(17);
         loadNextOPID();
         //Fall-IDs for the ComboBox
         loadFallIDs();
@@ -102,6 +110,20 @@ public class OPController /*implements EditController<POJO>*/ {
         loadErstellung();;
 
 	}
+
+    public void removeRow(int rowIndex) {
+        gridPane.getChildren().removeIf(child -> {
+            Integer row = GridPane.getRowIndex(child);
+            return row != null && row == rowIndex;
+        });
+
+        for (Node child : gridPane.getChildren()) {
+            Integer currentRow = GridPane.getRowIndex(child);
+            if (currentRow != null && currentRow > rowIndex) {
+                GridPane.setRowIndex(child, currentRow - 1);
+            }
+        }
+    }
 
     private void loadNextOPID() {
         try {
@@ -279,8 +301,8 @@ public class OPController /*implements EditController<POJO>*/ {
             newOP.setOpEnde(oP_Ende.atStartOfDay());
             newOP.setErstellername(Erstellername);
             newOP.setErstellungsdatum(erstellungsdatum);
-            newOP.setNutzer(Nutzer);
-            newOP.setAenderungsdatum(Aenderungsdatum);
+            newOP.setNutzer(userID);
+            newOP.setAenderungsdatum(LocalDateTime.now());
             newOP.setGeaendert(Geaendert);
             newOP.setStorniert(Storniert);
             newOP.setOpBericht(oP_Bericht);
