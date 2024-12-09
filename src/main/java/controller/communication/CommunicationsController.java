@@ -4,18 +4,27 @@ import ca.uhn.hl7v2.DefaultHapiContext;
 import ca.uhn.hl7v2.HapiContext;
 import ca.uhn.hl7v2.app.Connection;
 import ca.uhn.hl7v2.app.Initiator;
+import ca.uhn.hl7v2.model.v26.group.BAR_P05_VISIT;
 import ca.uhn.hl7v2.model.v26.message.BAR_P05;
+import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.records.DiagnoseRecord;
+import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 
 import java.util.List;
 
+/**
+ * This class is responsible for the communication between the application and the HL7-Server- The BAR-message is sended here
+ */
 public class CommunicationsController {
 
     private DSLContext context;
@@ -60,6 +69,7 @@ public class CommunicationsController {
         }
     }
 
+
     /**
      * Handle the sending of a BAR P05 message.
      */
@@ -103,6 +113,44 @@ public class CommunicationsController {
             return null;
         }
     }
+    /**
+     * Retrieve case-data from the database
+     */
+    private FallRecord getFallDataFromDatabase(int patientID) {
+        try {
+            //retrieve the case for the given patientID with the latest admit date
+            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchOne();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching fall data.");
+            return null;
+        }
+    }
+    private List<DiagnoseRecord> getDiagnosenFromDatabase(int patientId) {
+        try {
+            // get the current case
+            FallRecord fall = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
+                    .fetchOne(); //fetch the latest case
+
+            if (fall != null) {
+                // fetch all diagnosises for this case
+                return context.selectFrom(Diagnose.DIAGNOSE)
+                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(fall.getFallId()))
+                        .fetch(); // returns a list of the diagnosises
+            } else {
+                System.out.println("Found no case for the patient.");
+                return null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching diagnose data.");
+            return null;
+        }
+    }
+
+
 
     /**
      * Create and send a BAR P05 message.
@@ -113,7 +161,8 @@ public class CommunicationsController {
             Initiator initiator = connection.getInitiator();
 
             BAR_P05 barMessage = createBARMessage(patientData);
-            System.out.println("Sending BAR_P05 Message:\n" + new PipeParser().encode(barMessage));
+            //System.out.println("Sending BAR_P05 Message:\n" + new PipeParser().encode(barMessage));
+            System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
 
             var response = initiator.sendAndReceive(barMessage);
             System.out.println("Received Response:\n" + new PipeParser().encode(response));
@@ -133,21 +182,75 @@ public class CommunicationsController {
         BAR_P05 bar = new BAR_P05();
         bar.initQuickstart("BAR", "P05", "P");
 
-        bar.getMSH().getSendingApplication().getNamespaceID().setValue("TestApp");
-        bar.getMSH().getReceivingApplication().getNamespaceID().setValue("Hospital");
+        //MSH
+        MSH msh = bar.getMSH();
+        msh.getSendingApplication().getNamespaceID().setValue("OPS");
+        msh.getReceivingApplication().getNamespaceID().setValue("KIS");
 
-        bar.getPID().getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
-        bar.getPID().getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
-        bar.getPID().getPatientName(0).getGivenName().setValue(patient.getVorname());
-        bar.getPID().getAdministrativeSex().setValue(patient.getGeschlecht());
+
+        //PID
+        PID pid = bar.getPID();
+        pid.getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
+        pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
+        pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
+
+
+        if (patient.getGeburtsdatum() != null) {
+            String birthDate = patient.getGeburtsdatum().toString().replace("-", "");  // Entfernt das "-"
+            pid.getDateTimeOfBirth().setValue(birthDate);  // Format: YYYYMMDD
+        }
+
         if (patient.getPlz() != null) {
-            bar.getPID().getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
+            pid.getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
         }
         if (patient.getStadt() != null) {
-            bar.getPID().getPatientAddress(0).getCity().setValue(patient.getStadt());
+            pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
         }
         if (patient.getStrasse() != null) {
-            bar.getPID().getPatientAddress(0).getStreetAddress().getStreetName().setValue(patient.getStrasse());
+            pid.getPatientAddress(0).getStreetAddress().getStreetName().setValue(patient.getStrasse());
+        }
+        if (patient.getLand() != null) {
+            pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
+        }
+
+        if (patient.getKrankenversichertennr() != null) {
+            pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
+        }
+
+        /**   I put the phone number as a comment because it causes errors
+
+        if (patient.getTelefon() != null) {
+            bar.getPID().getPhoneNumberHome(0).getTelephoneNumber().setValue(patient.getTelefon());
+        }
+         */
+
+        //EVN
+        EVN evn = bar.getEVN();
+        evn.getEventTypeCode().setValue("A01"); //A01: Patientenaufnahme
+        String recordedDateTime = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        evn.getRecordedDateTime().setValue(recordedDateTime);
+
+        //VISIT
+        //TODO: make Statustyp dynamic
+        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
+        pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
+        //PV1.44/PV1.45 for Admit date and Discharge Date
+        FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
+        if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
+            String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+            pv1.getAdmitDateTime().setValue(admitDate);
+        }
+        if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) {
+            String dischargeDate = fallRecord.getEntlassungsdatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+            pv1.getDischargeDateTime().setValue(dischargeDate);
+        }
+        //DG1 for diagnoses
+        List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
+        for(int i=0; i<diagnosen.size(); i++) {
+            //create a new DG1-Segment for every diagnosis
+            DG1 dg1 = bar.getVISIT().insertDG1(i);
+            DiagnoseRecord diagnose = diagnosen.get(i);
+            dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
         }
 
         return bar;
@@ -160,4 +263,15 @@ public class CommunicationsController {
         MessageLog log = new MessageLog(messageContent, java.time.LocalDateTime.now().toString());
        // ts.getItems().add(log); TODO
     }
+
+
+    /**
+     * Helper-Method so that the created message is shown correctly in the console
+     * @param input the message
+     * @return the Input
+     */
+    private static String replaceNewlines(String input) {
+        return input.replaceAll("\\r", "\n");
+    }
+
 }
