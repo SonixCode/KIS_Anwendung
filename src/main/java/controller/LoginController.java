@@ -22,6 +22,7 @@ import model.db.jooq.tables.records.StammdatenPersonalRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.HashMap;
@@ -40,6 +41,10 @@ public class LoginController {
     @FXML
     private TextField passwordField;
 
+    public static LoginController loginController;
+    public static Integer userID;          //TODO: globale Variable ggf ändern
+
+
     public LoginController(DSLContext context) {
         this.context = context;
     }
@@ -47,6 +52,7 @@ public class LoginController {
     public void initialize() {
         System.out.println("Initialize Login-Tab!");
         getPersonalData();
+        loginButton.setDefaultButton(true);
     }
 
 
@@ -57,10 +63,15 @@ public class LoginController {
         return personalIDs;
     }
 
+    public static LoginController getInstance() {
+        return loginController;
+    }
+
     public void setLoginButton() {
+        userID = Integer.parseInt(usernameField.getText());
         try {
             for (StammdatenPersonalRecord personalID : personalIDs) {
-                if (usernameField.getText().equals(Integer.toString(personalID.getPersonalId())) && passwordField.getText().equals(Integer.toString(personalID.getPasswort()))) {
+                if (userID.equals(personalID.getPersonalId()) && passwordField.getText().equals(Integer.toString(personalID.getPasswort()))) {
 
                     OPOverviewController opOverviewController = new OPOverviewController(context);
                     CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
@@ -84,12 +95,14 @@ public class LoginController {
                             map
                     );
 
-
                     Stage stage = (Stage) usernameField.getScene().getWindow();
-
-                    // Neue Szene setzen
                     stage.setScene(new Scene(root));
                     stage.setTitle("Hauptseite");
+                    break;
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Benutzername oder Passwort nicht korrekt!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                    break;
                 }
             }
 
@@ -99,5 +112,8 @@ public class LoginController {
         }
     }
 
-
+    public String getUser(){
+        String username = usernameField.getText();
+        return username;
+    }
 }

@@ -8,11 +8,14 @@ import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
+
+import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -22,7 +25,7 @@ import java.util.List;
 public class CaseController {
 
     @FXML
-    private TextField caseFallId;
+    private Label caseFallId;
     @FXML
     private ComboBox<Integer> casePatientenId;
     @FXML
@@ -32,9 +35,9 @@ public class CaseController {
     @FXML
     private ComboBox<String> caseStation;
     @FXML
-    private ComboBox<Integer> caseErstellername;
+    private Label caseErstellername;
     @FXML
-    private DatePicker caseErstellungsdatum;
+    private Label caseErstellungsdatum;
     @FXML
     private ComboBox<Integer> caseNutzer;
     @FXML
@@ -73,8 +76,8 @@ public class CaseController {
             //loadFallIDs();
             loadPatientenIDs();
             loadStations();
-            loadErstellername();
-            loadNutzer();
+            loadErstellung();
+            //loadNutzer();
         } catch (SQLException e) {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
@@ -149,34 +152,29 @@ public class CaseController {
     /**
      * Loads personnel IDs into the `caseErstellername` ComboBox.
      */
-    private void loadErstellername() {
-        try {
-            List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-            caseErstellername.getItems().addAll(personalIdList);
-            System.out.println("Personal IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Personal IDs.");
-        }
+    private void loadErstellung() {
+            caseErstellername.setText(Integer.toString(userID));
+            caseErstellungsdatum.setText(
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            );
     }
 
     /**
      * Loads personnel IDs into the `caseNutzer` ComboBox.
      */
-    private void loadNutzer() {
+    /*private void loadNutzer() {
         try {
-            List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
+            /*List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
                     .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
                     .fetchInto(Integer.class);
             caseNutzer.getItems().addAll(personalIdList);
+            caseNutzer.setText(userID);
             System.out.println("Personal IDs loaded successfully.");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Failed to load Personal IDs.");
         }
-    }
+    }*/
 
     /**
      * Extracts an integer value from a TextField. Returns null if the value is invalid.
@@ -197,16 +195,12 @@ public class CaseController {
      * Clears all input fields in the GUI.
      */
     private void clearFields() {
-        caseFallId.clear();
         caseGeaendert.clear();
         caseStorniert.clear();
         casePatientenId.setValue(null);
         caseStation.setValue(null);
-        caseErstellername.setValue(null);
-        caseNutzer.setValue(null);
         caseAufnahmedatum.setValue(null);
         caseEntlassungsdatum.setValue(null);
-        caseErstellungsdatum.setValue(null);
         caseAenderungsdatum.setValue(null);
     }
 
@@ -234,7 +228,7 @@ public class CaseController {
             LocalDateTime entlassungsdatum = LocalDateTime.now();
             //LocalDateTime entlassungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
             String station = caseStation.getValue();
-            Integer erstellername = caseErstellername.getValue();
+            Integer erstellername = Integer.parseInt(caseErstellername.getText());
             LocalDateTime erstellungsdatum = LocalDateTime.now();
             //LocalDateTime erstellungsdatum = caseEntlassungsdatum.getValue().atTime(15, 30);
             Integer nutzer = caseNutzer.getValue();

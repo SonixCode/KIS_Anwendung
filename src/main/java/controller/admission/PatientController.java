@@ -20,6 +20,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
+import static controller.LoginController.userID;
+
 public class PatientController {
 
     @FXML
@@ -161,8 +163,8 @@ public class PatientController {
                 newPatient.setPlz(postcode);
                 newPatient.setTelefon(cellphone);
                 newPatient.setGeschlecht(geschlechtId);
-                // static value herer
-                newPatient.setErstellername(101040);
+                // static value here
+                newPatient.setErstellername(userID);
                 // store the row in the database
                 newPatient.store();
                 System.out.println("Patient created successfully.");

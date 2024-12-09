@@ -127,7 +127,7 @@ public class OPOverviewController implements Refreshable {
             statustyp.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
             planung.setCellValueFactory(cellData -> {
                 int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
-                String anzeigeWert = (wert == 0) ? "geplant" : "storniert";
+                String anzeigeWert = (wert == 0) ? "planmäßig" : "storniert";
                 return new SimpleStringProperty(anzeigeWert);
             });
 

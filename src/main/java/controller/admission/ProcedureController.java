@@ -5,6 +5,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
@@ -14,11 +15,14 @@ import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+
+import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -34,13 +38,15 @@ public class ProcedureController {
     @FXML
     private ComboBox<Integer> durchgefuehrtVon;
     @FXML
-    private TextField prozedurId;
+    private Label prozedurId;
     @FXML
     private DatePicker prozedurDatum;
     @FXML
     private TextField freitext;
     @FXML
-    private ComboBox<Integer> prozedurErstellername;
+    private Label prozedurErstellername;
+    @FXML
+    private Label prozedurErstellungsdatum;
     @FXML
     private ComboBox<Integer> prozedurNutzer;
 
@@ -60,8 +66,8 @@ public class ProcedureController {
         loadOpIds();
         loadOpsCodes();
         loadDurchgefuehrtVon();
-        loadErstellername();
-        loadNutzer();
+        loadErstellung();
+        //loadNutzer();
 
     }
 
@@ -77,7 +83,6 @@ public class ProcedureController {
 
 
             prozedurId.setText(String.valueOf(nextProzedurId));
-            prozedurId.setEditable(false);
             System.out.println("Next Prozedur_ID: " + nextProzedurId);
         } catch (Exception e) {
             e.printStackTrace();
@@ -136,23 +141,17 @@ public class ProcedureController {
     /**
      * Loads personnel IDs into the `opErstellername` ComboBox.
      */
-    private void loadErstellername() {
-        try {
-            List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-            prozedurErstellername.getItems().addAll(personalIdList);
-            System.out.println("Personal IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Personal IDs.");
-        }
+    private void loadErstellung() {
+        prozedurErstellername.setText(Integer.toString(userID));
+        prozedurErstellungsdatum.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
     /**
      * Loads personnel IDs into the `opNutzer` ComboBox.
      */
-    private void loadNutzer() {
+    /*private void loadNutzer() {
         try {
             List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
                     .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
@@ -163,20 +162,17 @@ public class ProcedureController {
             e.printStackTrace();
             System.out.println("Failed to load Personal IDs.");
         }
-    }
+    }*/
 
     /**
      * Clears all fields in the GUI.
      */
     private void clearFields() {
-        prozedurId.clear();
         opId.setValue(null);
         opsCode.setValue(null);
         durchgefuehrtVon.setValue(null);
         prozedurDatum.setValue(null);
         freitext.clear();
-        prozedurErstellername.setValue(null);
-        prozedurNutzer.setValue(null);
     }
 
     public void saveProcedureDetails(ActionEvent actionEvent) {
@@ -198,7 +194,7 @@ public class ProcedureController {
             newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
             newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
             newProcedure.setFreitext(freitext.getText());
-            newProcedure.setErstellername(prozedurErstellername.getValue());
+            newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
             newProcedure.setNutzer(prozedurNutzer.getValue());
             newProcedure.setGeaendert((byte) 0);
             newProcedure.setStorniert((byte) 0);
