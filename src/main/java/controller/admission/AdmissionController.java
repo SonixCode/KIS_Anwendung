@@ -124,7 +124,7 @@ public class AdmissionController {
         System.out.println("Diagnose Window!");
         try {
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-                    PatientController.class, () -> new PatientController(context));
+                    DiagnosisController.class, () -> new DiagnosisController(context));
             Stage stage = new Stage();
             stage.setTitle("Diagnose");
             stage.setScene(new Scene(root));
@@ -132,6 +132,35 @@ public class AdmissionController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    @FXML
+    void createOP() {
+        System.out.println("Editing patient...");
+
+        try {
+            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
+            if (selectedPatient == null) {
+                System.out.println("No patient selected!");
+                return;
+            }
+
+            root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
+
+                    OPController.class, () -> new OPController(selectedPatient.id(), context )); // Pass Patient_ID to PatientController
+
+
+            Stage stage = new Stage();
+            stage.setTitle("Op anlegen");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing Patient_ID.");
+            e.printStackTrace();
+        }
+
     }
     @FXML
     private void editPatient() {
