@@ -1,23 +1,18 @@
 package controller.admission;
-import com.sun.jna.platform.win32.WinDef;
-import controller.DatabaseConnection;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
 import util.DateTimeSelector;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -69,6 +64,11 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     private TextField OP_bericht;
 
+    @FXML
+    private ComboBox<Integer> creatorName;
+    @FXML
+    private ComboBox<Integer> user;
+
 
 
 
@@ -92,12 +92,11 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
 	public void initialize() {
 
-        //Fall-IDs for the ComboBox
         loadFallIDs();
-        //Stationen for the ComboBox
         loadStations();
-        //Statustypen for ComboBox
         loadStatustyp();
+        loadPersonalIDsForComboBox(creatorName);
+        loadPersonalIDsForComboBox(user);
 
 	}
 
@@ -175,6 +174,30 @@ public class OPController /*implements EditController<POJO>*/ {
             return null; // oder eine Standardzahl wie 0
         }
     }
+    /**
+     * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
+     *
+     * @param comboBox The ComboBox to populate with PERSONAL_IDs.
+     */
+    private void loadPersonalIDsForComboBox(ComboBox<Integer> comboBox) {
+        try {
+
+            List<Integer> personalIDs = context
+                    .select(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
+                    .from(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .fetchInto(Integer.class);
+
+
+            ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
+            comboBox.setItems(observablePersonalIDs);
+            comboBox.setItems(observablePersonalIDs);
+
+            System.out.println("PERSONAL_IDs loaded into ComboBox.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
+        }
+    }
 
     /**
      * Logik für den Speichern-Button in der GUI
@@ -242,6 +265,8 @@ public class OPController /*implements EditController<POJO>*/ {
                  newOP.setOpBericht(oP_Bericht);
 
                  newOP.store();
+                 Stage stage = (Stage) user.getScene().getWindow();
+                 stage.close();
 
                  System.out.println("OP created successfully.");
              } catch (Exception e) {
