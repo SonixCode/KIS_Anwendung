@@ -13,6 +13,7 @@ import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+import util.DateTimeSelector;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -54,17 +55,17 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     private DatePicker Datum;
     @FXML
-    private DatePicker Vorbereitungsbeginn;
+    private DateTimeSelector Vorbereitungsbeginn;
     @FXML
-    private DatePicker  Schnittzeitbeginn;
+    private DateTimeSelector  Schnittzeitbeginn;
     @FXML
-    private DatePicker  Nahtzeitbeginn;
+    private DateTimeSelector  Nahtzeitbeginn;
     @FXML
-    private DatePicker  Nachbereitungsbeginn;
+    private DateTimeSelector  Nachbereitungsbeginn;
     @FXML
-    private DatePicker  OP_Ende;
+    private DateTimeSelector  OP_Ende;
     @FXML
-    private DatePicker  Erstellungsdatum;
+    private DateTimeSelector  Erstellungsdatum;
     @FXML
     private TextField OP_bericht;
 
@@ -176,37 +177,11 @@ public class OPController /*implements EditController<POJO>*/ {
     }
 
     /**
-     * Method for clearing the fields in the GUI if the Speichern-Button is clicked
-     */
-    private void clearFields() {
-        // Textfelder leeren
-        OP_Saal.clear();
-        Hinweise.clear();
-        Anzahl_Bauchtuecher_Beginn.clear();
-        Anzahl_Bauchtuecher_Ende.clear();
-        OP_bericht.clear();
-
-        // ComboBoxen zurücksetzen
-        Fall_ID.setValue(null);
-        Station.setValue(null);
-        Statustyp.setValue(null);
-
-        // DatePicker zurücksetzen
-        Datum.setValue(null);
-        Vorbereitungsbeginn.setValue(null);
-        Schnittzeitbeginn.setValue(null);
-        Nahtzeitbeginn.setValue(null);
-        Nachbereitungsbeginn.setValue(null);
-        OP_Ende.setValue(null);
-    }
-
-    /**
      * Logik für den Speichern-Button in der GUI
      * @param actionEvent
      */
     public void saveOpDetails(ActionEvent actionEvent) {
         createOP();
-        clearFields();
     }
 
     /**
@@ -227,13 +202,13 @@ public class OPController /*implements EditController<POJO>*/ {
                  Integer anzahl_Bauchtuecher_Beginn = getIntegerFromTextField(Anzahl_Bauchtuecher_Beginn);
                  Integer anzahl_Bauchtuecher_Ende = getIntegerFromTextField(Anzahl_Bauchtuecher_Ende);
                  LocalDate datum = Datum.getValue();
-                 LocalDate vorbereitungsbeginn = Vorbereitungsbeginn.getValue();
-                 LocalDate schnittzeitbeginn = Schnittzeitbeginn.getValue();
-                 LocalDate nahtzeitbeginn = Nahtzeitbeginn.getValue();
-                 LocalDate nachbereitungsbeginn = Nachbereitungsbeginn.getValue();
-                 LocalDate oP_Ende = OP_Ende.getValue();
+                 LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
+                 LocalDateTime nahtzeitbeginn = Nahtzeitbeginn.getLocalDateTime();
+                 LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
                  Integer Erstellername = 104066;
-                 LocalDateTime erstellungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
+                 LocalDateTime erstellungsdatum = Erstellungsdatum.getLocalDateTime();
                  Integer Nutzer = 104066;
                  LocalDateTime Aenderungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
                  Byte Geaendert = 0;
@@ -253,11 +228,11 @@ public class OPController /*implements EditController<POJO>*/ {
                  newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
                  newOP.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
                  newOP.setDatum(datum);
-                 newOP.setVorbereitungsbeginn(vorbereitungsbeginn.atStartOfDay());
-                 newOP.setSchnittzeitbeginn(schnittzeitbeginn.atStartOfDay());
-                 newOP.setNahtzeitbeginn(nahtzeitbeginn.atStartOfDay());
-                 newOP.setNachbereitungsbeginn(nachbereitungsbeginn.atStartOfDay());
-                 newOP.setOpEnde(oP_Ende.atStartOfDay());
+                 newOP.setVorbereitungsbeginn(vorbereitungsbeginn);
+                 newOP.setSchnittzeitbeginn(schnittzeitbeginn);
+                 newOP.setNahtzeitbeginn(nahtzeitbeginn);
+                 newOP.setNachbereitungsbeginn(nachbereitungsbeginn);
+                 newOP.setOpEnde(oP_Ende);
                  newOP.setErstellername(Erstellername);
                  newOP.setErstellungsdatum(erstellungsdatum);
                  newOP.setNutzer(Nutzer);
