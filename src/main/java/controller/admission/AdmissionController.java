@@ -164,6 +164,31 @@ public class AdmissionController {
 
     }
     @FXML
+    void createProcedure() {
+        System.out.println("create Prosedur...");
+
+        try {
+            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
+            if (selectedPatient == null) {
+                System.out.println("No patient selected!");
+                return;
+            }
+            root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
+
+                    ProcedureController.class, () -> new ProcedureController(selectedPatient.id(), context )); // Pass Patient_ID to PatientController
+            Stage stage = new Stage();
+            stage.setTitle("Prozedur anlegen");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing Patient_ID.");
+            e.printStackTrace();
+        }
+
+    }
+    @FXML
     private void editPatient() {
         System.out.println("Editing patient...");
 

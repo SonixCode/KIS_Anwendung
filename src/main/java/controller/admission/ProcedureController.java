@@ -34,6 +34,8 @@ public class ProcedureController {
     @FXML
     private ComboBox<Integer> durchgefuehrtVon;
     @FXML
+    private ComboBox<?> caseIdComboBox;
+    @FXML
     private TextField prozedurId;
     @FXML
     private DatePicker prozedurDatum;
@@ -45,14 +47,18 @@ public class ProcedureController {
     private ComboBox<Integer> prozedurNutzer;
 
     private DSLContext context;
+    private Integer patID;
 
     /**
      Open connection to the Database
      */
      public  ProcedureController(DSLContext context){
          this.context = context;
-
      }
+    public  ProcedureController(Integer patID, DSLContext context){
+        this.context = context;
+        this.patID = patID;
+    }
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
@@ -100,6 +106,7 @@ public class ProcedureController {
             System.out.println("Failed to load OP IDs.");
         }
     }
+
 
     /**
      * Loads OPS_CODEs into the ComboBox.
@@ -165,23 +172,10 @@ public class ProcedureController {
         }
     }
 
-    /**
-     * Clears all fields in the GUI.
-     */
-    private void clearFields() {
-        prozedurId.clear();
-        opId.setValue(null);
-        opsCode.setValue(null);
-        durchgefuehrtVon.setValue(null);
-        prozedurDatum.setValue(null);
-        freitext.clear();
-        prozedurErstellername.setValue(null);
-        prozedurNutzer.setValue(null);
-    }
+
 
     public void saveProcedureDetails(ActionEvent actionEvent) {
         createProcedure();
-        clearFields();
     }
 
     /**
@@ -200,87 +194,14 @@ public class ProcedureController {
             newProcedure.setFreitext(freitext.getText());
             newProcedure.setErstellername(prozedurErstellername.getValue());
             newProcedure.setNutzer(prozedurNutzer.getValue());
-            newProcedure.setGeaendert((byte) 0);
-            newProcedure.setStorniert((byte) 0);
             newProcedure.setErstellungsdatum(LocalDateTime.now());
             newProcedure.store();
 
             System.out.println("Procedure created successfully.");
-            clearFields();
+
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error creating procedure.");
-        }
-    }
-
-    /**
-     * Reads all procedure records from the database.
-     */
-    @FXML
-    public void readProcedures(ActionEvent actionEvent) {
-        System.out.println("Reading procedures...");
-        try {
-            List<ProzedurRecord> procedures = context.selectFrom(Prozedur.PROZEDUR).fetchInto(ProzedurRecord.class);
-            for (ProzedurRecord procedure : procedures) {
-                System.out.println("Procedure ID: " + procedure.getProzedurId() + ", OPS Code: " + procedure.getOpsCode());
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error reading procedures.");
-        }
-    }
-
-    /**
-     * Updates an existing procedure record in the database by its ID.
-     */
-    @FXML
-    public void updateProcedure(ActionEvent actionEvent) {
-        System.out.println("Updating procedure...");
-        try {
-            int id = Integer.parseInt(prozedurId.getText());
-            ProzedurRecord procedure = context.fetchOne(Prozedur.PROZEDUR, Prozedur.PROZEDUR.PROZEDUR_ID.eq(id));
-            if (procedure != null) {
-                procedure.setOpsCode(opsCode.getValue());
-                procedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
-                procedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
-                procedure.setFreitext(freitext.getText());
-                procedure.setNutzer(prozedurNutzer.getValue());
-                procedure.setGeaendert((byte) 1);
-                procedure.setAenderungsdatum(LocalDateTime.now());
-                procedure.store();
-                System.out.println("Procedure updated successfully.");
-                clearFields();
-            } else {
-                System.out.println("Procedure not found.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error updating procedure.");
-        }
-    }
-
-    /**
-     * Deletes a procedure record from the database by its ID.
-     */
-    @FXML
-    public void deleteProcedure(ActionEvent actionEvent) {
-        System.out.println("Deleting procedure...");
-        try {
-            int id = Integer.parseInt(prozedurId.getText());
-            ProzedurRecord procedure = context.fetchOne(Prozedur.PROZEDUR, Prozedur.PROZEDUR.PROZEDUR_ID.eq(id));
-            if (procedure != null) {
-                procedure.setStorniert((byte) 1);
-                procedure.setAenderungsdatum(LocalDateTime.now());
-                procedure.setNutzer(prozedurNutzer.getValue());
-                procedure.store();
-                System.out.println("Procedure cancelled successfully.");
-                clearFields();
-            } else {
-                System.out.println("Procedure not found.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error deleting procedure.");
         }
     }
 }
