@@ -31,49 +31,41 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
             </rowConstraints>
 
             <children>
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="2" />
-                <TextField fx:id="statusType" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10_Code" GridPane.rowIndex="3" />
-                <TextField fx:id="icd10Code" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Datum" GridPane.rowIndex="4" />
                 <DatePicker fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Steller_ID" GridPane.rowIndex="5" />
-                <TextField fx:id="diagnosisIssuerId" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="6" />
-                <TextField fx:id="creatorName" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="6" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="7" />
                 <DatePicker fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="8" />
-                <TextField fx:id="user" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="9" />
                 <DatePicker fx:id="modificationDate" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="10" />
-                <TextField fx:id="changed" GridPane.columnIndex="1" GridPane.rowIndex="10" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="11" />
-                <TextField fx:id="canceled" GridPane.columnIndex="1" GridPane.rowIndex="11" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="12" />
-                <TextField fx:id="freeText" prefHeight="53.0" prefWidth="366.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="10" />
+                <TextField fx:id="freeText" prefHeight="53.0" prefWidth="366.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
             <Text strokeType="OUTSIDE" strokeWidth="0.0" />
             <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Op_ID" GridPane.rowIndex="1" />
             <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" />
             <ComboBox fx:id="caseIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" />
             <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <ComboBox fx:id="diagnosisIssuerIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <ComboBox fx:id="icd10CodeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <ComboBox fx:id="statusTypeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <ComboBox fx:id="creatorNameComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+            <ComboBox fx:id="userComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
             </children>
         </GridPane>
     </children>

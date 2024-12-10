@@ -122,9 +122,10 @@ public class AdmissionController {
     @FXML
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
+        PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-                    DiagnosisController.class, () -> new DiagnosisController(context));
+                    DiagnosisController.class, () -> new DiagnosisController(selectedPatient.id(),context));
             Stage stage = new Stage();
             stage.setTitle("Diagnose");
             stage.setScene(new Scene(root));
