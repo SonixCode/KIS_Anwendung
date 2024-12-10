@@ -12,19 +12,21 @@ import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.StammtabelleStatustyp;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
+import util.DateTimeSelector;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class DiagnosisController {
 
 
     @FXML
-    private DatePicker creationDate;
+    private DateTimeSelector creationDate;
 
 
     @FXML
-    private DatePicker diagnosisDate;
+    private DateTimeSelector diagnosisDate;
 
     @FXML
     private ComboBox<Integer> diagnosisIssuerIdComboBox;
@@ -37,7 +39,7 @@ public class DiagnosisController {
     private ComboBox<String> icd10CodeComboBox;
 
     @FXML
-    private DatePicker modificationDate;
+    private DateTimeSelector modificationDate;
 
 
     @FXML
@@ -256,14 +258,14 @@ public class DiagnosisController {
             Integer diagnosisIssuerId = diagnosisIssuerIdComboBox.getValue();
             Integer selectedCaseID = caseIDComboBox.getValue();
             Integer selectedOpID = opIDComboBox.getValue();
-            LocalDate diagnosisDateValue = diagnosisDate.getValue();
+            LocalDateTime diagnosisDateValue = diagnosisDate.getLocalDateTime();
             String selectedICD10Code = icd10CodeComboBox.getValue();
             String freeTextValue = freeText.getText();
 
 
             newDiagnosis.setFallId(selectedCaseID);
             newDiagnosis.setOpId(selectedOpID);
-            newDiagnosis.setDiagnoseDatum(diagnosisDateValue != null ? diagnosisDateValue.atStartOfDay() : null);
+            newDiagnosis.setDiagnoseDatum(diagnosisDateValue);
             newDiagnosis.setIcd10Code(selectedICD10Code);
             newDiagnosis.setFreitext(freeTextValue);
             newDiagnosis.setDiagnoseStellerId(diagnosisIssuerId);
