@@ -48,7 +48,7 @@ public class CaseController {
     private Label caseFallId;
 
     @FXML
-    private Label casePatientenId;
+    private ComboBox casePatientenId;
 
     @FXML
     private ComboBox<String> caseStation;
@@ -79,7 +79,7 @@ public class CaseController {
      *
      * @param caseId The ID of the case to edit.
      */
-    public CaseController(Integer caseId, DSLContext context) {
+    public CaseController(int patientId, Integer caseId, DSLContext context) {
         this.caseId = caseId;
         this.patientId = patientId; //TODO: needed?
         this.context = context;
@@ -102,11 +102,25 @@ public class CaseController {
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
             // Load patient details if patientId is provided
+
             if (patientId != null) {
                 loadPatientDetails(patientId);
-                loadAenderung();
+
+                // Load case details if caseId is provided (for editing)
+                if (caseId != null) {
+                    loadCaseDetails(caseId);
+                    loadAenderung();
+                }
+                else{
+                    loadNextFallID();
+                    loadErstellung();
+                    loadStations();
+                    removeRow(7);
+                    removeRow(7);
+                }
             } else {
                 loadNextFallID();
+                loadPatientIds();
                 loadStations();
                 loadErstellung();
                 removeRow(7);
@@ -115,10 +129,7 @@ public class CaseController {
 
 
 
-            // Load case details if caseId is provided (for editing)
-            if (caseId != null) {
-                loadCaseDetails();
-            }
+
 
     }
         public void removeRow ( int rowIndex){
@@ -152,7 +163,8 @@ public class CaseController {
                             patientRecord.get(Patient.PATIENT.PATIENTEN_ID),
                             patientRecord.get(Patient.PATIENT.VORNAME),
                             patientRecord.get(Patient.PATIENT.NACHNAME));
-                    casePatientenId.setText(patientDetails);
+                    casePatientenId.getItems().addAll(patientDetails);
+                    casePatientenId.setValue(patientDetails);
                     System.out.println("Patient details loaded successfully.");
                 } else {
                     System.out.println("Patient with ID " + patientId + " not found.");
@@ -182,6 +194,18 @@ public class CaseController {
             }
         }
 
+        private void loadPatientIds () {
+            try {
+                List<String> pationList = context.select(Patient.PATIENT.PATIENTEN_ID)
+                        .from(Patient.PATIENT)
+                        .fetchInto(String.class);
+                casePatientenId.getItems().addAll(pationList);
+                System.out.println("Stations loaded successfully.");
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.out.println("Failed to load stations.");
+            }
+        }
 
         /**
          * Loads available stations into the `caseStation` ComboBox.
@@ -232,11 +256,12 @@ public class CaseController {
         @FXML
         public void createCase () {
 
+
             System.out.println("Creating cases...");
                 String fallid = caseFallId.getText();
-                Integer patientenid = Integer.valueOf(casePatientenId.getText());
+                Integer patientenid = (int)casePatientenId.getValue();
                 LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
-                LocalDateTime entlassungsdatum = caseEntlassungsdatum.getLocalDateTime();  //TODO: not now
+                LocalDateTime entlassungsdatum = caseEntlassungsdatum.getLocalDateTime();
                 String station = caseStation.getValue();
                 Integer ersteller_ID = Integer.parseInt(caseErstellerID.getText());
                 LocalDateTime erstellungsdatum = LocalDateTime.parse(caseErstellungsdatum.getText());
@@ -262,11 +287,12 @@ public class CaseController {
             }
         }
 
+
         /**
          * Loads the details of the case associated with the given case ID from the database.
          * Populates the UI fields (TextFields and ComboBoxes) with the data retrieved from the database.
          */
-        private void loadCaseDetails () {
+        private void loadCaseDetails (int caseId) {
             try {
                 // Fetch the case record from the database using the caseID
                 FallRecord caseRecord = context.selectFrom(Fall.FALL)
@@ -276,7 +302,6 @@ public class CaseController {
                 if (caseRecord != null) {
                     // Populate the TextField and ComboBox with case data
                     caseFallId.setText(String.valueOf(caseRecord.getFallId()));
-                    casePatientenId.setText(caseRecord.getPatientenId().toString());
 
                     if (caseRecord.getAufnahmedatum() != null) {
                         caseAufnahmedatum.setLocalDateTime(caseRecord.getAufnahmedatum().toLocalDate().atStartOfDay());
@@ -287,6 +312,7 @@ public class CaseController {
 
                     caseStation.setValue(caseRecord.getStation());
                     caseErstellerID.setText(caseRecord.getErstellername().toString());
+                    caseErstellungsdatum.setText(caseRecord.getErstellungsdatum().toString());
 
                     System.out.println("Case details loaded successfully for Case ID: " + caseId);
                 } else {

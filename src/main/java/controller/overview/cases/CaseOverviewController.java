@@ -123,30 +123,36 @@ public class CaseOverviewController implements Refreshable {
     void EditeCase() {
         System.out.println("Editing Fall/OP Window!");
 
-        // Get the currently selected item from the TableView
-        FallRecord selectedCase = caseOPTable.getSelectionModel().getSelectedItem();
-        if (selectedCase != null) {
-            System.out.println("Clicked Fall to edit: " + selectedCase.getFallId());
-            openEditCaseWindow(selectedCase.getFallId());
-        } else {
-            System.out.println("No case selected!");
-        }
-    }
-    private void openEditCaseWindow(Integer fallId) {
         try {
-            // Load the FXML and pass the Fall_ID to CaseController
-            Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(fallId, context)
-            ));
+            // Get the selected patient from the ComboBox
+            FallRecord selectedCaseTable = caseOPTable.getSelectionModel().getSelectedItem();
+            int caseId = selectedCaseTable.getFallId();
+            List<FallRecord> cases = context
+                    .select(Fall.FALL.FALL_ID, Fall.FALL.PATIENTEN_ID)
+                    .from(Fall.FALL)
+                    .where(Fall.FALL.FALL_ID.eq(caseId))
+                    .fetchInto(FallRecord.class);
+            if (selectedCaseTable == null) {
+                System.out.println("No patient selected!");
+                return;
+            }
+            FallRecord selectedCase = cases.get(0);
+            System.out.println("Clicked Fall to edit: " + selectedCase);
+            //openEditCaseWindow(selectedCase.getFallId());
 
-            // Create and show the stage
+            // Load the new window for creating a case
+            Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
+                    Map.of(CaseController.class, () -> new CaseController(selectedCase.getPatientenId(), selectedCase.getFallId(), context))); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
-            stage.setTitle("Fall/OP");
+            stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
-            System.out.println("Failed to open edit window for Fall/OP.");
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing patient ID from ComboBox selection.");
+            e.printStackTrace();
         }
     }
+
 }

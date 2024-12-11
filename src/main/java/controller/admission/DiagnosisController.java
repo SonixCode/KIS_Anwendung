@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
@@ -20,11 +21,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static controller.LoginController.userID;
+import static org.jooq.impl.DSL.max;
 
 public class DiagnosisController {
 
     @FXML
     private GridPane gridPane;
+
+    @FXML
+    private Label diagnosisId;
 
     @FXML
     private ComboBox<Integer> caseIDComboBox;
@@ -81,15 +86,16 @@ public class DiagnosisController {
     @FXML
     private void initialize() {
         if (patientId != null) {
+            loadAenderung();
+        } else {
+            removeRow(8);
+            removeRow(8);
+            loadNextDiagnosisID();
             loadCaseAndOpIDs();
             loadDiagnosisIssuerIDs();
             loadICD10Codes();
             //loadStatusTypes();
             loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
-            loadAenderung();
-        } else {
-            removeRow(6);
-            removeRow(6);
             loadErstellung();
             System.out.println("Patient ID is null; cannot load Case and OP IDs.");
         }
@@ -106,6 +112,21 @@ public class DiagnosisController {
             if (currentRow != null && currentRow > rowIndex) {
                 GridPane.setRowIndex(child, currentRow - 1);
             }
+        }
+    }
+    private void loadNextDiagnosisID () {
+        try {
+            Integer maxDiagnosisId = context.select(max(Diagnose.DIAGNOSE.DIAGNOSE_ID))
+                    .from(Diagnose.DIAGNOSE)
+                    .fetchOneInto(Integer.class);
+
+            int nextDiagnosisId = (maxDiagnosisId != null) ? maxDiagnosisId + 1 : 1;
+
+            diagnosisId.setText(String.valueOf(nextDiagnosisId));
+            System.out.println("Next Diagnosis_ID: " + nextDiagnosisId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load next Diagnosis_ID.");
         }
     }
 
@@ -167,7 +188,7 @@ public class DiagnosisController {
 
             List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
                     .from(model.db.jooq.tables.Fall.FALL)
-                    .where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    //.where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .fetchInto(Integer.class);
 
 

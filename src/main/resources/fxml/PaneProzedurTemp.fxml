@@ -22,7 +22,7 @@
             </columnConstraints>
             <rowConstraints>
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
@@ -40,22 +40,22 @@
 
             <children>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur_ID" GridPane.rowIndex="0" />
-                <Label fx:id="prozedurId" prefHeight="29.0" prefWidth="78.0" style="-fx-background-color: white;" GridPane.columnIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-ID" GridPane.rowIndex="0" />
+                <Label fx:id="prozedurId" prefHeight="29.0" prefWidth="78.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1" />
                 <ComboBox fx:id="caseIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_ID" GridPane.rowIndex="2" />
-                <ComboBox fx:id="opId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />#
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.rowIndex="2" />
+                <ComboBox fx:id="opId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS_Code" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS-Code" GridPane.rowIndex="3" />
                 <ComboBox fx:id="opsCode" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur_Datum" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-Datum" GridPane.rowIndex="4" />
                 <DatePicker fx:id="prozedurDatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt Von" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt von" GridPane.rowIndex="5" />
                 <ComboBox fx:id="durchgefuehrtVon" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="6" />

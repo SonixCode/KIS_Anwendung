@@ -170,7 +170,7 @@ public class OPController /*implements EditController<POJO>*/ {
         try {
             // Fetch cases for the given Patient ID (patID) from the database
             List<FallRecord> fallRecords = context.selectFrom(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(patID)) // Filter by Patient ID
+                    //.where(Fall.FALL.PATIENTEN_ID.eq(patID)) // Filter by Patient ID
                     .fetchInto(FallRecord.class);
 
             // Clear existing items in the ComboBox (optional, for refreshing purposes)
@@ -228,7 +228,7 @@ public class OPController /*implements EditController<POJO>*/ {
         creationDate.setText(
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
         );
-        System.out.println("load loadErstellung OPController");
+        System.out.println("loadErstellung OPController");
     }
 
     private void loadAenderung() {

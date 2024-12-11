@@ -31,10 +31,10 @@
             </rowConstraints>
             <children>
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                <Label fx:id="caseFallId" prefHeight="42.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <Label fx:id="caseFallId" prefHeight="42.0" prefWidth="62.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten-ID" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                <Label fx:id="casePatientenId" prefHeight="34.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <ComboBox fx:id="casePatientenId" prefHeight="34.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.columnIndex="0" GridPane.rowIndex="2" />
                 <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">

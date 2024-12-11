@@ -35,12 +35,12 @@
 
             <children>
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_ID" />
-                <Label fx:id="diagnosisId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label fx:id="diagnosisId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="0"/> <!--fx:id="diagnosisId"-->
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1"/>
                 <ComboBox fx:id="caseIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Op-ID" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.rowIndex="2" />
                 <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                 <!--<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="2" />
@@ -68,14 +68,14 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="7" />
                 <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="6" />
-                <Label fx:id="changeUser" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="8" />
+                <Label fx:id="changeUser" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="7" />
-                <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="9" />
+                <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="8" />
-                <TextField fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="10" />
+                <TextField fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
             </children>
         </GridPane>
     </children>

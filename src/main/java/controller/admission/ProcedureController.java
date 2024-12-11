@@ -74,16 +74,15 @@ public class ProcedureController {
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
         if (patID != null){
-            loadNextProzedurID();
-            loadOpIds();
-            loadOpsCodes();
-            caseIdComboBox.getItems().addAll(1, 2); //TODO: loadFallIDs();
-            loadDurchgefuehrtVon();
             loadAenderung();
         }
         else{
             removeRow(8);
             removeRow(8);
+            loadNextProzedurID();
+            loadCaseAndOpIDs();
+            loadOpsCodes();
+            loadDurchgefuehrtVon();
             loadErstellung();
         }
 
@@ -121,21 +120,57 @@ public class ProcedureController {
         }
     }
 
-    /**
-     * Loads OP_IDs into the ComboBox.
-     */
-    private void loadOpIds() {
+    private void loadCaseAndOpIDs() {
         try {
-            List<Integer> opIds = context.select(Operation.OPERATION.OP_ID)
-                    .from(Operation.OPERATION)
+
+            caseIdComboBox.getItems().clear();
+            opId.getItems().clear();
+
+            List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
+                    .from(model.db.jooq.tables.Fall.FALL)
+                    //.where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .fetchInto(Integer.class);
-            opId.getItems().addAll(opIds);
-            System.out.println("OP IDs loaded successfully.");
+
+
+            caseIdComboBox.getItems().addAll(caseIDs);
+
+
+            caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue != null) {
+                    loadOpIDsForCase(newValue);
+                }
+            });
+
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load OP IDs.");
         }
     }
+    /**
+     * Loads operation IDs into opIDComboBox based on the selected case ID.
+     *
+     * @param caseID The selected case ID to fetch operation IDs for.
+     */
+    private void loadOpIDsForCase(int caseID) {
+        try {
+
+            opId.getItems().clear();
+
+
+            List<Integer> opIDs = context.select(Operation.OPERATION.OP_ID)
+                    .from(Operation.OPERATION)
+                    .where(Operation.OPERATION.FALL_ID.eq(caseID))
+                    .fetchInto(Integer.class);
+
+
+            opId.getItems().addAll(opIDs);
+
+            System.out.println("OP IDs loaded successfully for Case ID: " + caseID);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load OP IDs for Case ID: " + caseID);
+        }
+    }
+
 
 
     /**
