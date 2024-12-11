@@ -27,62 +27,60 @@ import static org.jooq.impl.DSL.max;
 @SuppressWarnings("unused")
 public class OPController /*implements EditController<POJO>*/ {
 
-    //das war schon vorher da
-    @FXML
-    private ComboBox<?> opCaseId;
-	@FXML
-    private DatePicker opDate;
-    @FXML
-    private ComboBox<?> opType;
-    @FXML
-    private ComboBox<?> opRoom;
-    @FXML
-    private ComboBox<?> opSurgeonId;
 
-    //von mir hinzugefügt
-    @FXML
-    private ComboBox<Integer> Fall_ID;
-    @FXML
-    private ComboBox<String>  Station;
-    @FXML
-    private ComboBox<String>  Statustyp;
-    @FXML
-    private TextField OP_Saal;
-    @FXML
-    private TextField Hinweise;
     @FXML
     private TextField Anzahl_Bauchtuecher_Beginn;
+
     @FXML
     private TextField Anzahl_Bauchtuecher_Ende;
+
     @FXML
     private DatePicker Datum;
+
     @FXML
-    private DateTimeSelector Vorbereitungsbeginn;
+    private DateTimeSelector Erstellungsdatum;
+
     @FXML
-    private DateTimeSelector  Schnittzeitbeginn;
+    private ComboBox<Integer> Fall_ID;
+
     @FXML
-    private DateTimeSelector  Nahtzeitbeginn;
+    private TextField Hinweise;
+
     @FXML
-    private DateTimeSelector  Nachbereitungsbeginn;
+    private DateTimeSelector Nachbereitungsbeginn;
+
     @FXML
-    private DateTimeSelector  OP_Ende;
+    private DateTimeSelector Nahtzeitbeginn;
+
     @FXML
-    private DateTimeSelector  Erstellungsdatum;
+    private DateTimeSelector OP_Ende;
+
+    @FXML
+    private TextField OP_Saal;
+
     @FXML
     private TextField OP_bericht;
+
+    @FXML
+    private DateTimeSelector Schnittzeitbeginn;
+
+    @FXML
+    private ComboBox<String> Station;
+
+    @FXML
+    private ComboBox<String> Statustyp;
+
+    @FXML
+    private DateTimeSelector Vorbereitungsbeginn;
+
     @FXML
     private Label creationName;
-    @FXML
-    private Label creationDate;
-    @FXML
-    private Label opID;
+
     @FXML
     private GridPane gridPane;
 
     @FXML
-    private ComboBox<Integer> creatorName;
-    @FXML
-    private ComboBox<Integer> user;
+    private Label opID;
 
 
 
@@ -106,13 +104,7 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-<<<<<<< src/main/java/controller/admission/OPController.java
 
-
-        removeRow(17); //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
-        removeRow(17);
-        removeRow(17);
-        removeRow(17);
         loadNextOPID();
         //Fall-IDs for the ComboBox
         loadFallIDs();
@@ -215,9 +207,6 @@ public class OPController /*implements EditController<POJO>*/ {
 
     private void loadErstellung() {
         creationName.setText(Integer.toString(userID));
-        creationDate.setText(
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        );
     }
 
     /**
@@ -258,27 +247,15 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
         }
     }
-
-    /**
-     * Logik für den Speichern-Button in der GUI
-     * @param actionEvent
-     */
-    public void saveOpDetails(ActionEvent actionEvent) {
-        createOP();
-    }
-
     /**
     Method to create a new OP
      */
     @FXML
-    public void createOP() {
+    public void saveOpDetails() {
         System.out.println("Creating operation!");
         Integer fall_ID = Fall_ID.getValue();
          if (fall_ID != null) { // only if a case id is selected
              try {
-
-
-<<<<<<< src/main/java/controller/admission/OPController.java
                  String station = Station.getValue();
                  String statustyp = Statustyp.getValue();
                  Integer oP_Saal = getIntegerFromTextField(OP_Saal);
@@ -292,12 +269,11 @@ public class OPController /*implements EditController<POJO>*/ {
                  LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
                  LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
                  Integer Erstellername = Integer.parseInt(creationName.getText());
-                 LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+                 LocalDateTime erstellungsdatum = LocalDateTime.now();
                  String oP_Bericht = OP_bericht.getText();
 
                  OperationRecord newOP = context.newRecord(Operation.OPERATION);
 
-<<<<<<< src/main/java/controller/admission/OPController.java
                  newOP.setFallId(fall_ID);
                  newOP.setStation(station);
                  newOP.setStatustyp(statustyp);
@@ -318,7 +294,7 @@ public class OPController /*implements EditController<POJO>*/ {
                  newOP.setAenderungsdatum(LocalDateTime.now());
 
                  newOP.store();
-                 Stage stage = (Stage) user.getScene().getWindow();
+                 Stage stage = (Stage) Statustyp.getScene().getWindow();
                  stage.close();
 
                  System.out.println("OP created successfully.");

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.shape.*?>
-<?import javafx.geometry.*?>
-<?import javafx.scene.text.*?>
-<?import javafx.scene.control.*?>
-<?import java.lang.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Text?>
 
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.communication.CommunicationsController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.communication.CommunicationsController">
     <children>
         <Text layoutX="40.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Zieladresse" />
         <Text layoutX="486.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient/OP" />
@@ -16,11 +17,11 @@
         <TextField fx:id="communicationsPort" layoutX="302.0" layoutY="84.0" prefHeight="25.0" prefWidth="75.0" />
 
         <!-- Table for displaying HL7 messages -->
-        <TableView fx:id="ts" layoutX="26.0" layoutY="128.0" prefHeight="500.0" prefWidth="1000.0">
+        <TableView fx:id="ts" layoutX="26.0" layoutY="128.0" prefHeight="800.0" prefWidth="1000.0">
             <columns>
-                <TableColumn fx:id="adtColumn" text="ADT A01 Nachrichten" prefWidth="360.0" />
-                <TableColumn fx:id="barColumn" text="BAR P05 Nachrichten" prefWidth="360.0" />
-                <TableColumn fx:id="dateColumn" text="Datum" prefWidth="300.0" />
+                <TableColumn fx:id="adtColumn" prefWidth="360.0" text="ADT A01 Nachrichten" />
+                <TableColumn fx:id="barColumn" prefWidth="400.0" text="BAR P05 Nachrichten" />
+                <TableColumn fx:id="dateColumn" prefWidth="300.0" text="Datum" />
             </columns>
         </TableView>
 

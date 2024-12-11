@@ -34,29 +34,34 @@ import java.time.LocalDateTime;
 public class ProcedureController {
 
     @FXML
-    private ComboBox<Integer> opId;
+    private ComboBox<Integer> caseIdComboBox;
+
     @FXML
-    private ComboBox<String> opsCode;
+    private DatePicker creationDate;
+
     @FXML
     private ComboBox<Integer> durchgefuehrtVon;
-    @FXML
-    private ComboBox<?> caseIdComboBox;
-    @FXML
-    private TextField prozedurId;
-    @FXML
-    private DatePicker prozedurDatum;
+
     @FXML
     private TextField freitext;
-    @FXML
-    private Label prozedurErstellername;
-    @FXML
-    private Label prozedurErstellungsdatum;
-    @FXML
-    private Label prozedurNutzer;
-    @FXML
-    private Label modificationDate;
+
     @FXML
     private GridPane gridPane;
+
+    @FXML
+    private ComboBox<Integer> opId;
+
+    @FXML
+    private ComboBox<String> opsCode;
+
+    @FXML
+    private DatePicker prozedurDatum;
+
+    @FXML
+    private Label prozedurErstellername;
+
+    @FXML
+    private Label prozedurId;
 
     private DSLContext context;
     private Integer patID;
@@ -74,10 +79,6 @@ public class ProcedureController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        removeRow(8); //Nutzer //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
-        removeRow(8); //Änderungsdatum
-        removeRow(8); //Geändert
-        removeRow(8); //Storniert
         loadNextProzedurID();
         loadOpIds();
         loadOpsCodes();
@@ -173,29 +174,20 @@ public class ProcedureController {
      */
     private void loadErstellung() {
         prozedurErstellername.setText(Integer.toString(userID));
-        prozedurErstellungsdatum.setText(
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-        );
     }
 
+    /**
     private void loadAenderung() {
         prozedurNutzer.setText(Integer.toString(userID));
         modificationDate.setText(
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
         );
     }
-
-
-
-    public void saveProcedureDetails(ActionEvent actionEvent) {
-        createProcedure();
-    }
-
-    /**
-     * Creates a new procedure record in the database.
      */
+
+
     @FXML
-    public void createProcedure() {
+    public void saveProcedureDetails() {
         System.out.println("Creating procedure...");
         try {
             ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
@@ -208,8 +200,6 @@ public class ProcedureController {
             newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
             newProcedure.setNutzer(userID);
             newProcedure.setAenderungsdatum(LocalDateTime.now());
-            newProcedure.setGeaendert((byte) 0);
-            newProcedure.setStorniert((byte) 0);
             newProcedure.setErstellungsdatum(LocalDateTime.now());
             newProcedure.store();
 
@@ -220,4 +210,5 @@ public class ProcedureController {
             System.out.println("Error creating procedure.");
         }
     }
+
 }

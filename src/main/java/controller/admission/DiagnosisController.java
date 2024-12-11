@@ -5,7 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Operation;
@@ -13,24 +13,26 @@ import model.db.jooq.tables.StammtabelleStatustyp;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-
+import static controller.LoginController.userID;
 public class DiagnosisController {
 
 
     @FXML
+    private ComboBox<Integer> caseIDComboBox;
+
+    @FXML
     private DateTimeSelector creationDate;
 
+    @FXML
+    private Label creatorNameLabel;
 
     @FXML
     private DateTimeSelector diagnosisDate;
 
     @FXML
     private ComboBox<Integer> diagnosisIssuerIdComboBox;
-
 
     @FXML
     private TextField freeText;
@@ -39,20 +41,11 @@ public class DiagnosisController {
     private ComboBox<String> icd10CodeComboBox;
 
     @FXML
-    private DateTimeSelector modificationDate;
-
-
-    @FXML
-    private ComboBox<Integer> caseIDComboBox;
-
-    @FXML
     private ComboBox<Integer> opIDComboBox;
-    @FXML
-    private ComboBox<Integer> creatorNameComboBox;
-    @FXML
-    private ComboBox<Integer> userComboBox;
+
     @FXML
     private ComboBox<String> statusTypeComboBox;
+
 
     private DSLContext context;
     private Integer patientId;
@@ -81,8 +74,6 @@ public class DiagnosisController {
             loadCaseAndOpIDs();
             loadDiagnosisIssuerIDs();
             loadICD10Codes();
-            loadPersonalIDsForComboBox(creatorNameComboBox);
-            loadPersonalIDsForComboBox(userComboBox);
             loadStatusTypes();
         } else {
             System.out.println("Patient ID is null; cannot load Case and OP IDs.");
@@ -239,22 +230,13 @@ public class DiagnosisController {
     @FXML
     void saveDiagnosis() {
         try {
-            Integer selectedCreatorName = creatorNameComboBox.getValue();
-            Integer selectedUser = userComboBox.getValue();
+
             String selectedStatusType = String.valueOf(statusTypeComboBox.getValue().charAt(0)); // take the first letter
-
-
-            if (selectedCreatorName == null || selectedUser == null ) {
-                System.out.println("Required fields are missing.");
-                return;
-            }
-
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
 
-            newDiagnosis.setErstellername(selectedCreatorName);
-            newDiagnosis.setNutzer(selectedUser);
+            newDiagnosis.setErstellername(userID);
+            newDiagnosis.setNutzer(userID); //TODO: weg
             newDiagnosis.setStatustyp(selectedStatusType);
-
             Integer diagnosisIssuerId = diagnosisIssuerIdComboBox.getValue();
             Integer selectedCaseID = caseIDComboBox.getValue();
             Integer selectedOpID = opIDComboBox.getValue();

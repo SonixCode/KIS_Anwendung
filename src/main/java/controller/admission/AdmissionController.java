@@ -146,7 +146,7 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(selectedPatient.id(), context )); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(selectedPatient.id(), context)); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();
@@ -163,29 +163,36 @@ public class AdmissionController {
     }
     @FXML
     void createProcedure() {
-        System.out.println("create Prosedur...");
+        System.out.println("Create Procedure...");
 
         try {
+            // Get the selected patient from the ComboBox
             PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
             if (selectedPatient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
-            root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    ProcedureController.class, () -> new ProcedureController(selectedPatient.id(), context )); // Pass Patient_ID to PatientController
+            // Use ControllerInjection to load the FXML and pass the appropriate constructor
+            root = ControllerInjection.load("/fxml/PaneProzedurTemp.fxml",
+                    Map.of(ProcedureController.class,
+                            () -> new ProcedureController(selectedPatient.id(), context))
+            );
+
+            // Create and display the stage for the procedure
             Stage stage = new Stage();
             stage.setTitle("Prozedur anlegen");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
+            System.out.println("Error loading the Procedure window.");
             e.printStackTrace();
         } catch (NumberFormatException e) {
             System.out.println("Error parsing Patient_ID.");
             e.printStackTrace();
         }
-
     }
+
     @FXML
     private void editPatient() {
         System.out.println("Editing patient...");

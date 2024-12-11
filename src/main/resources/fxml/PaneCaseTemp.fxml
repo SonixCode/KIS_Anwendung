@@ -3,7 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -11,25 +11,19 @@
 <?import javafx.scene.text.Text?>
 <?import util.DateTimeSelector?>
 
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Spinner?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.control.Label?>
 <AnchorPane prefHeight="684.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
     <children>
         <Button layoutX="120.0" layoutY="614.0" mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
 
-        <GridPane fx:id="gridPane" layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="424.0">
+        <GridPane fx:id="gridPane" layoutX="63.0" layoutY="14.0" maxWidth="-Infinity" prefHeight="586.0" prefWidth="700.0">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="268.8000122070313" minWidth="10.0" prefWidth="144.4" />
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="512.8000244140625" minWidth="10.0" prefWidth="505.6" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="268.8000122070313" minWidth="10.0" prefWidth="131.999951171875" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="512.8000244140625" minWidth="10.0" prefWidth="468.80004882812494" />
             </columnConstraints>
             <rowConstraints>
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="90.19998779296876" minHeight="10.0" prefHeight="84.5999969482422" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="59.80000915527344" minHeight="10.0" prefHeight="46.20000305175782" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
@@ -38,10 +32,9 @@
 
             <children>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" />
-                <TextField fx:id="caseFallId" maxWidth="-Infinity" minWidth="-Infinity" prefHeight="32.0" prefWidth="48.0" GridPane.columnIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten_ID" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten_ID" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.rowIndex="2" />
 
@@ -50,16 +43,9 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="4" />
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="5" />
-                <Label fx:id="caseErstellername" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="5" />
+                <Label fx:id="caseErstellerID" prefHeight="34.0" prefWidth="102.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="6" />
-                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
-                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aenderungsdatum" GridPane.rowIndex="8" />
             <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                <GridPane.margin>
                   <Insets top="15.0" />
@@ -75,12 +61,8 @@
                   <Insets top="15.0" />
                </GridPane.margin>
             </DateTimeSelector>
-            <DateTimeSelector fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="8">
-               <GridPane.margin>
-                  <Insets top="15.0" />
-               </GridPane.margin>
-            </DateTimeSelector>
-            <TextField fx:id="casePatientenId" maxWidth="-Infinity" prefHeight="34.0" prefWidth="194.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label fx:id="casePatientenId" prefHeight="34.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" />
+            <Label fx:id="caseFallId" prefHeight="42.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             </children>
         </GridPane>
     </children>
