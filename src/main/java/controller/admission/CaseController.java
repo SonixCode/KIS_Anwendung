@@ -5,17 +5,15 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
-
+import util.DateTimeSelector;
 import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
-
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -29,56 +27,104 @@ public class CaseController {
     @FXML
     private Label caseFallId;
     @FXML
-    private ComboBox<Integer> casePatientenId;
+    private TextField casePatientenId;
     @FXML
-    private DatePicker caseAufnahmedatum;
+    private DateTimeSelector caseAufnahmedatum;
+
     @FXML
-    private DatePicker caseEntlassungsdatum;
+    private DateTimeSelector caseEntlassungsdatum;
     @FXML
     private ComboBox<String> caseStation;
     @FXML
+
     private Label caseErstellername;
     @FXML
     private Label caseErstellungsdatum;
     @FXML
     private Label caseNutzer;
     @FXML
-    private Label caseAenderungsdatum;
-    @FXML
-    private TextField caseGeaendert;
-    @FXML
-    private TextField caseStorniert;
+
+    private DateTimeSelector caseAenderungsdatum;
+
     @FXML
     private GridPane gridPane;
-
     private Integer patientId;
+    private Integer caseId;
 
     private DSLContext context;
 
 
+    /**
+     * Constructor to initialize the controller with a patient ID and database context.
+     *
+     * @param patientId The ID of the patient.
+     * @param context   The DSLContext for database interaction.
+     */
     public CaseController(int patientId, DSLContext context) {
+
+        this.patientId = patientId;
+        this.context = context;
+    }
+
+    /**
+     * Constructor for editing a specific case.
+     *
+     * @param caseId The ID of the case to edit.
+     */
+    public CaseController(Integer caseId) {
+        this.caseId = caseId;
 
         this.patientId = patientId;
         this.context = context;
     }
     public CaseController(DSLContext context) {
         this.context = context;
+
     }
 
     /**
-     * Initializes the controller. Loads data into the ComboBox fields.
+     * Default constructor for dependency injection.
+     *
+     * @param context The DSLContext for database interaction.
+     */
+    public CaseController(DSLContext context) {
+        this.context = context;
+    }
+
+    /**
+     * Initializes the controller. Loads data into the ComboBox fields and handles
+     * pre-filled data if a caseId or patientId is provided.
      */
     @FXML
     public void initialize() {
         System.out.println("Initialize Case-Tab!");
-            removeRow(7); //Nutzer //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
-            removeRow(7); //Änderungsdatum
-            removeRow(7); //Geändert
-            removeRow(7); //Storniert
+        caseFallId.setEditable(false);
+        casePatientenId.setEditable(false);
+
+        try {
+            
+
+            // Load patient details if patientId is provided
+            if (patientId != null) {
+                loadPatientDetails(patientId);
+            } else {
+                System.out.println("Warning: patientId is null. Patient details will not be loaded.");
+                removeRow(7); 
+                removeRow(7); 
+            }
+            
             loadNextFallID();
-            //loadFallIDs();
-            loadPatientenIDs();
             loadStations();
+            loadErstellername();
+            loadNutzer();
+
+            // Load case details if caseId is provided (for editing)
+            if (caseId != null) {
+                loadCaseDetails();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Failed to connect to database");
             loadErstellung();
     }
 
@@ -95,6 +141,37 @@ public class CaseController {
             }
         }
     }
+
+
+    /**
+     * Fetches and displays patient details (ID, first name, and last name) in the `casePatientenId` field.
+     *
+     * @param patientId The ID of the patient.
+     */
+    private void loadPatientDetails(int patientId) {
+        try {
+            // Fetch the patient details from the database
+            var patientRecord = context.select(Patient.PATIENT.PATIENTEN_ID, Patient.PATIENT.VORNAME, Patient.PATIENT.NACHNAME)
+                    .from(Patient.PATIENT)
+                    .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
+                    .fetchOne();
+
+            if (patientRecord != null) {
+                String patientDetails = String.format("%d: %s %s",
+                        patientRecord.get(Patient.PATIENT.PATIENTEN_ID),
+                        patientRecord.get(Patient.PATIENT.VORNAME),
+                        patientRecord.get(Patient.PATIENT.NACHNAME));
+                casePatientenId.setText(patientDetails);
+                System.out.println("Patient details loaded successfully.");
+            } else {
+                System.out.println("Patient with ID " + patientId + " not found.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load patient details.");
+        }
+    }
+
     /**
      * Loads the next available case ID and places it in the input field.
      */
@@ -114,36 +191,6 @@ public class CaseController {
         }
     }
 
-    /*private void loadFallIDs() {
-        try {
-            // Lade alle Fälle aus der Fall-Tabelle
-            List<FallRecord> fallRecords = context.selectFrom(Fall.FALL).fetchInto(FallRecord.class);
-
-            // Füge die Fall-IDs der ComboBox hinzu
-            for (FallRecord fallRecord : fallRecords) {
-                caseFallId.getItems().add(fallRecord.getFallId());
-            }
-            System.out.println("Fall IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Fall IDs.");
-        }
-    }*/
-    /**
-     * Loads patient IDs into the `casePatientenId` ComboBox.
-     */
-    private void loadPatientenIDs() {
-        try {
-            List<Integer> patientenIds = context.select(Patient.PATIENT.PATIENTEN_ID)
-                    .from(Patient.PATIENT)
-                    .fetchInto(Integer.class);
-            casePatientenId.getItems().addAll(patientenIds);
-            System.out.println("Patient IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Patient IDs.");
-        }
-    }
 
     /**
      * Loads available stations into the `caseStation` ComboBox.
@@ -172,42 +219,12 @@ public class CaseController {
     }
 
 
-
-    /**
-     * Extracts an integer value from a TextField. Returns null if the value is invalid.
-     *
-     * @param textField The TextField to read from.
-     * @return The extracted integer or null.
-     */
-    private Integer getIntegerFromTextField(TextField textField) {
-        try {
-            return Integer.parseInt(textField.getText());
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid number.");
-            return null;
-        }
-    }
-
-    /**
-     * Clears all input fields in the GUI.
-     */
-    private void clearFields() {
-        caseGeaendert.clear();
-        caseStorniert.clear();
-        casePatientenId.setValue(null);
-        caseStation.setValue(null);
-        caseAufnahmedatum.setValue(null);
-        caseEntlassungsdatum.setValue(null);
-    }
-
     /**
      * Called when the "Save" button is clicked. Creates a new case and clears the input fields.
-     *
-     * @param actionEvent The ActionEvent triggered by the button.
+
      */
-    public void saveCaseDetails(ActionEvent actionEvent) {
+    public void saveCaseDetails() {
         createCase();
-        clearFields();
     }
 
     /**
@@ -215,6 +232,8 @@ public class CaseController {
      */
     @FXML
     public void createCase() {
+<<<<<<< src/main/java/controller/admission/CaseController.java
+
         System.out.println("Creating cases...");
         try {
             String fallid = caseFallId.getText();
@@ -226,14 +245,9 @@ public class CaseController {
             String station = caseStation.getValue();
             Integer erstellername = Integer.parseInt(caseErstellername.getText());
             LocalDateTime erstellungsdatum = LocalDateTime.parse(caseErstellungsdatum.getText());
-            //LocalDateTime aenderungsdatum = caseAenderungsdatum.getValue().atTime(15, 30);
-            Byte geaendert = getByteFromTextField(caseGeaendert, (byte) 0);
-            Byte storniert = getByteFromTextField(caseStorniert, (byte) 0);
 
-            /*if (fallid == null || patientenid == null || aufnahmedatum == null || erstellername == null) {
-                System.out.println("Required fields are missing.");
-                return;
-            }*/
+        if (caseId == null) { // if we don´t have a case create one
+
 
             FallRecord newFall = context.newRecord(Fall.FALL);
             newFall.setFallId(Integer.valueOf(fallid));
@@ -248,99 +262,107 @@ public class CaseController {
             newFall.setGeaendert(geaendert);
             newFall.setStorniert(storniert);
 
-            newFall.store();
-            System.out.println("New case record created successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to create new case record.");
-        }
-    }
+                newFall.store();
+                Stage stage = (Stage) caseFallId.getScene().getWindow();
+                stage.close();
 
-    /**
-     * Extracts a Byte value from a TextField. Returns a default value if invalid.
-     *
-     * @param textField    The TextField to read from.
-     * @param defaultValue The default value to return if the field is empty or invalid.
-     * @return The Byte value or the default value.
-     */
-    private Byte getByteFromTextField(TextField textField, Byte defaultValue) {
-        try {
-            String text = textField.getText();
-            if (text == null || text.trim().isEmpty()) {
-                return defaultValue;
+                System.out.println("New case record created successfully.");
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.out.println("Failed to create new case record.");
             }
-            return Byte.valueOf(text);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid number format for field: " + textField.getId());
-            return defaultValue;
+        } else {
+            saveCaseChanges();
         }
     }
 
     /**
-     * Reads and prints all case records from the database.
+     * Loads the details of the case associated with the given case ID from the database.
+     * Populates the UI fields (TextFields and ComboBoxes) with the data retrieved from the database.
      */
-    @FXML
-    public void readCase() {
-        System.out.println("Reading cases...");
+    private void loadCaseDetails() {
         try {
-            List<FallRecord> fall = context.selectFrom(Fall.FALL).fetchInto(FallRecord.class);
-            for (FallRecord FallRecord : fall) {
-                System.out.println("Case ID: " + FallRecord.getFallId() +
-                        ", Geaendert: " + FallRecord.getGeaendert() +
-                        ", Storniert: " + FallRecord.getStorniert());
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error reading cases.");
-        }
-    }
+            // Fetch the case record from the database using the caseID
+            FallRecord caseRecord = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.FALL_ID.eq(caseId))
+                    .fetchOne();
 
-    /**
-     * Updates an existing case record in the database by its ID.
-     *
-     * @param fallId        The ID of the case to update.
-     * @param newGeaendert  The new value for the "Geaendert" field.
-     * @param newStorniert  The new value for the "Storniert" field.
-     */
-    @FXML
-    public void updateCase(int fallId, byte newGeaendert, byte newStorniert) {
-        System.out.println("Updating cases...");
-        try {
-            FallRecord fall = context.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(fallId));
-            if (fall != null) {
-                fall.setGeaendert(newGeaendert);
-                fall.setStorniert(newStorniert);
-                fall.store();
-                System.out.println("Case updated successfully.");
+            if (caseRecord != null) {
+                // Populate the TextField and ComboBox with case data
+                caseFallId.setText(String.valueOf(caseRecord.getFallId()));
+                casePatientenId.setText(caseRecord.getPatientenId().toString());
+
+                if (caseRecord.getAufnahmedatum() != null) {
+                    caseAufnahmedatum.setLocalDateTime(caseRecord.getAufnahmedatum().toLocalDate().atStartOfDay());
+                }
+                if (caseRecord.getEntlassungsdatum() != null) {
+                    caseEntlassungsdatum.setLocalDateTime(caseRecord.getEntlassungsdatum().toLocalDate().atStartOfDay());
+                }
+
+                caseStation.setValue(caseRecord.getStation());
+                caseErstellername.setValue(caseRecord.getErstellername());
+                if (caseRecord.getErstellungsdatum() != null) {
+                    caseErstellungsdatum.setLocalDateTime(caseRecord.getErstellungsdatum().toLocalDate().atStartOfDay());
+                }
+
+                caseNutzer.setValue(caseRecord.getNutzer());
+                if (caseRecord.getAenderungsdatum() != null) {
+                    caseAenderungsdatum.setLocalDateTime(caseRecord.getAenderungsdatum().toLocalDate().atStartOfDay());
+                }
+
+                System.out.println("Case details loaded successfully for Case ID: " + caseId);
             } else {
-                System.out.println("Case not found.");
+                System.out.println("No data found for Case ID: " + caseId);
             }
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error updating case.");
+            System.out.println("Error loading case details for Case ID: " + caseId);
         }
     }
 
     /**
-     * Deletes an existing case record from the database.
-     *
-     * @param fallid The ID of the case to delete.
+     * Saves the changes made in the UI for the current case to the database.
+     * Updates the database record with new values from the UI fields (TextFields and ComboBoxes).
      */
-    @FXML
-    public void deleteCase(int fallid) {
-        System.out.println("Deleting cases...");
+    private void saveCaseChanges() {
+        System.out.println("Saving changes for Case ID: " + caseId);
         try {
-            int rowsDeleted = context.deleteFrom(Fall.FALL)
-                    .where(Fall.FALL.FALL_ID.eq(fallid))
-                    .execute();
-            if (rowsDeleted > 0) {
-                System.out.println("Case deleted successfully.");
+            // Fetch the existing case record
+            FallRecord caseRecord = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.FALL_ID.eq(caseId))
+                    .fetchOne();
+
+            if (caseRecord != null) {
+                // Update the case record with values from the UI
+                caseRecord.setPatientenId(patientId);
+                if (caseAufnahmedatum.getLocalDateTime() != null) {
+                    caseRecord.setAufnahmedatum(caseAufnahmedatum.getLocalDateTime());
+                }
+                if (caseEntlassungsdatum.getLocalDateTime() != null) {
+                    caseRecord.setEntlassungsdatum(caseEntlassungsdatum.getLocalDateTime());
+                }
+                caseRecord.setStation(caseStation.getValue());
+                caseRecord.setErstellername(caseErstellername.getValue());
+                if (caseErstellungsdatum.getLocalDateTime() != null) {
+                    caseRecord.setErstellungsdatum(caseErstellungsdatum.getLocalDateTime());
+                }
+                caseRecord.setNutzer(caseNutzer.getValue());
+                if (caseAenderungsdatum.getLocalDateTime() != null) {
+                    caseRecord.setAenderungsdatum(caseAenderungsdatum.getLocalDateTime());
+                }
+
+                // Store the changes in the database
+                caseRecord.store();
+                // Close the stage
+                Stage stage = (Stage) caseFallId.getScene().getWindow();
+                stage.close();
+                System.out.println("Case changes saved successfully for Case ID: " + caseId);
             } else {
-                System.out.println("Case not found.");
+                System.out.println("No case record found for Case ID: " + caseId);
             }
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error deleting case.");
+            System.out.println("Error saving case changes for Case ID: " + caseId);
         }
     }
 }

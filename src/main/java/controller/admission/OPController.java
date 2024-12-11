@@ -1,6 +1,7 @@
 package controller.admission;
-import com.sun.jna.platform.win32.WinDef;
-import controller.DatabaseConnection;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -8,18 +9,13 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import util.DateTimeSelector;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -61,17 +57,17 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     private DatePicker Datum;
     @FXML
-    private DatePicker Vorbereitungsbeginn;
+    private DateTimeSelector Vorbereitungsbeginn;
     @FXML
-    private DatePicker  Schnittzeitbeginn;
+    private DateTimeSelector  Schnittzeitbeginn;
     @FXML
-    private DatePicker  Nahtzeitbeginn;
+    private DateTimeSelector  Nahtzeitbeginn;
     @FXML
-    private DatePicker  Nachbereitungsbeginn;
+    private DateTimeSelector  Nachbereitungsbeginn;
     @FXML
-    private DatePicker  OP_Ende;
+    private DateTimeSelector  OP_Ende;
     @FXML
-    private DatePicker  Erstellungsdatum;
+    private DateTimeSelector  Erstellungsdatum;
     @FXML
     private TextField OP_bericht;
     @FXML
@@ -83,12 +79,26 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     private GridPane gridPane;
 
+    @FXML
+    private ComboBox<Integer> creatorName;
+    @FXML
+    private ComboBox<Integer> user;
+
+
+
 
     private DSLContext context;
+    private Integer patID;
 
     public OPController(DSLContext context) {
         this.context = context;
     }
+    public OPController(Integer patID, DSLContext context) {
+        this.context = context;
+        this.patID = patID;
+    }
+
+
 
 
     /**
@@ -96,6 +106,9 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
+<<<<<<< src/main/java/controller/admission/OPController.java
+
+
         removeRow(17); //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
         removeRow(17);
         removeRow(17);
@@ -103,9 +116,7 @@ public class OPController /*implements EditController<POJO>*/ {
         loadNextOPID();
         //Fall-IDs for the ComboBox
         loadFallIDs();
-        //Stationen for the ComboBox
         loadStations();
-        //Statustypen for ComboBox
         loadStatustyp();
         loadErstellung();;
 
@@ -147,16 +158,23 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     private void loadFallIDs() {
         try {
-            // Hole alle Fälle aus der Fall-Tabelle
-            List<FallRecord> fallRecords = context.selectFrom(Fall.FALL).fetchInto(FallRecord.class);
+            // Fetch cases for the given Patient ID (patID) from the database
+            List<FallRecord> fallRecords = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patID)) // Filter by Patient ID
+                    .fetchInto(FallRecord.class);
 
-            // Füge die Fall-IDs der ComboBox hinzu
+            // Clear existing items in the ComboBox (optional, for refreshing purposes)
+            Fall_ID.getItems().clear();
+
+            // Add the filtered Fall IDs to the ComboBox
             for (FallRecord fallRecord : fallRecords) {
                 Fall_ID.getItems().add(fallRecord.getFallId());
             }
+
+            System.out.println("Fall IDs loaded successfully for Patient ID: " + patID);
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load Fall IDs.");
+            System.out.println("Failed to load Fall IDs for Patient ID: " + patID);
         }
     }
     /**
@@ -216,30 +234,29 @@ public class OPController /*implements EditController<POJO>*/ {
             return null; // oder eine Standardzahl wie 0
         }
     }
-
     /**
-     * Method for clearing the fields in the GUI if the Speichern-Button is clicked
+     * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
+     *
+     * @param comboBox The ComboBox to populate with PERSONAL_IDs.
      */
-    private void clearFields() {
-        // Textfelder leeren
-        OP_Saal.clear();
-        Hinweise.clear();
-        Anzahl_Bauchtuecher_Beginn.clear();
-        Anzahl_Bauchtuecher_Ende.clear();
-        OP_bericht.clear();
+    private void loadPersonalIDsForComboBox(ComboBox<Integer> comboBox) {
+        try {
 
-        // ComboBoxen zurücksetzen
-        Fall_ID.setValue(null);
-        Station.setValue(null);
-        Statustyp.setValue(null);
+            List<Integer> personalIDs = context
+                    .select(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
+                    .from(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .fetchInto(Integer.class);
 
-        // DatePicker zurücksetzen
-        Datum.setValue(null);
-        Vorbereitungsbeginn.setValue(null);
-        Schnittzeitbeginn.setValue(null);
-        Nahtzeitbeginn.setValue(null);
-        Nachbereitungsbeginn.setValue(null);
-        OP_Ende.setValue(null);
+
+            ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
+            comboBox.setItems(observablePersonalIDs);
+            comboBox.setItems(observablePersonalIDs);
+
+            System.out.println("PERSONAL_IDs loaded into ComboBox.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
+        }
     }
 
     /**
@@ -248,7 +265,6 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     public void saveOpDetails(ActionEvent actionEvent) {
         createOP();
-        clearFields();
     }
 
     /**
@@ -257,128 +273,60 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     public void createOP() {
         System.out.println("Creating operation!");
+        Integer fall_ID = Fall_ID.getValue();
+         if (fall_ID != null) { // only if a case id is selected
+             try {
 
-        try {
 
-            Integer fall_ID = Fall_ID.getValue();
-            String station = Station.getValue();
-            String statustyp = Statustyp.getValue();
-            Integer oP_Saal = getIntegerFromTextField(OP_Saal);
-            String hinweise = Hinweise.getText();
-            Integer anzahl_Bauchtuecher_Beginn = getIntegerFromTextField(Anzahl_Bauchtuecher_Beginn);
-            Integer anzahl_Bauchtuecher_Ende = getIntegerFromTextField(Anzahl_Bauchtuecher_Ende);
-            LocalDate datum = Datum.getValue();
-            LocalDate vorbereitungsbeginn = Vorbereitungsbeginn.getValue();
-            LocalDate schnittzeitbeginn = Schnittzeitbeginn.getValue();
-            LocalDate nahtzeitbeginn = Nahtzeitbeginn.getValue();
-            LocalDate nachbereitungsbeginn = Nachbereitungsbeginn.getValue();
-            LocalDate oP_Ende = OP_Ende.getValue();
-            Integer Erstellername = Integer.parseInt(creationName.getText());
-            LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
-            Integer Nutzer = null; //TODO: Nutzer einpflegen
-            LocalDateTime Aenderungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
-            Byte Geaendert = 0;
-            Byte Storniert = 0;
-            String oP_Bericht = OP_bericht.getText();
-            if (oP_Bericht == null || oP_Bericht.trim().isEmpty()) {
-                oP_Bericht = "Kein Bericht vorhanden";
-            }
+<<<<<<< src/main/java/controller/admission/OPController.java
+                 String station = Station.getValue();
+                 String statustyp = Statustyp.getValue();
+                 Integer oP_Saal = getIntegerFromTextField(OP_Saal);
+                 String hinweise = Hinweise.getText();
+                 Integer anzahl_Bauchtuecher_Beginn = getIntegerFromTextField(Anzahl_Bauchtuecher_Beginn);
+                 Integer anzahl_Bauchtuecher_Ende = getIntegerFromTextField(Anzahl_Bauchtuecher_Ende);
+                 LocalDate datum = Datum.getValue();
+                 LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
+                 LocalDateTime nahtzeitbeginn = Nahtzeitbeginn.getLocalDateTime();
+                 LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
+                 Integer Erstellername = Integer.parseInt(creationName.getText());
+                 LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+                 String oP_Bericht = OP_bericht.getText();
 
-            OperationRecord newOP = context.newRecord(Operation.OPERATION);
+                 OperationRecord newOP = context.newRecord(Operation.OPERATION);
 
-            newOP.setFallId(fall_ID);
-            newOP.setStation(station);
-            newOP.setStatustyp(statustyp);
-            newOP.setOpSaal(oP_Saal);
-            newOP.setHinweise(hinweise);
-            newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
-            newOP.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
-            newOP.setDatum(datum);
-            newOP.setVorbereitungsbeginn(vorbereitungsbeginn.atStartOfDay());
-            newOP.setSchnittzeitbeginn(schnittzeitbeginn.atStartOfDay());
-            newOP.setNahtzeitbeginn(nahtzeitbeginn.atStartOfDay());
-            newOP.setNachbereitungsbeginn(nachbereitungsbeginn.atStartOfDay());
-            newOP.setOpEnde(oP_Ende.atStartOfDay());
-            newOP.setErstellername(Erstellername);
-            newOP.setErstellungsdatum(erstellungsdatum);
-            newOP.setNutzer(userID);
-            newOP.setAenderungsdatum(LocalDateTime.now());
-            newOP.setGeaendert(Geaendert);
-            newOP.setStorniert(Storniert);
-            newOP.setOpBericht(oP_Bericht);
+<<<<<<< src/main/java/controller/admission/OPController.java
+                 newOP.setFallId(fall_ID);
+                 newOP.setStation(station);
+                 newOP.setStatustyp(statustyp);
+                 newOP.setOpSaal(oP_Saal);
+                 newOP.setHinweise(hinweise);
+                 newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
+                 newOP.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
+                 newOP.setDatum(datum);
+                 newOP.setVorbereitungsbeginn(vorbereitungsbeginn);
+                 newOP.setSchnittzeitbeginn(schnittzeitbeginn);
+                 newOP.setNahtzeitbeginn(nahtzeitbeginn);
+                 newOP.setNachbereitungsbeginn(nachbereitungsbeginn);
+                 newOP.setOpEnde(oP_Ende);
+                 newOP.setErstellername(Erstellername);
+                 newOP.setErstellungsdatum(erstellungsdatum);
+                 newOP.setOpBericht(oP_Bericht);
+                 newOP.setNutzer(userID);
+                 newOP.setAenderungsdatum(LocalDateTime.now());
 
-            newOP.store();
+                 newOP.store();
+                 Stage stage = (Stage) user.getScene().getWindow();
+                 stage.close();
 
-            System.out.println("OP created successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error creating OP.");
-        }
-    }
-
-    /**
-     * Method for reading data from the table
-     */
-    @FXML
-    public void readOP() {
-        System.out.println("Reading OPs...");
-
-        try {
-            List<OperationRecord> OPs = context.selectFrom(Operation.OPERATION).fetchInto(OperationRecord.class);
-            for (OperationRecord OP : OPs) {
-                System.out.println("OP-ID: " + OP.getOpId() + ", Stationsname: " + OP.getStation() + ", OP-Bericht: " + OP.getOpBericht());
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error reading operations.");
-        }
-    }
-
-    /**
-     * Method for updating data
-     * @param OP_ID the ID of the operation in which data is supposed to be changed
-     * @param newHinweise here comes the new value of the column you want to change, in this case the method updates the column Hinweise
-     */
-    @FXML
-    public void updateOP(int OP_ID, String newHinweise) {
-        System.out.println("Updating operation...");
-
-        try {
-            OperationRecord OP = context.fetchOne(Operation.OPERATION, Operation.OPERATION.OP_ID.eq(OP_ID));
-            if (OP != null) {
-                OP.setHinweise(newHinweise);
-                OP.store();
-                System.out.println("OP updated successfully.");
-            } else {
-                System.out.println("OP not found.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error updating operation.");
-        }
-    }
-
-    /**
-     * Method for deleting an OP
-     * @param OP_ID the ID of the operation that is supposed to be deleted
-     */
-    @FXML
-    public void deleteOP(int OP_ID) {
-        System.out.println("Deleting OP...");
-
-        try {
-            int rowsDeleted = context.deleteFrom(Operation.OPERATION)
-                    .where(Operation.OPERATION.OP_ID.eq(OP_ID))
-                    .execute();
-            if (rowsDeleted > 0) {
-                System.out.println("OP deleted successfully.");
-            } else {
-                System.out.println("OP not found.");
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error deleting operation.");
-        }
+                 System.out.println("OP created successfully.");
+             } catch (Exception e) {
+                 e.printStackTrace();
+                 System.out.println("Error creating OP.");
+             }
+         }
     }
 
 

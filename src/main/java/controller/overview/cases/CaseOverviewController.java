@@ -2,6 +2,8 @@ package controller.overview.cases;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
+import controller.admission.CaseController;
+import controller.admission.PatExample;
 import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -24,11 +26,13 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings({"unused", "Convert2MethodRef"})
 public class CaseOverviewController implements Refreshable {
     private final OPOverviewController opOverviewController;
     private DSLContext context;
+    private Parent root;
 
     @FXML
     private TableView<FallRecord> caseOPTable;
@@ -51,6 +55,7 @@ public class CaseOverviewController implements Refreshable {
     private void initialize() {
         System.out.println("Initialize CasesOverviewController!");
         caseOPTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+
 
     }
 
@@ -114,6 +119,34 @@ public class CaseOverviewController implements Refreshable {
     public void fetchAndSetAll() {
 
     }
+    @FXML
+    void EditeCase() {
+        System.out.println("Editing Fall/OP Window!");
 
+        // Get the currently selected item from the TableView
+        FallRecord selectedCase = caseOPTable.getSelectionModel().getSelectedItem();
+        if (selectedCase != null) {
+            System.out.println("Clicked Fall to edit: " + selectedCase.getFallId());
+            openEditCaseWindow(selectedCase.getFallId());
+        } else {
+            System.out.println("No case selected!");
+        }
+    }
+    private void openEditCaseWindow(Integer fallId) {
+        try {
+            // Load the FXML and pass the Fall_ID to CaseController
+            Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
+                    Map.of(CaseController.class, () -> new CaseController(fallId)
+            ));
 
+            // Create and show the stage
+            Stage stage = new Stage();
+            stage.setTitle("Fall/OP");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.out.println("Failed to open edit window for Fall/OP.");
+        }
+    }
 }
