@@ -29,40 +29,41 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
             </rowConstraints>
-
             <children>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="caseFallId" prefHeight="42.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten-ID" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="casePatientenId" prefHeight="34.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten_ID" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                    <GridPane.margin>
+                        <Insets top="15.0" />
+                    </GridPane.margin>
+                </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Entlassungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <DateTimeSelector fx:id="caseEntlassungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                    <GridPane.margin>
+                        <Insets top="15.0" />
+                    </GridPane.margin>
+                </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Entlassungsdatum" GridPane.rowIndex="3" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.columnIndex="0" GridPane.rowIndex="4" />
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.columnIndex="0" GridPane.rowIndex="5" />
                 <Label fx:id="caseErstellerID" prefHeight="34.0" prefWidth="102.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-            <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-               <GridPane.margin>
-                  <Insets top="15.0" />
-               </GridPane.margin>
-            </DateTimeSelector>
-            <DateTimeSelector fx:id="caseEntlassungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="3">
-               <GridPane.margin>
-                  <Insets top="15.0" />
-               </GridPane.margin>
-            </DateTimeSelector>
-            <DateTimeSelector fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6">
-               <GridPane.margin>
-                  <Insets top="15.0" />
-               </GridPane.margin>
-            </DateTimeSelector>
-            <Label fx:id="casePatientenId" prefHeight="34.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" />
-            <Label fx:id="caseFallId" prefHeight="42.0" prefWidth="62.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+                <Label fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="8" />
             </children>
         </GridPane>
     </children>

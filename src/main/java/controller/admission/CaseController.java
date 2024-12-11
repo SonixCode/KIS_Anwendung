@@ -1,23 +1,24 @@
 package controller.admission;
 
-import controller.DatabaseConnection;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.*;
-import javafx.stage.Stage;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import model.db.jooq.tables.*;
+import javafx.stage.Stage;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.StammdatenStation;
 import model.db.jooq.tables.records.FallRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
-import static controller.LoginController.userID;
-import static org.jooq.impl.DSL.max;
-import java.sql.SQLException;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static controller.LoginController.userID;
+import static org.jooq.impl.DSL.max;
 
 /**
  * Controller for managing case data in the application.
@@ -35,7 +36,13 @@ public class CaseController {
     private Label caseErstellerID;
 
     @FXML
-    private DateTimeSelector caseErstellungsdatum;
+    private Label caseErstellungsdatum;
+
+    @FXML
+    private Label caseNutzer;
+
+    @FXML
+    private Label caseAenderungsdatum;
 
     @FXML
     private Label caseFallId;
@@ -72,10 +79,9 @@ public class CaseController {
      *
      * @param caseId The ID of the case to edit.
      */
-    public CaseController(Integer caseId) {
+    public CaseController(Integer caseId, DSLContext context) {
         this.caseId = caseId;
-
-        this.patientId = patientId;
+        this.patientId = patientId; //TODO: needed?
         this.context = context;
     }
 
@@ -98,14 +104,17 @@ public class CaseController {
             // Load patient details if patientId is provided
             if (patientId != null) {
                 loadPatientDetails(patientId);
+                loadAenderung();
             } else {
-                System.out.println("Warning: patientId is null. Patient details will not be loaded.");
-
+                loadNextFallID();
+                loadStations();
+                loadErstellung();
+                removeRow(7);
+                removeRow(7);
             }
 
-            loadNextFallID();
-            loadStations();
-            loadErstellung();
+
+
             // Load case details if caseId is provided (for editing)
             if (caseId != null) {
                 loadCaseDetails();
@@ -195,7 +204,17 @@ public class CaseController {
          */
         private void loadErstellung () {
             caseErstellerID.setText(Integer.toString(userID));
-            caseErstellungsdatum.getLocalDateTime();
+            caseErstellungsdatum.setText(
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            );
+
+        }
+
+        private void loadAenderung() {
+            caseNutzer.setText(Integer.toString(userID));
+            caseAenderungsdatum.setText(
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            );
         }
 
 
@@ -216,12 +235,12 @@ public class CaseController {
             System.out.println("Creating cases...");
                 String fallid = caseFallId.getText();
                 Integer patientenid = Integer.valueOf(casePatientenId.getText());
-                LocalDateTime aufnahmedatum = LocalDateTime.now();
-                LocalDateTime entlassungsdatum = LocalDateTime.now(); //TODO: not now
+                LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
+                LocalDateTime entlassungsdatum = caseEntlassungsdatum.getLocalDateTime();  //TODO: not now
                 String station = caseStation.getValue();
-                LocalDateTime erstellungsdatum = caseErstellungsdatum.getLocalDateTime();
+                Integer ersteller_ID = Integer.parseInt(caseErstellerID.getText());
+                LocalDateTime erstellungsdatum = LocalDateTime.parse(caseErstellungsdatum.getText());
                 if (caseId == null) { // if we don´t have a case create one
-
 
                     FallRecord newFall = context.newRecord(Fall.FALL);
                     newFall.setFallId(Integer.valueOf(fallid));
@@ -229,10 +248,10 @@ public class CaseController {
                     newFall.setAufnahmedatum(aufnahmedatum);
                     newFall.setEntlassungsdatum(entlassungsdatum);
                     newFall.setStation(station);
-                    newFall.setErstellername(userID);
+                    newFall.setErstellername(ersteller_ID);
                     newFall.setErstellungsdatum(erstellungsdatum);
+                    newFall.setNutzer(userID);
                     newFall.setAenderungsdatum(LocalDateTime.now());
-
 
                     newFall.store();
                     Stage stage = (Stage) caseFallId.getScene().getWindow();
@@ -304,7 +323,7 @@ public class CaseController {
                     caseRecord.setErstellername(Integer.valueOf(caseErstellerID.getText()));
 
                     caseRecord.setNutzer(userID);
-                    caseRecord.setAenderungsdatum(caseErstellungsdatum.getLocalDateTime());
+                    caseRecord.setAenderungsdatum(LocalDateTime.parse(caseErstellungsdatum.getText()));
 
 
                     // Store the changes in the database

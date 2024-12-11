@@ -1,7 +1,5 @@
 package controller.admission;
 
-import controller.DatabaseConnection;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
@@ -11,24 +9,17 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
-import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.StammdatenOpsKatalog;
+import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 
 
 public class ProcedureController {
@@ -37,7 +28,7 @@ public class ProcedureController {
     private ComboBox<Integer> caseIdComboBox;
 
     @FXML
-    private DatePicker creationDate;
+    private DatePicker prozedurDatum;
 
     @FXML
     private ComboBox<Integer> durchgefuehrtVon;
@@ -55,36 +46,46 @@ public class ProcedureController {
     private ComboBox<String> opsCode;
 
     @FXML
-    private DatePicker prozedurDatum;
-
-    @FXML
     private Label prozedurErstellername;
+    @FXML
+    private Label prozedurErstellungsdatum;
+    @FXML
+    private Label prozedurNutzer;
+    @FXML
+    private Label modificationDate;
 
     @FXML
     private Label prozedurId;
 
-    private DSLContext context;
+    private final DSLContext context;
     private Integer patID;
 
     /**
      Open connection to the Database
      */
-     public  ProcedureController(DSLContext context){
+    public ProcedureController(DSLContext context){
          this.context = context;
      }
-    public  ProcedureController(Integer patID, DSLContext context){
+    public ProcedureController(Integer patID, DSLContext context){
         this.context = context;
         this.patID = patID;
     }
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        loadNextProzedurID();
-        loadOpIds();
-        loadOpsCodes();
-        loadDurchgefuehrtVon();
-        loadErstellung(); //TODO: loadErstellung() bei "Neu"; loadAenderung() bei "Bearbeiten"
-
+        if (patID != null){
+            loadNextProzedurID();
+            loadOpIds();
+            loadOpsCodes();
+            caseIdComboBox.getItems().addAll(1, 2); //TODO: loadFallIDs();
+            loadDurchgefuehrtVon();
+            loadAenderung();
+        }
+        else{
+            removeRow(8);
+            removeRow(8);
+            loadErstellung();
+        }
 
     }
     public void removeRow(int rowIndex) {
@@ -174,16 +175,19 @@ public class ProcedureController {
      */
     private void loadErstellung() {
         prozedurErstellername.setText(Integer.toString(userID));
+        prozedurErstellungsdatum.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
-    /**
+
     private void loadAenderung() {
         prozedurNutzer.setText(Integer.toString(userID));
         modificationDate.setText(
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
         );
     }
-     */
+
 
 
     @FXML
@@ -198,9 +202,9 @@ public class ProcedureController {
             newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
             newProcedure.setFreitext(freitext.getText());
             newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+            newProcedure.setErstellungsdatum(prozedurErstellungsdatum.getText() != null && !prozedurErstellungsdatum.getText().isEmpty() ? LocalDateTime.parse(prozedurErstellungsdatum.getText()) : null);
             newProcedure.setNutzer(userID);
             newProcedure.setAenderungsdatum(LocalDateTime.now());
-            newProcedure.setErstellungsdatum(LocalDateTime.now());
             newProcedure.store();
 
             System.out.println("Procedure created successfully.");

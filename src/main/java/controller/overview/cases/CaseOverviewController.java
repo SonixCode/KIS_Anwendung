@@ -136,7 +136,7 @@ public class CaseOverviewController implements Refreshable {
         try {
             // Load the FXML and pass the Fall_ID to CaseController
             Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(fallId)
+                    Map.of(CaseController.class, () -> new CaseController(fallId, context)
             ));
 
             // Create and show the stage

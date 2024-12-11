@@ -26,7 +26,7 @@
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="34.20000610351562" minHeight="10.0" prefHeight="33.40000305175781" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
@@ -37,12 +37,14 @@
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-            <RowConstraints />
+                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
             </rowConstraints>
 
             <children>
-                <Text text="OP_ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                 <Label fx:id="opID" prefHeight="30.0" prefWidth="72.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1" />
@@ -51,15 +53,11 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="2" />
                 <ComboBox fx:id="Station" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <!-- Zeile 3 -->
-                <Text text="Statustyp" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.columnIndex="0" GridPane.rowIndex="3" />
                 <ComboBox fx:id="Statustyp" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Saal" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Saal" GridPane.rowIndex="4" />
                 <TextField fx:id="OP_Saal" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="16" />
-                <TextField fx:id="Hinweise" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Beginn" GridPane.rowIndex="5" />
                 <TextField fx:id="Anzahl_Bauchtuecher_Beginn" maxWidth="-Infinity" prefHeight="26.0" prefWidth="77.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
@@ -67,33 +65,41 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Ende" GridPane.rowIndex="6" />
                 <TextField fx:id="Anzahl_Bauchtuecher_Ende" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Datum" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Datum" GridPane.rowIndex="7" />
                 <DatePicker fx:id="Datum" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn" GridPane.rowIndex="8" />
+                <DateTimeSelector fx:id="Vorbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Schnittzeitbeginn" GridPane.rowIndex="9" />
+                <DateTimeSelector fx:id="Schnittzeitbeginn" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nahtzeitbeginn" GridPane.rowIndex="10" />
+                <DateTimeSelector fx:id="Nahtzeitbeginn" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nachbereitungsbeginn" GridPane.rowIndex="11" />
+                <DateTimeSelector fx:id="Nachbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP_Ende" GridPane.rowIndex="12" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="14" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Ende" GridPane.rowIndex="12" />
+                <DateTimeSelector fx:id="OP_Ende" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="13" />
+                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="15" />
-                <TextField fx:id="OP_bericht" prefHeight="50.0" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
-            <DateTimeSelector fx:id="Vorbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="8" />
-            <DateTimeSelector fx:id="Schnittzeitbeginn" GridPane.columnIndex="1" GridPane.rowIndex="9" />
-            <DateTimeSelector fx:id="Nahtzeitbeginn" GridPane.columnIndex="1" GridPane.rowIndex="10" />
-            <DateTimeSelector fx:id="Nachbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="11" />
-            <DateTimeSelector fx:id="OP_Ende" GridPane.columnIndex="1" GridPane.rowIndex="12" />
-            <DateTimeSelector fx:id="Erstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="13" />
-            <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="14" />
+                <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.rowIndex="15" GridPane.columnIndex="0" />
+                <Label fx:id="changeUser" prefWidth="150.0" GridPane.rowIndex="15" GridPane.columnIndex="1" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="16"/>
+                <Label fx:id="changeDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="17" />
+                <TextField fx:id="OP_bericht" prefHeight="50.0" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="18" />
+                <TextField fx:id="Hinweise" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="18" />
 
             </children>
         </GridPane>

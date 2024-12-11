@@ -4,29 +4,42 @@ package controller.admission;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.StammtabelleStatustyp;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
+
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+
 import static controller.LoginController.userID;
+
 public class DiagnosisController {
 
+    @FXML
+    private GridPane gridPane;
 
     @FXML
     private ComboBox<Integer> caseIDComboBox;
 
     @FXML
-    private DateTimeSelector creationDate;
+    private Label creationDate;
 
     @FXML
     private Label creatorNameLabel;
+
+    @FXML
+    private Label changeUser;
+
+    @FXML
+    private Label changeDate;
 
     @FXML
     private DateTimeSelector diagnosisDate;
@@ -43,11 +56,8 @@ public class DiagnosisController {
     @FXML
     private ComboBox<Integer> opIDComboBox;
 
-    @FXML
-    private ComboBox<String> statusTypeComboBox;
 
-
-    private DSLContext context;
+    private final DSLContext context;
     private Integer patientId;
 
     public DiagnosisController(DSLContext context) {
@@ -74,16 +84,35 @@ public class DiagnosisController {
             loadCaseAndOpIDs();
             loadDiagnosisIssuerIDs();
             loadICD10Codes();
-            loadStatusTypes();
+            //loadStatusTypes();
+            loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
+            loadAenderung();
         } else {
+            removeRow(6);
+            removeRow(6);
+            loadErstellung();
             System.out.println("Patient ID is null; cannot load Case and OP IDs.");
         }
     }
 
-    /**
+    public void removeRow(int rowIndex) {
+        gridPane.getChildren().removeIf(child -> {
+            Integer row = GridPane.getRowIndex(child);
+            return row != null && row == rowIndex;
+        });
+
+        for (Node child : gridPane.getChildren()) {
+            Integer currentRow = GridPane.getRowIndex(child);
+            if (currentRow != null && currentRow > rowIndex) {
+                GridPane.setRowIndex(child, currentRow - 1);
+            }
+        }
+    }
+
+    /*/**
      * Loads status types into the statusTypeComboBox from the StammtabelleStatustyp table.
      */
-    private void loadStatusTypes() {
+    /*private void loadStatusTypes() {
         try {
 
             List<String> statusTypes = context
@@ -100,7 +129,7 @@ public class DiagnosisController {
             e.printStackTrace();
             System.out.println("Failed to load StatusTypes into ComboBox.");
         }
-    }
+    }*/
 
     /**
      * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
@@ -169,8 +198,8 @@ public class DiagnosisController {
 
 
             List<Integer> opIDs = context.select(Operation.OPERATION.OP_ID)
-                    .from(model.db.jooq.tables.Operation.OPERATION)
-                    .where(model.db.jooq.tables.Operation.OPERATION.FALL_ID.eq(caseID))
+                    .from(Operation.OPERATION)
+                    .where(Operation.OPERATION.FALL_ID.eq(caseID))
                     .fetchInto(Integer.class);
 
 
@@ -224,6 +253,21 @@ public class DiagnosisController {
         }
     }
 
+    private void loadErstellung() {
+        creatorNameLabel.setText(Integer.toString(userID));
+        creationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
+        System.out.println("load loadErstellung OPController");
+    }
+
+    private void loadAenderung() {
+        changeUser.setText(Integer.toString(userID));
+        changeDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
+    }
+
     /**
      * Saves the diagnosis data from the GUI fields into the database.
      */
@@ -231,18 +275,22 @@ public class DiagnosisController {
     void saveDiagnosis() {
         try {
 
-            String selectedStatusType = String.valueOf(statusTypeComboBox.getValue().charAt(0)); // take the first letter
+            //String selectedStatusType = String.valueOf(statusTypeComboBox.getValue().charAt(0)); // take the first letter
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
 
             newDiagnosis.setErstellername(userID);
             newDiagnosis.setNutzer(userID); //TODO: weg
-            newDiagnosis.setStatustyp(selectedStatusType);
+            //newDiagnosis.setStatustyp(selectedStatusType);
             Integer diagnosisIssuerId = diagnosisIssuerIdComboBox.getValue();
             Integer selectedCaseID = caseIDComboBox.getValue();
             Integer selectedOpID = opIDComboBox.getValue();
             LocalDateTime diagnosisDateValue = diagnosisDate.getLocalDateTime();
             String selectedICD10Code = icd10CodeComboBox.getValue();
             String freeTextValue = freeText.getText();
+            LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+            Integer erstellerId = Integer.parseInt(creatorNameLabel.getText());
+            LocalDateTime aenderungsdatum = LocalDateTime.now();
+
 
 
             newDiagnosis.setFallId(selectedCaseID);
@@ -251,6 +299,11 @@ public class DiagnosisController {
             newDiagnosis.setIcd10Code(selectedICD10Code);
             newDiagnosis.setFreitext(freeTextValue);
             newDiagnosis.setDiagnoseStellerId(diagnosisIssuerId);
+            newDiagnosis.setErstellungsdatum(erstellungsdatum);
+            newDiagnosis.setErstellungsdatum(erstellungsdatum);
+            newDiagnosis.setErstellername(erstellerId);
+            newDiagnosis.setAenderungsdatum(aenderungsdatum);
+            newDiagnosis.setNutzer(userID);
 
 
             newDiagnosis.store();

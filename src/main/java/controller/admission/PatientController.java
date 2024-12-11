@@ -1,39 +1,43 @@
 package controller.admission;
 
-import controller.DatabaseConnection;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
-import util.DateTimeSelector;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 import static controller.LoginController.userID;
+import static org.jooq.impl.DSL.max;
 
 public class PatientController {
+
+    @FXML
+    private Label patId;
 
     @FXML
     private TextField Hints;
 
     @FXML
-    private DateTimeSelector creationDate;
+    private Label changeUser;
+
+    @FXML
+    private Label changeDate;
 
     @FXML
     private Label creatorName;
+
+    @FXML
+    private Label creationDate;
 
     @FXML
     private GridPane gridPane;
@@ -78,10 +82,8 @@ public class PatientController {
     private TextField patientStreet;
 
 
-
-    private Integer patientId;
     private AdmissionController admissionController;
-
+    private Integer patientId;
     private final DSLContext context;
 
 
@@ -107,6 +109,9 @@ public class PatientController {
             loadPatientDetails();
         }
         else{
+            loadNextPatientID();
+            removeRow(15);
+            removeRow(15);
             loadErstellung();
         }
     }
@@ -127,7 +132,29 @@ public class PatientController {
 
     private void loadErstellung() {
         creatorName.setText(Integer.toString(userID));
-        creationDate.setLocalDateTime(LocalDateTime.now());
+        creationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
+
+    }
+
+    private void loadNextPatientID() {
+        try {
+
+            Integer maxPatientId = context.select(max(Patient.PATIENT.PATIENTEN_ID))
+                    .from(Patient.PATIENT)
+                    .fetchOneInto(Integer.class);
+
+
+            int nextPatientId = (maxPatientId != null) ? maxPatientId + 1 : 1;
+
+
+            patId.setText(String.valueOf(nextPatientId));
+            System.out.println("Next Prozedur_ID: " + nextPatientId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load next Prozedur_ID.");
+        }
     }
 
     /**
@@ -209,6 +236,7 @@ public class PatientController {
                     .fetchOne();
 
             if (patientRecord != null) {
+                patId.setText(patientRecord.getPatientenId().toString());
                 // Populate the fields with the patient's data
                 patientFirstname.setText(patientRecord.getVorname());
                 patientLastname.setText(patientRecord.getNachname());
@@ -232,11 +260,10 @@ public class PatientController {
                 insuranceNumber.setText(patientRecord.getKrankenversichertennr());
                 patientCity.setText(patientRecord.getStadt());
                 patientCountry.setText(patientRecord.getLand());
-                creatorName.setText(patientRecord.getErstellername().toString());
-                creationDate.setLocalDateTime(patientRecord.getErstellungsdatum());
-
-                creatorName.setText(String.valueOf(userID));
-                creationDate.setLocalDateTime(patientRecord.getErstellungsdatum());
+                creatorName.setText(patientRecord.getErstellername() != null ? patientRecord.getErstellername().toString() : "");
+                creationDate.setText(patientRecord.getErstellungsdatum() != null ? patientRecord.getErstellungsdatum().toString() : "");
+                changeUser.setText(Integer.toString(userID));
+                changeDate.setText(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
                 Hints.setText(patientRecord.getHinweise());
                 System.out.println("Patient data loaded successfully.");
             } else {
@@ -283,7 +310,7 @@ public class PatientController {
                 patientRecord.setStadt(patientCity.getText());
                 patientRecord.setLand(patientCountry.getText());
                 patientRecord.setErstellername(creatorName.getText() != null && !creatorName.getText().isEmpty() ? Integer.valueOf(creatorName.getText()) : null);
-                patientRecord.setErstellungsdatum(creationDate.getLocalDateTime());
+                patientRecord.setErstellungsdatum(creationDate.getText() != null && !creationDate.getText().isEmpty() ? LocalDateTime.parse(creationDate.getText()) : null);
                 patientRecord.setNutzer(userID);
                 patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());

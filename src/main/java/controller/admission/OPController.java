@@ -2,20 +2,23 @@ package controller.admission;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import javafx.scene.layout.GridPane;
-import model.db.jooq.tables.*;
+import javafx.stage.Stage;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Operation;
+import model.db.jooq.tables.StammdatenPersonal;
+import model.db.jooq.tables.StammdatenStation;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -38,7 +41,19 @@ public class OPController /*implements EditController<POJO>*/ {
     private DatePicker Datum;
 
     @FXML
-    private DateTimeSelector Erstellungsdatum;
+    private Label creationName;
+
+    @FXML
+    private Label creationDate;
+
+    @FXML
+    private Label changeUser;
+
+    @FXML
+    private Label changeDate;
+
+    @FXML
+    private Label Erstellungsdatum;
 
     @FXML
     private ComboBox<Integer> Fall_ID;
@@ -74,18 +89,13 @@ public class OPController /*implements EditController<POJO>*/ {
     private DateTimeSelector Vorbereitungsbeginn;
 
     @FXML
-    private Label creationName;
-
-    @FXML
     private GridPane gridPane;
 
     @FXML
     private Label opID;
 
 
-
-
-    private DSLContext context;
+    private final DSLContext context;
     private Integer patID;
 
     public OPController(DSLContext context) {
@@ -105,12 +115,20 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
 	public void initialize() {
 
-        loadNextOPID();
-        //Fall-IDs for the ComboBox
-        loadFallIDs();
-        loadStations();
-        loadStatustyp();
-        loadErstellung();;
+        if (patID != null){
+            loadAenderung();
+            //TODO: loading of OP-Data for editing
+        }
+        else{
+            removeRow(15);
+            removeRow(15);
+            loadNextOPID();
+            loadFallIDs();
+            loadStations();
+            //loadStatustyp();
+            loadErstellung();
+        }
+
 
 	}
 
@@ -189,7 +207,7 @@ public class OPController /*implements EditController<POJO>*/ {
     /**
      * Method to load the Statustypen from the database for selection in the ComboBox in GUI
      */
-    private void loadStatustyp() {
+    /*private void loadStatustyp() {
         try {
             // Hole alle Statustypen aus der Statustyp-Tabelle
             List<String> statustypNames = context.select(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID)
@@ -203,26 +221,23 @@ public class OPController /*implements EditController<POJO>*/ {
             e.printStackTrace();
             System.out.println("Failed to load statustyp.");
         }
-    }
+    }*/
 
     private void loadErstellung() {
         creationName.setText(Integer.toString(userID));
+        creationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
+        System.out.println("load loadErstellung OPController");
     }
 
-    /**
-     * This method returns an Integer from the TextField
-     * @param textField the TextField you want to extract a number from
-     * @return Integer
-     */
-    private Integer getIntegerFromTextField(TextField textField) {
-        try {
-            return Integer.parseInt(textField.getText());
-        } catch (NumberFormatException e) {
-            // Fehlermeldung oder Standardwert, falls die Eingabe keine gültige Zahl ist
-            System.out.println("Bitte eine gültige Zahl eingeben.");
-            return null; // oder eine Standardzahl wie 0
-        }
+    private void loadAenderung() {
+        changeUser.setText(Integer.toString(userID));
+        changeDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
+
     /**
      * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
      *
@@ -230,10 +245,9 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     private void loadPersonalIDsForComboBox(ComboBox<Integer> comboBox) {
         try {
-
             List<Integer> personalIDs = context
-                    .select(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(model.db.jooq.tables.StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
+                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
                     .fetchInto(Integer.class);
 
 
@@ -258,18 +272,19 @@ public class OPController /*implements EditController<POJO>*/ {
              try {
                  String station = Station.getValue();
                  String statustyp = Statustyp.getValue();
-                 Integer oP_Saal = getIntegerFromTextField(OP_Saal);
+                 Integer oP_Saal = Integer.parseInt(OP_Saal.getText());
                  String hinweise = Hinweise.getText();
-                 Integer anzahl_Bauchtuecher_Beginn = getIntegerFromTextField(Anzahl_Bauchtuecher_Beginn);
-                 Integer anzahl_Bauchtuecher_Ende = getIntegerFromTextField(Anzahl_Bauchtuecher_Ende);
+                 Integer anzahl_Bauchtuecher_Beginn = Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText());
+                 Integer anzahl_Bauchtuecher_Ende = Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText());
                  LocalDate datum = Datum.getValue();
                  LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
                  LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
                  LocalDateTime nahtzeitbeginn = Nahtzeitbeginn.getLocalDateTime();
                  LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
                  LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
-                 Integer Erstellername = Integer.parseInt(creationName.getText());
-                 LocalDateTime erstellungsdatum = LocalDateTime.now();
+                 Integer erstellername = Integer.parseInt(creationName.getText());
+                 LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+
                  String oP_Bericht = OP_bericht.getText();
 
                  OperationRecord newOP = context.newRecord(Operation.OPERATION);
@@ -287,7 +302,7 @@ public class OPController /*implements EditController<POJO>*/ {
                  newOP.setNahtzeitbeginn(nahtzeitbeginn);
                  newOP.setNachbereitungsbeginn(nachbereitungsbeginn);
                  newOP.setOpEnde(oP_Ende);
-                 newOP.setErstellername(Erstellername);
+                 newOP.setErstellername(erstellername);
                  newOP.setErstellungsdatum(erstellungsdatum);
                  newOP.setOpBericht(oP_Bericht);
                  newOP.setNutzer(userID);

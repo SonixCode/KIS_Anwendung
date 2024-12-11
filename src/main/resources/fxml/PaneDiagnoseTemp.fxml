@@ -16,7 +16,7 @@
     <children>
         <Button layoutX="76.0" layoutY="624.0" mnemonicParsing="false" onAction="#saveDiagnosis" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
 
-        <GridPane layoutX="25.0" layoutY="14.0" prefHeight="587.0" prefWidth="800.0">
+        <GridPane fx:id="gridPane" layoutX="25.0" layoutY="14.0" prefHeight="587.0" prefWidth="800.0">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="217.0" minWidth="10.0" prefWidth="125.6" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="583.1999999999999" minWidth="10.0" prefWidth="583.1999999999999" />
@@ -34,48 +34,48 @@
             </rowConstraints>
 
             <children>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_ID" />
+                <Label fx:id="diagnosisId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1"/>
+                <ComboBox fx:id="caseIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10_Code" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Op-ID" GridPane.rowIndex="2" />
+                <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Datum" GridPane.rowIndex="4" />
+                <!--<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.rowIndex="2" />
+                <ComboBox fx:id="statusTypeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />-->
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose_Steller_ID" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10-Code" GridPane.rowIndex="3" />
+                <ComboBox fx:id="icd10CodeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose Datum" GridPane.rowIndex="4" />
+                <DateTimeSelector fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                    <GridPane.margin>
+                        <Insets />
+                    </GridPane.margin>
+                    <padding>
+                        <Insets top="15.0" />
+                    </padding>
+                </DateTimeSelector>
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnosesteller-ID" GridPane.rowIndex="5" />
+                <ComboBox fx:id="diagnosisIssuerIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="6" />
+                <Label fx:id="creatorNameLabel" prefHeight="33.0" prefWidth="86.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="7" />
+                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="6" />
+                <Label fx:id="changeUser" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="7" />
+                <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="8" />
-                <TextField fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="8">
-               <GridPane.margin>
-                  <Insets top="10.0" />
-               </GridPane.margin>
-               <padding>
-                  <Insets top="10.0" />
-               </padding></TextField>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" />
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Op_ID" GridPane.rowIndex="1" />
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" />
-            <ComboBox fx:id="caseIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" />
-            <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <ComboBox fx:id="diagnosisIssuerIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-            <ComboBox fx:id="icd10CodeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <ComboBox fx:id="statusTypeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <DateTimeSelector fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="4">
-               <GridPane.margin>
-                  <Insets />
-               </GridPane.margin>
-               <padding>
-                  <Insets top="15.0" />
-               </padding>
-            </DateTimeSelector>
-            <DateTimeSelector fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="7">
-               <padding>
-                  <Insets top="15.0" />
-               </padding></DateTimeSelector>
-            <Label fx:id="creatorNameLabel" prefHeight="33.0" prefWidth="86.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <TextField fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
             </children>
         </GridPane>
     </children>
