@@ -10,11 +10,13 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Text?>
 
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <AnchorPane prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.ProcedureController">
     <children>
         <Button layoutX="50.0" layoutY="550.0" mnemonicParsing="false" onAction="#saveProcedureDetails" prefHeight="25.0" prefWidth="100.0" text="Speichern" />
 
-        <GridPane hgap="15" layoutX="20.0" layoutY="20.0" prefHeight="500.0" prefWidth="750.0" vgap="10">
+        <GridPane fx:id="gridPane" hgap="15" layoutX="20.0" layoutY="20.0" prefHeight="500.0" prefWidth="750.0" vgap="10">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="50.0" prefWidth="150.0" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="300.0" minWidth="100.0" prefWidth="150.0" />

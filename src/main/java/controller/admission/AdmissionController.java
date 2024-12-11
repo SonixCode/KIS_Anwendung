@@ -104,9 +104,7 @@ public class AdmissionController {
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context))
-
-			); // Pass the patient ID to the CaseController
+                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context))); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall/OP");
             stage.setScene(new Scene(root));

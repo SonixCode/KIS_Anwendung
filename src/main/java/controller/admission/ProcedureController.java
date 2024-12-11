@@ -3,9 +3,12 @@ package controller.admission;
 import controller.DatabaseConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.StammdatenPersonal;
@@ -14,11 +17,14 @@ import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
+
+import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -42,9 +48,15 @@ public class ProcedureController {
     @FXML
     private TextField freitext;
     @FXML
-    private ComboBox<Integer> prozedurErstellername;
+    private Label prozedurErstellername;
     @FXML
-    private ComboBox<Integer> prozedurNutzer;
+    private Label prozedurErstellungsdatum;
+    @FXML
+    private Label prozedurNutzer;
+    @FXML
+    private Label modificationDate;
+    @FXML
+    private GridPane gridPane;
 
     private DSLContext context;
     private Integer patID;
@@ -62,13 +74,30 @@ public class ProcedureController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
+        removeRow(8); //Nutzer //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
+        removeRow(8); //Änderungsdatum
+        removeRow(8); //Geändert
+        removeRow(8); //Storniert
         loadNextProzedurID();
         loadOpIds();
         loadOpsCodes();
         loadDurchgefuehrtVon();
-        loadErstellername();
-        loadNutzer();
+        loadErstellung(); //TODO: loadErstellung() bei "Neu"; loadAenderung() bei "Bearbeiten"
 
+
+    }
+    public void removeRow(int rowIndex) {
+        gridPane.getChildren().removeIf(child -> {
+            Integer row = GridPane.getRowIndex(child);
+            return row != null && row == rowIndex;
+        });
+
+        for (Node child : gridPane.getChildren()) {
+            Integer currentRow = GridPane.getRowIndex(child);
+            if (currentRow != null && currentRow > rowIndex) {
+                GridPane.setRowIndex(child, currentRow - 1);
+            }
+        }
     }
 
     private void loadNextProzedurID() {
@@ -83,7 +112,6 @@ public class ProcedureController {
 
 
             prozedurId.setText(String.valueOf(nextProzedurId));
-            prozedurId.setEditable(false);
             System.out.println("Next Prozedur_ID: " + nextProzedurId);
         } catch (Exception e) {
             e.printStackTrace();
@@ -143,33 +171,18 @@ public class ProcedureController {
     /**
      * Loads personnel IDs into the `opErstellername` ComboBox.
      */
-    private void loadErstellername() {
-        try {
-            List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-            prozedurErstellername.getItems().addAll(personalIdList);
-            System.out.println("Personal IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Personal IDs.");
-        }
+    private void loadErstellung() {
+        prozedurErstellername.setText(Integer.toString(userID));
+        prozedurErstellungsdatum.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
-    /**
-     * Loads personnel IDs into the `opNutzer` ComboBox.
-     */
-    private void loadNutzer() {
-        try {
-            List<Integer> personalIdList = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-            prozedurNutzer.getItems().addAll(personalIdList);
-            System.out.println("Personal IDs loaded successfully.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load Personal IDs.");
-        }
+    private void loadAenderung() {
+        prozedurNutzer.setText(Integer.toString(userID));
+        modificationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
 
@@ -192,8 +205,11 @@ public class ProcedureController {
             newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
             newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
             newProcedure.setFreitext(freitext.getText());
-            newProcedure.setErstellername(prozedurErstellername.getValue());
-            newProcedure.setNutzer(prozedurNutzer.getValue());
+            newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+            newProcedure.setNutzer(userID);
+            newProcedure.setAenderungsdatum(LocalDateTime.now());
+            newProcedure.setGeaendert((byte) 0);
+            newProcedure.setStorniert((byte) 0);
             newProcedure.setErstellungsdatum(LocalDateTime.now());
             newProcedure.store();
 

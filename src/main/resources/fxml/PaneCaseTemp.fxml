@@ -11,11 +11,15 @@
 <?import javafx.scene.text.Text?>
 <?import util.DateTimeSelector?>
 
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Label?>
 <AnchorPane prefHeight="684.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
     <children>
         <Button layoutX="120.0" layoutY="614.0" mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
 
-        <GridPane layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="650.0">
+        <GridPane fx:id="gridPane" layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="424.0">
             <columnConstraints>
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="268.8000122070313" minWidth="10.0" prefWidth="144.4" />
                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="512.8000244140625" minWidth="10.0" prefWidth="505.6" />
@@ -47,12 +51,13 @@
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="5" />
-                <ComboBox fx:id="caseErstellername" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Label fx:id="caseErstellername" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="6" />
+                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
-                <ComboBox fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aenderungsdatum" GridPane.rowIndex="8" />
             <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">

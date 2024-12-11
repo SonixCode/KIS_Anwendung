@@ -3,6 +3,7 @@ package controller;
 import controller.admission.AdmissionController;
 import controller.communication.CommunicationsController;
 import controller.overview.OverviewController;
+import controller.LoginController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
@@ -12,6 +13,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import org.jooq.DSLContext;
 
+import static controller.LoginController.userID;
+
 @SuppressWarnings("unused")
 public class MainController {
 
@@ -19,7 +22,7 @@ public class MainController {
 	@FXML
 	private Label systemMessage;
 	@FXML
-	private ComboBox<?> employeeId;
+	private Label employeeId;
 	@FXML
 	private Button btnLogout;
 	// Controllers
@@ -30,13 +33,21 @@ public class MainController {
 	@FXML
 	private CommunicationsController communicationsController; //line 27 in MainForm.fxml
 
+	private LoginController loginController;
+	private DSLContext context;
+
 	public MainController(DSLContext context) {
+		this.context = context;
 	}
 
 	//TODO: log out button
 
 	@FXML
 	private void initialize() {
+		setUser();
+	}
 
+	public void setUser() {
+		employeeId.setText(Integer.toString(userID));
 	}
 }
