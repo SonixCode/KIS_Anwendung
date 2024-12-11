@@ -58,7 +58,7 @@ public class AdmissionController {
         this.context = context;
     }
 
-    void loadPatients() {
+    public void loadPatients() {
 		try {
             selectPatient.setText(patExample -> patExample.id()+ ": " +  patExample.vorname() + " " + patExample.nachname());
 
