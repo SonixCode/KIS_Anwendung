@@ -8,8 +8,10 @@ import ca.uhn.hl7v2.model.v26.group.BAR_P05_VISIT;
 import ca.uhn.hl7v2.model.v26.message.BAR_P05;
 import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import model.db.jooq.tables.Diagnose;
@@ -19,6 +21,8 @@ import model.db.jooq.tables.records.DiagnoseRecord;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -36,7 +40,18 @@ public class CommunicationsController {
     @FXML
     private ComboBox<String> communicationsObject; // Dropdown for selecting patients
     @FXML
-    private TableView<?> ts;
+    private TableView<MessageLog> ts;
+    @FXML
+    private TableColumn<MessageLog, String> messageColumn;
+    @FXML
+    private TableColumn<MessageLog, String> dateColumn;
+    @FXML
+    private TableColumn<MessageLog, String> adtColumn;
+    @FXML
+    private TableColumn<MessageLog, String> barColumn;
+
+
+
 
     public CommunicationsController(DSLContext context) {
         this.context = context;
@@ -44,7 +59,14 @@ public class CommunicationsController {
 
     @FXML
 	private void initialize() {
-    	System.out.println("Initialize Communications-Tab!");
+        adtColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAdtMessage()));
+        barColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getBarMessage()));
+        dateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
+
+        // Example for testing (delete later)
+        ts.getItems().add(new MessageLog("Test ADT Message", "Test BAR", "2024-12-09 12:00:00"));
+
+        System.out.println("Initialize Communications-Tab!");
         loadPatients();
     }
 
@@ -167,7 +189,7 @@ public class CommunicationsController {
             var response = initiator.sendAndReceive(barMessage);
             System.out.println("Received Response:\n" + new PipeParser().encode(response));
 
-            addMessageToTable(barMessage.encode());
+            addBarMessageToTable(barMessage.encode());
             connection.close();
         } catch (Exception e) {
             e.printStackTrace();
@@ -257,11 +279,13 @@ public class CommunicationsController {
     }
 
     /**
-     * Add a message to the TableView (ts).
+     * Add ADT and BAR messages to the TableView (ts).
      */
-    private void addMessageToTable(String messageContent) {
-        MessageLog log = new MessageLog(messageContent, java.time.LocalDateTime.now().toString());
-       // ts.getItems().add(log); TODO
+    public void addAdtMessageToTable(String adtMessageContent) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedDate = LocalDateTime.now().format(formatter);
+        MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
+        ts.getItems().add(log);
     }
 
 
@@ -272,6 +296,14 @@ public class CommunicationsController {
      */
     private static String replaceNewlines(String input) {
         return input.replaceAll("\\r", "\n");
+    }
+
+    public void addBarMessageToTable(String barMessageContent) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedDate = LocalDateTime.now().format(formatter);
+        MessageLog log = new MessageLog(null, barMessageContent, formattedDate);
+        ts.getItems().add(log);
+
     }
 
 }
