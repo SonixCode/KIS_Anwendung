@@ -1,40 +1,49 @@
 package controller.communication;
 
 /**
- * This class represents a log entry for messages processed by the system.
- * It is used to store the message content and the date it was processed or logged.
- *
- * Purpose:
- * - To keep a record of HL7 messages that have been received or sent.
+ * The MessageLog class represents a log entry for HL7 messages (ADT and BAR)
+ * and their associated timestamps.
  */
 public class MessageLog {
-    private String message;
+    private String adtMessage;
+    private String barMessage;
     private String date;
 
     /**
-     * Constructor to initialize a log entry with the message content and date.
+     * Constructs a new MessageLog instance.
      *
-     * @param message The content of the message.
-     * @param date The date when the message was processed or logged.
+     * @param adtMessage the content of the ADT A01 message (can be null if not applicable)
+     * @param barMessage the content of the BAR P05 message (can be null if not applicable)
+     * @param date       the timestamp when the message was logged, formatted as a String
      */
-    public MessageLog(String message, String date) {
-        this.message = message;
+    public MessageLog(String adtMessage, String barMessage, String date) {
+        this.adtMessage = adtMessage;
+        this.barMessage = barMessage;
         this.date = date;
     }
 
     /**
-     * Gets the content of the logged message.
+     * Gets the ADT A01 message content.
      *
-     * @return The content of the message.
+     * @return the ADT message content, or null if not applicable
      */
-    public String getMessage() {
-        return message;
+    public String getAdtMessage() {
+        return adtMessage;
     }
 
     /**
-     * Gets the date when the message was processed or logged.
+     * Gets the BAR P05 message content.
      *
-     * @return The date of the message log.
+     * @return the BAR message content, or null if not applicable
+     */
+    public String getBarMessage() {
+        return barMessage;
+    }
+
+    /**
+     * Gets the timestamp of the message log.
+     *
+     * @return the timestamp formatted as a String
      */
     public String getDate() {
         return date;

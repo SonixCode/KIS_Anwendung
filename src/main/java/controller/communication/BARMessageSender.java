@@ -16,6 +16,7 @@ import java.util.Map;
 public class BARMessageSender implements ReceivingApplication<Message> {
 
     private final DSLContext context;
+    private CommunicationsController controller;
 
     /**
      * Constructor for BARMessageSender.
@@ -24,6 +25,7 @@ public class BARMessageSender implements ReceivingApplication<Message> {
      */
     public BARMessageSender(DSLContext context) {
         this.context = context;
+        this.controller = controller;
     }
 
     /**
@@ -48,6 +50,9 @@ public class BARMessageSender implements ReceivingApplication<Message> {
                 String patientId = barMessage.getPID().getPatientIdentifierList(0).getIDNumber().getValue();
                 System.out.println("Received BAR_P05 message for patient ID: " + patientId);
 
+                // Show BAR message in table
+                String messageContent = message.encode();
+                controller.addBarMessageToTable(messageContent);
             }
 
             // Generate and return an acknowledgment (ACK) message
