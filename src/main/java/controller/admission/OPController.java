@@ -3,9 +3,12 @@ import com.sun.jna.platform.win32.WinDef;
 import controller.DatabaseConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
@@ -19,7 +22,11 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static controller.LoginController.userID;
+import static org.jooq.impl.DSL.max;
 
 @SuppressWarnings("unused")
 public class OPController /*implements EditController<POJO>*/ {
@@ -67,6 +74,14 @@ public class OPController /*implements EditController<POJO>*/ {
     private DatePicker  Erstellungsdatum;
     @FXML
     private TextField OP_bericht;
+    @FXML
+    private Label creationName;
+    @FXML
+    private Label creationDate;
+    @FXML
+    private Label opID;
+    @FXML
+    private GridPane gridPane;
 
 
     private DSLContext context;
@@ -81,15 +96,51 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-
+        removeRow(17); //TODO: wenn über Button unterscheiden, ob "Bearbeiten" oder "Neu" (siehe PatientController)
+        removeRow(17);
+        removeRow(17);
+        removeRow(17);
+        loadNextOPID();
         //Fall-IDs for the ComboBox
         loadFallIDs();
         //Stationen for the ComboBox
         loadStations();
         //Statustypen for ComboBox
         loadStatustyp();
+        loadErstellung();;
 
 	}
+
+    public void removeRow(int rowIndex) {
+        gridPane.getChildren().removeIf(child -> {
+            Integer row = GridPane.getRowIndex(child);
+            return row != null && row == rowIndex;
+        });
+
+        for (Node child : gridPane.getChildren()) {
+            Integer currentRow = GridPane.getRowIndex(child);
+            if (currentRow != null && currentRow > rowIndex) {
+                GridPane.setRowIndex(child, currentRow - 1);
+            }
+        }
+    }
+
+    private void loadNextOPID() {
+        try {
+            Integer maxOPId = context.select(max(Operation.OPERATION.OP_ID))
+                    .from(Operation.OPERATION)
+                    .fetchOneInto(Integer.class);
+
+            int nextOPId = (maxOPId != null) ? maxOPId + 1 : 1;
+
+            opID.setText(String.valueOf(nextOPId));
+            System.out.println("Next Fall_ID: " + nextOPId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load next Fall_ID.");
+        }
+    }
+
 
     /**
      * Method to load the Fall-IDs from the database for selection in the ComboBox in GUI
@@ -142,6 +193,13 @@ public class OPController /*implements EditController<POJO>*/ {
             e.printStackTrace();
             System.out.println("Failed to load statustyp.");
         }
+    }
+
+    private void loadErstellung() {
+        creationName.setText(Integer.toString(userID));
+        creationDate.setText(
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        );
     }
 
     /**
@@ -215,9 +273,9 @@ public class OPController /*implements EditController<POJO>*/ {
             LocalDate nahtzeitbeginn = Nahtzeitbeginn.getValue();
             LocalDate nachbereitungsbeginn = Nachbereitungsbeginn.getValue();
             LocalDate oP_Ende = OP_Ende.getValue();
-            Integer Erstellername = 104066;
-            LocalDateTime erstellungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
-            Integer Nutzer = 104066;
+            Integer Erstellername = Integer.parseInt(creationName.getText());
+            LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+            Integer Nutzer = null; //TODO: Nutzer einpflegen
             LocalDateTime Aenderungsdatum = LocalDateTime.of(2024, 11, 14, 12, 30, 45);
             Byte Geaendert = 0;
             Byte Storniert = 0;
@@ -243,8 +301,8 @@ public class OPController /*implements EditController<POJO>*/ {
             newOP.setOpEnde(oP_Ende.atStartOfDay());
             newOP.setErstellername(Erstellername);
             newOP.setErstellungsdatum(erstellungsdatum);
-            newOP.setNutzer(Nutzer);
-            newOP.setAenderungsdatum(Aenderungsdatum);
+            newOP.setNutzer(userID);
+            newOP.setAenderungsdatum(LocalDateTime.now());
             newOP.setGeaendert(Geaendert);
             newOP.setStorniert(Storniert);
             newOP.setOpBericht(oP_Bericht);
