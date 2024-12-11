@@ -9,20 +9,40 @@ import org.jooq.DSLContext;
 
 import java.util.Map;
 
+/**
+ * This class handles the processing of HL7 messages of type BAR P05 (Billing Account Receivable).
+ * It implements the ReceivingApplication interface to process incoming messages and return an acknowledgment (ACK) message.
+ */
 public class BARMessageSender implements ReceivingApplication<Message> {
 
     private final DSLContext context;
     private CommunicationsController controller;
 
+    /**
+     * Constructor for BARMessageSender.
+     *
+     * @param context the DSLContext object for interacting with the database.
+     */
     public BARMessageSender(DSLContext context) {
         this.context = context;
         this.controller = controller;
     }
 
+    /**
+     * Processes an incoming BAR P05 message, extracts patient information, and prints it to the console.
+     * Additionally, generates and returns an acknowledgment (ACK) message.
+     *
+     * @param message  the incoming HL7 message.
+     * @param metadata additional metadata related to the message.
+     * @return the generated acknowledgment (ACK) message.
+     * @throws ReceivingApplicationException if there is an error during message processing.
+     * @throws HL7Exception                  if the message format is invalid.
+     */
     @Override
     public Message processMessage(Message message, Map<String, Object> metadata)
             throws ReceivingApplicationException, HL7Exception {
         try {
+            // Check if the message is of type BAR_P05
             if (message instanceof BAR_P05) {
                 BAR_P05 barMessage = (BAR_P05) message;
 
@@ -38,6 +58,7 @@ public class BARMessageSender implements ReceivingApplication<Message> {
             // Generate and return an acknowledgment (ACK) message
             return message.generateACK();
         } catch (Exception e) {
+            // Handle any exceptions during processing and throw a detailed error
             throw new ReceivingApplicationException("Error processing BAR P05 message", e);
         }
     }

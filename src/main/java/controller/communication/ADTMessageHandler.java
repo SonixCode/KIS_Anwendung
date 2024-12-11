@@ -4,14 +4,20 @@ import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
-import ca.uhn.hl7v2.protocol.ReceivingApplicationException;
-import model.db.jooq.tables.records.PatientRecord;
+import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
+/**
+ * This class handles incoming HL7 ADT A01 messages, processes patient, fall,
+ * and procedure information, and updates the database accordingly.
+ */
 public class ADTMessageHandler implements ReceivingApplication<Message> {
 
     private static final Logger logger = LogManager.getLogger(ADTMessageHandler.class);
