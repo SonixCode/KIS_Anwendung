@@ -64,6 +64,7 @@ public class DiagnosisController {
 
     private final DSLContext context;
     private Integer patientId;
+    private Integer fallID;
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -80,13 +81,31 @@ public class DiagnosisController {
         this.patientId = patientId;
     }
 
+    public DiagnosisController(Integer patientId, int fallID, DSLContext context) {
+        this.context = context;
+        this.patientId = patientId;
+        this.fallID = fallID;
+    }
+
     /**
      * Initializes the controller and loads relevant data into ComboBoxes.
      */
     @FXML
     private void initialize() {
         if (patientId != null) {
+            if(fallID != null){
             loadAenderung();
+            //TODO: editing modus ermöglichen
+            }
+            removeRow(8);
+            removeRow(8);
+            loadNextDiagnosisID();
+            loadPatCaseAndOpIDs(patientId);
+            loadDiagnosisIssuerIDs();
+            loadICD10Codes();
+            loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
+            loadErstellung();
+
         } else {
             removeRow(8);
             removeRow(8);
@@ -189,6 +208,35 @@ public class DiagnosisController {
             List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
                     .from(model.db.jooq.tables.Fall.FALL)
                     //.where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .fetchInto(Integer.class);
+
+
+            caseIDComboBox.getItems().addAll(caseIDs);
+
+
+            caseIDComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue != null) {
+                    loadOpIDsForCase(newValue);
+                }
+            });
+
+            System.out.println("Case IDs loaded successfully for Patient ID: " + patientId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load Case IDs for Patient ID: " + patientId);
+        }
+    }
+
+    private void loadPatCaseAndOpIDs(int patientId) {
+        try {
+
+            caseIDComboBox.getItems().clear();
+            opIDComboBox.getItems().clear();
+
+
+            List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
+                    .from(model.db.jooq.tables.Fall.FALL)
+                    .where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .fetchInto(Integer.class);
 
 
