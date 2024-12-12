@@ -2,6 +2,8 @@ package controller.overview.op;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
+import controller.admission.CaseController;
+import controller.admission.OPController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -28,6 +30,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings("unused")
 public class OPOverviewController implements Refreshable {
@@ -138,6 +141,40 @@ public class OPOverviewController implements Refreshable {
         } catch (Exception e) {
             e.printStackTrace();
 
+        }
+    }
+
+    @FXML
+    void op_editing() {
+        System.out.println("Editing OP Window!");
+
+        try {
+            OperationRecord selectedOpTable = opTable.getSelectionModel().getSelectedItem();
+            int opId = selectedOpTable.getOpId();
+            List<OperationRecord> operations = context
+                    .selectFrom(Operation.OPERATION)
+                    .where(Operation.OPERATION.OP_ID.eq(opId))
+                    .fetchInto(OperationRecord.class);
+            if (selectedOpTable == null) {
+                System.out.println("No patient selected!");
+                return;
+            }
+            OperationRecord selectedOp = operations.get(0);
+            System.out.println("Clicked Fall to edit: " + selectedOp);
+            //openEditCaseWindow(selectedCase.getFallId());
+
+            // Load the new window for creating a case
+            Parent root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
+                    Map.of(OPController.class, () -> new OPController(selectedOp.getOpId(), context)));
+            Stage stage = new Stage();
+            stage.setTitle("OP anlegen");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing patient ID from ComboBox selection.");
+            e.printStackTrace();
         }
     }
 

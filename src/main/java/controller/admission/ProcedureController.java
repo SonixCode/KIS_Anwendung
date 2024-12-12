@@ -59,6 +59,7 @@ public class ProcedureController {
 
     private final DSLContext context;
     private Integer patID;
+    private Integer opID;
 
     /**
      Open connection to the Database
@@ -70,11 +71,27 @@ public class ProcedureController {
         this.context = context;
         this.patID = patID;
     }
+    public ProcedureController(int opID, Integer patID, DSLContext context){
+        this.context = context;
+        this.patID = patID;
+        this.opID = opID;
+    }
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
         if (patID != null){
             loadAenderung();
+            if(opID != null){
+
+            }
+            else{
+                removeRow(8);
+                removeRow(8);
+                loadNextProzedurID();
+                loadCaseAndOpIDs();
+                loadOpsCodes();
+                loadDurchgefuehrtVon();
+            }
         }
         else{
             removeRow(8);

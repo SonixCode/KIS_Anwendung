@@ -53,8 +53,8 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="2" />
                 <ComboBox fx:id="Station" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                <ComboBox fx:id="Statustyp" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                <!--<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Statustyp" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <ComboBox fx:id="Statustyp" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />-->
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Saal" GridPane.rowIndex="4" />
                 <TextField fx:id="OP_Saal" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
@@ -83,11 +83,11 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Ende" GridPane.rowIndex="12" />
                 <DateTimeSelector fx:id="OP_Ende" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="13" />
-                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="13" />
+                <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="14" />
-                <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="14" />
+                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.rowIndex="15" GridPane.columnIndex="0" />
                 <Label fx:id="changeUser" prefWidth="150.0" GridPane.rowIndex="15" GridPane.columnIndex="1" />

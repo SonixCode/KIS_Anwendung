@@ -20,7 +20,7 @@
         </TableView>
         <HBox alignment="CENTER"  layoutY="370.0" prefWidth="390.0" spacing="45.0">
             <children>
-                <Button fx:id="op_editing" minWidth="100" maxWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
+                <Button fx:id="op_editing" onAction="#op_editing" maxWidth="100" mnemonicParsing="false" text="Bearbeiten" HBox.hgrow="ALWAYS" />
                 <Button fx:id="op_cancel" onAction="#cancelOperation" minWidth="100" maxWidth="100" mnemonicParsing="false" text="Stornieren" HBox.hgrow="ALWAYS" />
                 <Button fx:id="btnProc" minWidth="100" mnemonicParsing="false" onAction="#createAndShowProcedureWindow" text="Prozeduren" HBox.hgrow="ALWAYS" />
             </children>

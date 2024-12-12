@@ -127,10 +127,6 @@ public class CaseController {
                 removeRow(7);
             }
 
-
-
-
-
     }
         public void removeRow ( int rowIndex){
             gridPane.getChildren().removeIf(child -> {

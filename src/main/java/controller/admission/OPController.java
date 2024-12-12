@@ -53,9 +53,6 @@ public class OPController /*implements EditController<POJO>*/ {
     private Label changeDate;
 
     @FXML
-    private Label Erstellungsdatum;
-
-    @FXML
     private ComboBox<Integer> Fall_ID;
 
     @FXML
@@ -96,16 +93,21 @@ public class OPController /*implements EditController<POJO>*/ {
 
 
     private final DSLContext context;
+    private Integer operationID;
     private Integer patID;
 
     public OPController(DSLContext context) {
         this.context = context;
     }
-    public OPController(Integer patID, DSLContext context) {
+
+    public OPController(Integer operationID, DSLContext context) {
+        this.context = context;
+        this.operationID = operationID;
+    }
+    public OPController(Integer patID, DSLContext context, String description) {
         this.context = context;
         this.patID = patID;
     }
-
 
 
 
@@ -115,9 +117,17 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
 	public void initialize() {
 
-        if (patID != null){
+        if (operationID != null){
             loadAenderung();
-            //TODO: loading of OP-Data for editing
+            loadOpDetails(operationID);
+        }
+        if (patID != null){
+            loadNextOPID();
+            loadPatFallIDs(patID);
+            removeRow(15);
+            removeRow(15);
+            loadStations();
+            loadErstellung();
         }
         else{
             removeRow(15);
@@ -146,6 +156,43 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
+    private void loadOpDetails (int opId) {
+        try {
+            // Fetch the case record from the database using the caseID
+            OperationRecord opRecord = context.selectFrom(Operation.OPERATION)
+                    .where(Operation.OPERATION.OP_ID.eq(opId))
+                    .fetchOne();
+
+            if (opRecord != null) {
+                // Populate the TextField and ComboBox with case data
+                opID.setText(String.valueOf(opRecord.getOpId()));
+                Fall_ID.setValue(opRecord.getFallId());
+                Station.setValue(opRecord.getStation());
+                OP_Saal.setText(opRecord.getStation());
+                Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn().toString());
+                Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde().toString());
+                Datum.setValue(opRecord.getDatum());
+                Vorbereitungsbeginn.setLocalDateTime(opRecord.getVorbereitungsbeginn());
+                Schnittzeitbeginn.setLocalDateTime(opRecord.getSchnittzeitbeginn());
+                Nahtzeitbeginn.setLocalDateTime(opRecord.getNahtzeitbeginn());
+                Nachbereitungsbeginn.setLocalDateTime(opRecord.getNachbereitungsbeginn());
+                OP_Ende.setLocalDateTime(opRecord.getOpEnde());
+                OP_bericht.setText(opRecord.getOpBericht());
+                Hinweise.setText(opRecord.getHinweise());
+                creationDate.setText(opRecord.getErstellungsdatum().toString());
+                creationName.setText(opRecord.getErstellername().toString());
+
+                System.out.println("op details loaded successfully for op ID: " + opId);
+            } else {
+                System.out.println("No data found for op id: " + opId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading case details for op ID: " + opId);
+        }
+    }
+
+
     private void loadNextOPID() {
         try {
             Integer maxOPId = context.select(max(Operation.OPERATION.OP_ID))
@@ -162,6 +209,27 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
+    private void loadPatFallIDs(int patId) {
+        try {
+            // Fetch cases for the given Patient ID (patID) from the database
+            List<FallRecord> fallRecords = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patID)) // Filter by Patient ID
+                    .fetchInto(FallRecord.class);
+
+            // Clear existing items in the ComboBox (optional, for refreshing purposes)
+            Fall_ID.getItems().clear();
+
+            // Add the filtered Fall IDs to the ComboBox
+            for (FallRecord fallRecord : fallRecords) {
+                Fall_ID.getItems().add(fallRecord.getFallId());
+            }
+
+            System.out.println("Fall IDs loaded successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load Fall IDs");
+        }
+    }
 
     /**
      * Method to load the Fall-IDs from the database for selection in the ComboBox in GUI
@@ -181,10 +249,10 @@ public class OPController /*implements EditController<POJO>*/ {
                 Fall_ID.getItems().add(fallRecord.getFallId());
             }
 
-            System.out.println("Fall IDs loaded successfully for Patient ID: " + patID);
+            System.out.println("Fall IDs loaded successfully");
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load Fall IDs for Patient ID: " + patID);
+            System.out.println("Failed to load Fall IDs");
         }
     }
     /**

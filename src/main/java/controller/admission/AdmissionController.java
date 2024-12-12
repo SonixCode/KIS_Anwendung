@@ -135,7 +135,7 @@ public class AdmissionController {
 
     @FXML
     void createOP() {
-        System.out.println("Editing patient...");
+        System.out.println("Editing operation...");
 
         try {
             PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
@@ -146,7 +146,7 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(selectedPatient.id(), context)); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(selectedPatient.id(), context, "neu für Patient")); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();
