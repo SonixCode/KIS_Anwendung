@@ -239,12 +239,6 @@ public class CommunicationsController {
             pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
         }
 
-        /**   I put the phone number as a comment because it causes errors
-
-        if (patient.getTelefon() != null) {
-            bar.getPID().getPhoneNumberHome(0).getTelephoneNumber().setValue(patient.getTelefon());
-        }
-         */
 
         //EVN
         EVN evn = bar.getEVN();
