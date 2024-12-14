@@ -52,7 +52,7 @@ public class PatientOverviewController {
 
     }
 
-    private void handleRowSelection(PatientRecord clickedPatient) {
+    public void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
 

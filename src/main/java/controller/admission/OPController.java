@@ -68,7 +68,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private DateTimeSelector OP_Ende;
 
     @FXML
-    private TextField OP_Saal;
+    private ComboBox<String> OP_Saal;
 
     @FXML
     private TextField OP_bericht;
@@ -116,7 +116,6 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-
         if (operationID != null){
             loadAenderung();
             loadOpDetails(operationID);
@@ -127,6 +126,7 @@ public class OPController /*implements EditController<POJO>*/ {
             removeRow(15);
             removeRow(15);
             loadStations();
+            loadOpSaal();
             loadErstellung();
         }
         else{
@@ -135,7 +135,7 @@ public class OPController /*implements EditController<POJO>*/ {
             loadNextOPID();
             loadFallIDs();
             loadStations();
-            //loadStatustyp();
+            loadOpSaal();
             loadErstellung();
         }
 
@@ -168,7 +168,7 @@ public class OPController /*implements EditController<POJO>*/ {
                 opID.setText(String.valueOf(opRecord.getOpId()));
                 Fall_ID.setValue(opRecord.getFallId());
                 Station.setValue(opRecord.getStation());
-                OP_Saal.setText(opRecord.getStation());
+                OP_Saal.setValue(opRecord.getOpSaal().toString());
                 Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn().toString());
                 Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde().toString());
                 Datum.setValue(opRecord.getDatum());
@@ -238,11 +238,10 @@ public class OPController /*implements EditController<POJO>*/ {
         try {
             // Fetch cases for the given Patient ID (patID) from the database
             List<FallRecord> fallRecords = context.selectFrom(Fall.FALL)
-                    //.where(Fall.FALL.PATIENTEN_ID.eq(patID)) // Filter by Patient ID
                     .fetchInto(FallRecord.class);
 
             // Clear existing items in the ComboBox (optional, for refreshing purposes)
-            Fall_ID.getItems().clear();
+            //Fall_ID.getItems().clear();
 
             // Add the filtered Fall IDs to the ComboBox
             for (FallRecord fallRecord : fallRecords) {
@@ -272,24 +271,20 @@ public class OPController /*implements EditController<POJO>*/ {
             System.out.println("Failed to load stations.");
         }
     }
-    /**
-     * Method to load the Statustypen from the database for selection in the ComboBox in GUI
-     */
-    /*private void loadStatustyp() {
+
+    private void loadOpSaal() {
         try {
-            // Hole alle Statustypen aus der Statustyp-Tabelle
-            List<String> statustypNames = context.select(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID)
-                    .from(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP)
-                    .fetchInto(String.class);
+            List<String> opSaalList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
 
-            // Füge die Statustypen der ComboBox hinzu
-            Statustyp.getItems().addAll(statustypNames);
-
+            for (String opSaal : opSaalList) {
+                OP_Saal.getItems().add(opSaal);
+            }
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load statustyp.");
+            System.out.println("Failed to load stations.");
         }
-    }*/
+    }
+
 
     private void loadErstellung() {
         creationName.setText(Integer.toString(userID));
@@ -339,11 +334,10 @@ public class OPController /*implements EditController<POJO>*/ {
          if (fall_ID != null) { // only if a case id is selected
              try {
                  String station = Station.getValue();
-                 String statustyp = Statustyp.getValue();
-                 Integer oP_Saal = Integer.parseInt(OP_Saal.getText());
+                 String oP_Saal = OP_Saal.getValue();
                  String hinweise = Hinweise.getText();
-                 Integer anzahl_Bauchtuecher_Beginn = Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText());
-                 Integer anzahl_Bauchtuecher_Ende = Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText());
+                 Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
+                 Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
                  LocalDate datum = Datum.getValue();
                  LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
                  LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
@@ -351,7 +345,8 @@ public class OPController /*implements EditController<POJO>*/ {
                  LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
                  LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
                  Integer erstellername = Integer.parseInt(creationName.getText());
-                 LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+                 String inputErstellungsdatum= creationDate.getText().replace ( " " , "T" );
+                 LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
 
                  String oP_Bericht = OP_bericht.getText();
 
@@ -359,7 +354,6 @@ public class OPController /*implements EditController<POJO>*/ {
 
                  newOP.setFallId(fall_ID);
                  newOP.setStation(station);
-                 newOP.setStatustyp(statustyp);
                  newOP.setOpSaal(oP_Saal);
                  newOP.setHinweise(hinweise);
                  newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
@@ -375,9 +369,10 @@ public class OPController /*implements EditController<POJO>*/ {
                  newOP.setOpBericht(oP_Bericht);
                  newOP.setNutzer(userID);
                  newOP.setAenderungsdatum(LocalDateTime.now());
+                 newOP.setStatustyp("Def");
 
                  newOP.store();
-                 Stage stage = (Stage) Statustyp.getScene().getWindow();
+                 Stage stage = (Stage) Fall_ID.getScene().getWindow();
                  stage.close();
 
                  System.out.println("OP created successfully.");

@@ -59,6 +59,8 @@ public class CaseOverviewController implements Refreshable {
 
     }
 
+    //TODO: Statustypenspalte füllen
+
     @FXML
     private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
         System.out.println("New Patient Window!");

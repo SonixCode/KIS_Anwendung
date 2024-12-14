@@ -14,6 +14,7 @@ import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 
+import javax.swing.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -277,18 +278,26 @@ public class ProcedureController {
         try {
             ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
             newProcedure.setProzedurId(Integer.parseInt(prozedurId.getText()));
-            newProcedure.setOpId(opId.getValue());
-            newProcedure.setOpsCode(opsCode.getValue());
-            newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
-            newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
-            newProcedure.setFreitext(freitext.getText());
-            newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
-            newProcedure.setErstellungsdatum(prozedurErstellungsdatum.getText() != null && !prozedurErstellungsdatum.getText().isEmpty() ? LocalDateTime.parse(prozedurErstellungsdatum.getText()) : null);
-            newProcedure.setNutzer(userID);
-            newProcedure.setAenderungsdatum(LocalDateTime.now());
-            newProcedure.store();
+            if (opId.getValue() != null) {
+                newProcedure.setOpId(opId.getValue()); //TODO: theoretisch müsste man hier bei jedem Wert ein Alert schalten, damit die Speicherung eines leeren Wertes unterbunden wird, aber laut Handels reicht es so?
+                newProcedure.setOpsCode(opsCode.getValue());
+                newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
+                newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
+                newProcedure.setFreitext(freitext.getText());
+                newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+                String inputErstellungsdatum= prozedurErstellungsdatum.getText().replace ( " " , "T" );
+                newProcedure.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
+                newProcedure.setNutzer(userID);
+                newProcedure.setAenderungsdatum(LocalDateTime.now());
+                newProcedure.store();
 
-            System.out.println("Procedure created successfully.");
+                System.out.println("Procedure created successfully.");
+            }
+            else{
+                JOptionPane.showMessageDialog(null, "Es ist keine OP-ID ausgewählt! Wenn keine vorhanden ist, muss eine Operation angelegt werden!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+
+            }
+
 
         } catch (Exception e) {
             e.printStackTrace();

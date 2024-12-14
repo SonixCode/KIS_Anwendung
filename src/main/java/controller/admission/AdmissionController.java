@@ -150,7 +150,7 @@ public class AdmissionController {
 
 
             Stage stage = new Stage();
-            stage.setTitle("Op anlegen");
+            stage.setTitle("OP anlegen");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
