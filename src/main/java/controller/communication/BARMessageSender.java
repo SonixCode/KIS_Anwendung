@@ -50,8 +50,10 @@ public class BARMessageSender implements ReceivingApplication<Message> {
                 String patientId = barMessage.getPID().getPatientIdentifierList(0).getIDNumber().getValue();
                 System.out.println("Received BAR_P05 message for patient ID: " + patientId);
 
+
                 // Show BAR message in table
                 String messageContent = message.encode();
+                System.out.println("Bar-Message in GUI: " + messageContent);
                 controller.addBarMessageToTable(messageContent);
             }
 
@@ -59,6 +61,7 @@ public class BARMessageSender implements ReceivingApplication<Message> {
             return message.generateACK();
         } catch (Exception e) {
             // Handle any exceptions during processing and throw a detailed error
+            e.printStackTrace();
             throw new ReceivingApplicationException("Error processing BAR P05 message", e);
         }
     }

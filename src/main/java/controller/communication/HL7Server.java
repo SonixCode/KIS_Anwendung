@@ -20,10 +20,14 @@ public class HL7Server {
             DSLContext dslContext = DatabaseConnection.getInstance().getContext();
 
             // Register the handler for ADT A01 messages
-            server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext));
+            CommunicationsController controller = new CommunicationsController(dslContext);
+            server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext, controller));
 
             // Register the handler for BAR P05 messages
             server.registerApplication("BAR", "P05", new BARMessageSender(dslContext));
+
+            //Register the ConnectionListener to get notified if Connection comes in or gets lost
+            server.registerConnectionListener(new TheConnectionListener());
 
             // Start the server and keep it running
             server.startAndWait();

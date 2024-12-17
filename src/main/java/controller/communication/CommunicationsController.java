@@ -63,8 +63,11 @@ public class CommunicationsController {
         barColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getBarMessage()));
         dateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
 
+        //fixed height for all columns
+        ts.setFixedCellSize(200);
+
         // Example for testing (delete later)
-        ts.getItems().add(new MessageLog("Test ADT Message", "Test BAR", "2024-12-09 12:00:00"));
+        //ts.getItems().add(new MessageLog("Test ADT Message", "Test Bar Message", "2024-12-09 12:00:00"));
 
         System.out.println("Initialize Communications-Tab!");
         loadPatients();
@@ -141,7 +144,7 @@ public class CommunicationsController {
     private FallRecord getFallDataFromDatabase(int patientID) {
         try {
             //retrieve the case for the given patientID with the latest admit date
-            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchOne();
+            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchAny();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error fetching fall data.");
@@ -154,7 +157,7 @@ public class CommunicationsController {
             FallRecord fall = context.selectFrom(Fall.FALL)
                     .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchOne(); //fetch the latest case
+                    .fetchAny(); //fetch the latest case
 
             if (fall != null) {
                 // fetch all diagnosises for this case
@@ -251,6 +254,7 @@ public class CommunicationsController {
         PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
         pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
         //PV1.44/PV1.45 for Admit date and Discharge Date
+        //if there are several cases for one patient: send the latest case
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
         if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
             String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
@@ -265,6 +269,7 @@ public class CommunicationsController {
         for(int i=0; i<diagnosen.size(); i++) {
             //create a new DG1-Segment for every diagnosis
             DG1 dg1 = bar.getVISIT().insertDG1(i);
+            dg1.getSetIDDG1().setValue(String.valueOf(i));
             DiagnoseRecord diagnose = diagnosen.get(i);
             dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
         }
@@ -276,10 +281,16 @@ public class CommunicationsController {
      * Add ADT and BAR messages to the TableView (ts).
      */
     public void addAdtMessageToTable(String adtMessageContent) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String formattedDate = LocalDateTime.now().format(formatter);
-        MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
-        ts.getItems().add(log);
+
+            // Formatieren des aktuellen Zeitstempels
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            String formattedDate = LocalDateTime.now().format(formatter);
+
+            // Erstellen eines neuen MessageLog Objekts mit der ADT-Nachricht und Zeitstempel
+            MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
+
+            // Hinzufügen des log-Objekts zur TableView
+            ts.getItems().add(log);
     }
 
 
@@ -293,6 +304,7 @@ public class CommunicationsController {
     }
 
     public void addBarMessageToTable(String barMessageContent) {
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedDate = LocalDateTime.now().format(formatter);
         MessageLog log = new MessageLog(null, barMessageContent, formattedDate);

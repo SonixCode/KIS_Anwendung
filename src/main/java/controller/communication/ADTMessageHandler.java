@@ -19,13 +19,15 @@ import java.util.Map;
 public class ADTMessageHandler implements ReceivingApplication<Message> {
 
     private final DSLContext db;
+    private CommunicationsController controller;
 
     /**
      * Constructor for ADTMessageHandler.
      * @param db DSLContext for database interaction.
      */
-    public ADTMessageHandler(DSLContext db) {
+    public ADTMessageHandler(DSLContext db, CommunicationsController controller) {
         this.db = db;
+        this.controller = controller;
     }
 
     @Override
@@ -41,6 +43,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
 
         ADT_A01 adtMessage = (ADT_A01) message;
+
+
 
         try {
             // Extract patient and admission details
@@ -65,6 +69,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
                 // Handle procedures from the message
                 handleProcedures(adtMessage, prozedurRecord);
+
             } else {
                 // Optionally, log that no procedures were found
                 System.out.println("No procedures found in the message. Skipping procedure handling.");
@@ -76,6 +81,10 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // Log the processed message
             logMessage(message.toString());
+
+            //show ADT-Message in Table
+            String messagecontent = message.encode();
+            controller.addAdtMessageToTable(messagecontent);
 
             // Return an acknowledgment message
             return message.generateACK();
