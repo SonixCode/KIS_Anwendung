@@ -281,7 +281,7 @@ public class CommunicationsController {
      * Add ADT and BAR messages to the TableView (ts).
      */
     public void addAdtMessageToTable(String adtMessageContent) {
-
+        if (ts != null) {
             // Formatieren des aktuellen Zeitstempels
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             String formattedDate = LocalDateTime.now().format(formatter);
@@ -291,6 +291,10 @@ public class CommunicationsController {
 
             // Hinzufügen des log-Objekts zur TableView
             ts.getItems().add(log);
+        }
+        else {
+            System.out.println("Error adding to table");
+        }
     }
 
 
