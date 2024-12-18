@@ -8,13 +8,20 @@ import controller.DatabaseConnection;
 
 public class HL7Server {
 
-    public static void main(String[] args) {
+    private HL7Service server = null;
+    public void stopServer() {
+        if (this.server != null) {
+            server.stop();
+        }
+    }
+
+    public void startServer() {
         try {
             // Create the HAPI context
             HapiContext hapiContext = new DefaultHapiContext();
 
             // Start the HL7 server on port 1010
-            HL7Service server = hapiContext.newServer(1010, false);
+            server = hapiContext.newServer(1010, false);
 
             // Get the database context using JOOQ
             DSLContext dslContext = DatabaseConnection.getInstance().getContext();
