@@ -100,6 +100,7 @@ public class CaseController {
      */
     @FXML
     public void initialize() {
+
         System.out.println("Initialize Case-Tab!");
             // Load patient details if patientId is provided
 

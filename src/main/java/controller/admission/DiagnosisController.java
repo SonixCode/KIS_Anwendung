@@ -7,10 +7,11 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 import model.db.jooq.tables.Diagnose;
-import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
@@ -53,7 +54,7 @@ public class DiagnosisController {
     private ComboBox<Integer> diagnosisIssuerIdComboBox;
 
     @FXML
-    private TextField freeText;
+    private TextArea freeText;
 
     @FXML
     private ComboBox<String> icd10CodeComboBox;
@@ -92,6 +93,7 @@ public class DiagnosisController {
      */
     @FXML
     private void initialize() {
+
         if (patientId != null) {
             if(fallID != null){
             loadAenderung();
@@ -376,6 +378,8 @@ public class DiagnosisController {
 
 
             newDiagnosis.store();
+            Stage stage = (Stage) freeText.getScene().getWindow();
+            stage.close();
 
             System.out.println("Diagnosis saved successfully.");
         } catch (Exception e) {

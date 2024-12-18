@@ -2,10 +2,7 @@ package controller.admission;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Patient;
@@ -81,6 +78,8 @@ public class PatientController {
     @FXML
     private TextField patientStreet;
 
+    private ToggleGroup genderGroup;
+
 
     private AdmissionController admissionController;
     private Integer patientId;
@@ -103,6 +102,11 @@ public class PatientController {
      */
     @FXML
     private void initialize() {
+
+        genderGroup = new ToggleGroup();
+        patientDiv.setToggleGroup(genderGroup);
+        patientFemale.setToggleGroup(genderGroup);
+        patientMale.setToggleGroup(genderGroup);
         System.out.println("Initializing PatientController...");
 
         if (patientId != null) {
