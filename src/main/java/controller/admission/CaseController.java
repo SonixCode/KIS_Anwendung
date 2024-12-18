@@ -297,8 +297,9 @@ public class CaseController {
                     if (caseRecord.getEntlassungsdatum() != null) {
                         caseEntlassungsdatum.setLocalDateTime(caseRecord.getEntlassungsdatum().toLocalDate().atStartOfDay());
                     }
-
+                    loadStations(); // TODO: check why null exception
                     caseStation.setValue(caseRecord.getStation());
+
                     caseErstellerID.setText(caseRecord.getErstellername().toString());
                     caseErstellungsdatum.setText(caseRecord.getErstellungsdatum().toString());
 
