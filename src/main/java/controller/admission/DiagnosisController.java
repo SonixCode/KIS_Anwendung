@@ -15,6 +15,7 @@ import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
+import org.jooq.impl.QOM;
 import util.DateTimeSelector;
 
 import java.time.LocalDateTime;
@@ -66,6 +67,7 @@ public class DiagnosisController {
     private final DSLContext context;
     private Integer patientId;
     private Integer fallID;
+    private Integer diagnosis_Id;
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -86,6 +88,10 @@ public class DiagnosisController {
         this.context = context;
         this.patientId = patientId;
         this.fallID = fallID;
+    }
+    public DiagnosisController(DSLContext context, Integer diagnosis_Id) {
+        this.context = context;
+        this.diagnosis_Id = diagnosis_Id;
     }
 
     /**
@@ -133,6 +139,42 @@ public class DiagnosisController {
             if (currentRow != null && currentRow > rowIndex) {
                 GridPane.setRowIndex(child, currentRow - 1);
             }
+        }
+    }
+
+    /**
+     * Loads diagnosis details for the given Diagnose ID and populates the UI fields.
+     *
+     * @param diagnoseId The ID of the diagnosis to load.
+     */
+    private void loadDiagnosisDetails(int diagnoseId) {
+        try {
+            // Fetch the diagnosis record from the database using the Diagnose ID
+            DiagnoseRecord diagnosisRecord = context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseId))
+                    .fetchOne();
+
+            if (diagnosisRecord != null) {
+                // Populate the UI fields with data from the diagnosis record
+                diagnosisId.setText(String.valueOf(diagnosisRecord.getDiagnoseId()));
+                caseIDComboBox.setValue(diagnosisRecord.getFallId());
+                opIDComboBox.setValue(diagnosisRecord.getOpId());
+                diagnosisDate.setLocalDateTime(diagnosisRecord.getDiagnoseDatum());
+                diagnosisIssuerIdComboBox.setValue(diagnosisRecord.getDiagnoseStellerId());
+                icd10CodeComboBox.setValue(diagnosisRecord.getIcd10Code());
+                freeText.setText(diagnosisRecord.getFreitext());
+                creationDate.setText(diagnosisRecord.getErstellungsdatum().toString());
+                creatorNameLabel.setText(String.valueOf(diagnosisRecord.getErstellername()));
+                changeUser.setText(String.valueOf(diagnosisRecord.getNutzer()));
+                changeDate.setText(diagnosisRecord.getAenderungsdatum().toString());
+
+                System.out.println("Diagnosis details loaded successfully for Diagnose ID: " + diagnoseId);
+            } else {
+                System.out.println("No diagnosis record found for Diagnose ID: " + diagnoseId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading diagnosis details for Diagnose ID: " + diagnoseId);
         }
     }
     private void loadNextDiagnosisID () {
