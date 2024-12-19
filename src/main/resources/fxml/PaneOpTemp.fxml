@@ -51,10 +51,10 @@
                 <ComboBox fx:id="Fall_ID" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="2" />
-                <ComboBox fx:id="Station" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <ComboBox fx:id="Station" minWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Saal" GridPane.rowIndex="4" />
-                <ComboBox fx:id="OP_Saal" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <ComboBox fx:id="OP_Saal" maxWidth="-Infinity" prefHeight="26.0" minWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Beginn" GridPane.rowIndex="5" />
                 <TextField fx:id="Anzahl_Bauchtuecher_Beginn" maxWidth="-Infinity" prefHeight="26.0" prefWidth="77.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />

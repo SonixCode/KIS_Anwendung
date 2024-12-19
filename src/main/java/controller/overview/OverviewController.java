@@ -7,6 +7,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import model.db.jooq.tables.*;
+import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
@@ -169,6 +170,7 @@ public class OverviewController implements Refreshable {
             System.out.println("Error loading patients into ComboBox.");
         }
     }
+
 
 
 

@@ -99,9 +99,6 @@ public class AdmissionController {
                 return;
             }
 
-            // Extract the patient ID from the selected item (format: "ID: Lastname,Firstname")
-           // int patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
-
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
                     Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context))); // Pass the patient ID to the CaseController
@@ -146,7 +143,7 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(selectedPatient.id(), context, "neu für Patient")); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(selectedPatient.id(), context)); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();

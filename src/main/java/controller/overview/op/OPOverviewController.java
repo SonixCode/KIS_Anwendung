@@ -85,6 +85,7 @@ public class OPOverviewController implements Refreshable {
                 System.out.println("OP: " + selectedOperation.getOpId());
                 selectedOperation.setStorniert((byte) 1);
                 selectedOperation.store();
+                updateOperationTable(selectedOperation.getFallId());
                 System.out.println("storniert: " + selectedOperation.getStorniert());
                 System.out.println("Cancel Operation!");
             }
@@ -93,6 +94,18 @@ public class OPOverviewController implements Refreshable {
             };
 
         };
+    }
+
+    @FXML
+    public void updateOperationTable(Integer fallID){
+        List<OperationRecord> selectedOp = context
+                .select(Operation.OPERATION.OP_ID, Operation.OPERATION.FALL_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
+                .from(Operation.OPERATION)
+                .where(Operation.OPERATION.FALL_ID.eq(fallID))
+                .fetchInto(OperationRecord.class);
+        selectedFallID = selectedOp.get(0).getFallId();
+        fetchForFall(0);
+        fetchForFall(fallID);
     }
 
     private void handleRowSelection(OperationRecord clickedOperation) {
@@ -113,7 +126,7 @@ public class OPOverviewController implements Refreshable {
         });
         try {
             List<OperationRecord> op = context
-                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
+                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.FALL_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
                     .from(Operation.OPERATION)
                     .where(Operation.OPERATION.FALL_ID.eq(fallID))
                     .fetchInto(OperationRecord.class);
@@ -152,19 +165,26 @@ public class OPOverviewController implements Refreshable {
                     .selectFrom(Operation.OPERATION)
                     .where(Operation.OPERATION.OP_ID.eq(opId))
                     .fetchInto(OperationRecord.class);
+
+            Integer fallID = operations.get(0).getFallId();
+            List<FallRecord> cases = context
+                    .selectFrom(Fall.FALL)
+                    .where(Fall.FALL.FALL_ID.eq(fallID))
+                    .fetchInto(FallRecord.class);
+            Integer patID = cases.get(0).getPatientenId();
+
             if (selectedOpTable == null) {
-                System.out.println("No patient selected!");
+                System.out.println("No op selected!");
                 return;
             }
             OperationRecord selectedOp = operations.get(0);
-            System.out.println("Clicked Fall to edit: " + selectedOp);
-            //openEditCaseWindow(selectedCase.getFallId());
+            System.out.println("Clicked op to edit: " + selectedOp);
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
-                    Map.of(OPController.class, () -> new OPController(selectedOp.getOpId(), context)));
+                    Map.of(OPController.class, () -> new OPController(this, selectedOp.getOpId(), patID, context)));
             Stage stage = new Stage();
-            stage.setTitle("OP anlegen");
+            stage.setTitle("OP bearbeiten");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {

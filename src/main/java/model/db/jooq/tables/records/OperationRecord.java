@@ -87,8 +87,8 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Getter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
-    public String getOpSaal() {
-        return (String) get(4);
+    public Integer getOpSaal() {
+        return (Integer) get(4);
     }
 
     /**

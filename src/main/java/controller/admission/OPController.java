@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -10,12 +11,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
-import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.StammdatenPersonal;
-import model.db.jooq.tables.StammdatenStation;
+import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
+import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
 
@@ -68,7 +67,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private DateTimeSelector OP_Ende;
 
     @FXML
-    private ComboBox<String> OP_Saal;
+    private ComboBox<Integer> OP_Saal;
 
     @FXML
     private TextField OP_bericht;
@@ -95,16 +94,20 @@ public class OPController /*implements EditController<POJO>*/ {
     private final DSLContext context;
     private Integer operationID;
     private Integer patID;
+    private OPOverviewController opOverviewController;
 
-    public OPController(DSLContext context) {
+    public OPController(OPOverviewController opOverviewController, DSLContext context) {
+        this.opOverviewController = opOverviewController;
         this.context = context;
     }
 
-    public OPController(Integer operationID, DSLContext context) {
+    public OPController(OPOverviewController opOverviewController, Integer operationID, Integer patID, DSLContext context) {
+        this.opOverviewController = opOverviewController;
         this.context = context;
         this.operationID = operationID;
+        this.patID = patID;
     }
-    public OPController(Integer patID, DSLContext context, String description) {
+    public OPController(Integer patID, DSLContext context) {
         this.context = context;
         this.patID = patID;
     }
@@ -116,18 +119,24 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-        if (operationID != null){
-            loadAenderung();
-            loadOpDetails(operationID);
-        }
+
         if (patID != null){
-            loadNextOPID();
-            loadPatFallIDs(patID);
-            removeRow(15);
-            removeRow(15);
-            loadStations();
-            loadOpSaal();
-            loadErstellung();
+            if (operationID != null){
+                loadAenderung();
+                loadOpDetails(operationID);
+                loadPatFallIDs(patID);
+                loadStations();
+                loadOpSaal();
+            }
+            else {
+                loadNextOPID();
+                loadPatFallIDs(patID);
+                removeRow(15);
+                removeRow(15);
+                loadStations();
+                loadOpSaal();
+                loadErstellung();
+            }
         }
         else{
             removeRow(15);
@@ -162,13 +171,13 @@ public class OPController /*implements EditController<POJO>*/ {
             OperationRecord opRecord = context.selectFrom(Operation.OPERATION)
                     .where(Operation.OPERATION.OP_ID.eq(opId))
                     .fetchOne();
+            System.out.println(opRecord);
 
             if (opRecord != null) {
-                // Populate the TextField and ComboBox with case data
                 opID.setText(String.valueOf(opRecord.getOpId()));
                 Fall_ID.setValue(opRecord.getFallId());
                 Station.setValue(opRecord.getStation());
-                OP_Saal.setValue(opRecord.getOpSaal().toString());
+                OP_Saal.setValue(opRecord.getOpSaal());
                 Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn().toString());
                 Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde().toString());
                 Datum.setValue(opRecord.getDatum());
@@ -240,9 +249,6 @@ public class OPController /*implements EditController<POJO>*/ {
             List<FallRecord> fallRecords = context.selectFrom(Fall.FALL)
                     .fetchInto(FallRecord.class);
 
-            // Clear existing items in the ComboBox (optional, for refreshing purposes)
-            //Fall_ID.getItems().clear();
-
             // Add the filtered Fall IDs to the ComboBox
             for (FallRecord fallRecord : fallRecords) {
                 Fall_ID.getItems().add(fallRecord.getFallId());
@@ -277,7 +283,7 @@ public class OPController /*implements EditController<POJO>*/ {
             List<String> opSaalList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
 
             for (String opSaal : opSaalList) {
-                OP_Saal.getItems().add(opSaal);
+                //OP_Saal.getItems().add(opSaal);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -330,58 +336,58 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     public void saveOpDetails() {
         System.out.println("Creating operation!");
+        OperationRecord operationRecord;
+        if (operationID != null) {
+            operationRecord = context.selectFrom(Operation.OPERATION)
+                         .where(Operation.OPERATION.OP_ID.eq(operationID))
+                         .fetchOne();
+        } else {
+            operationRecord = context.newRecord(Operation.OPERATION);
+        }
+
+        Integer opId = Integer.parseInt(opID.getText());
         Integer fall_ID = Fall_ID.getValue();
-         if (fall_ID != null) { // only if a case id is selected
-             try {
-                 String station = Station.getValue();
-                 String oP_Saal = OP_Saal.getValue();
-                 String hinweise = Hinweise.getText();
-                 Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
-                 Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
-                 LocalDate datum = Datum.getValue();
-                 LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
-                 LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
-                 LocalDateTime nahtzeitbeginn = Nahtzeitbeginn.getLocalDateTime();
-                 LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
-                 LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
-                 Integer erstellername = Integer.parseInt(creationName.getText());
-                 String inputErstellungsdatum= creationDate.getText().replace ( " " , "T" );
-                 LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
+        String station = Station.getValue();
+        String oP_Saal = OP_Saal.getValue().toString();
+        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
+        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
+        LocalDate datum = Datum.getValue();
+        LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
+        LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
+        LocalDateTime nahtzeitbeginn = (Nahtzeitbeginn.getLocalDateTime() != null ? Nahtzeitbeginn.getLocalDateTime() : null);
+        LocalDateTime nachbereitungsbeginn = (Nachbereitungsbeginn.getLocalDateTime() != null ? Nachbereitungsbeginn.getLocalDateTime() : null);
+        LocalDateTime oP_Ende = (OP_Ende.getLocalDateTime() != null ? OP_Ende.getLocalDateTime() : null);
+        Integer erstellername = Integer.parseInt(creationName.getText());
+        String inputErstellungsdatum = creationDate.getText().replace(" ", "T");
+        LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
+        String hinweise = Hinweise.getText();
+        String oP_Bericht = OP_bericht.getText();
 
-                 String oP_Bericht = OP_bericht.getText();
+        operationRecord.setOpId(opId);
+        operationRecord.setFallId(fall_ID);
+        operationRecord.setStation(station);
+        operationRecord.setOpSaal(oP_Saal);
+        operationRecord.setHinweise(hinweise);
+        operationRecord.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
+        operationRecord.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
+        operationRecord.setDatum(datum);
+        operationRecord.setVorbereitungsbeginn(vorbereitungsbeginn);
+        operationRecord.setSchnittzeitbeginn(schnittzeitbeginn);
+        operationRecord.setNahtzeitbeginn(nahtzeitbeginn);
+        operationRecord.setNachbereitungsbeginn(nachbereitungsbeginn);
+        operationRecord.setOpEnde(oP_Ende);
+        operationRecord.setErstellername(erstellername);
+        operationRecord.setErstellungsdatum(erstellungsdatum);
+        operationRecord.setOpBericht(oP_Bericht);
+        operationRecord.setNutzer(userID);
+        operationRecord.setAenderungsdatum(LocalDateTime.now());
+        operationRecord.setStatustyp("Def");
 
-                 OperationRecord newOP = context.newRecord(Operation.OPERATION);
+        operationRecord.store();
+        Stage stage = (Stage) Fall_ID.getScene().getWindow();
+        opOverviewController.updateOperationTable(fall_ID);
+        stage.close();
+        System.out.println("OP saved successfully.");
 
-                 newOP.setFallId(fall_ID);
-                 newOP.setStation(station);
-                 newOP.setOpSaal(oP_Saal);
-                 newOP.setHinweise(hinweise);
-                 newOP.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
-                 newOP.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
-                 newOP.setDatum(datum);
-                 newOP.setVorbereitungsbeginn(vorbereitungsbeginn);
-                 newOP.setSchnittzeitbeginn(schnittzeitbeginn);
-                 newOP.setNahtzeitbeginn(nahtzeitbeginn);
-                 newOP.setNachbereitungsbeginn(nachbereitungsbeginn);
-                 newOP.setOpEnde(oP_Ende);
-                 newOP.setErstellername(erstellername);
-                 newOP.setErstellungsdatum(erstellungsdatum);
-                 newOP.setOpBericht(oP_Bericht);
-                 newOP.setNutzer(userID);
-                 newOP.setAenderungsdatum(LocalDateTime.now());
-                 newOP.setStatustyp("Def");
-
-                 newOP.store();
-                 Stage stage = (Stage) Fall_ID.getScene().getWindow();
-                 stage.close();
-
-                 System.out.println("OP created successfully.");
-             } catch (Exception e) {
-                 e.printStackTrace();
-                 System.out.println("Error creating OP.");
-             }
-         }
     }
-
-
 }
