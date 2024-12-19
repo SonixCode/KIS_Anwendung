@@ -85,9 +85,9 @@ public class OPOverviewController implements Refreshable {
                 System.out.println("OP: " + selectedOperation.getOpId());
                 selectedOperation.setStorniert((byte) 1);
                 selectedOperation.store();
-                updateOperationTable(selectedOperation.getFallId());
                 System.out.println("storniert: " + selectedOperation.getStorniert());
                 System.out.println("Cancel Operation!");
+                updateOperationTable(selectedOperation.getFallId());
             }
             else{
                 JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
@@ -103,8 +103,7 @@ public class OPOverviewController implements Refreshable {
                 .from(Operation.OPERATION)
                 .where(Operation.OPERATION.FALL_ID.eq(fallID))
                 .fetchInto(OperationRecord.class);
-        selectedFallID = selectedOp.get(0).getFallId();
-        fetchForFall(0);
+        opTable.getItems().clear();
         fetchForFall(fallID);
     }
 
@@ -130,7 +129,7 @@ public class OPOverviewController implements Refreshable {
                     .from(Operation.OPERATION)
                     .where(Operation.OPERATION.FALL_ID.eq(fallID))
                     .fetchInto(OperationRecord.class);
-            // Create an ObservableList to store PatientRecord objects
+
             ObservableList<OperationRecord> opList = FXCollections.observableArrayList(op);
             System.out.println(opList);
 
@@ -139,9 +138,10 @@ public class OPOverviewController implements Refreshable {
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
             planung.setCellValueFactory(cellData -> {
-                int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
-                String anzeigeWert = (wert == 0) ? "planmäßig" : "storniert";
-                return new SimpleStringProperty(anzeigeWert);
+                int value = cellData.getValue().getStorniert();
+                System.out.println("Storniert: " + value);
+                String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+                return new SimpleStringProperty(displayedValue);
             });
 
             opTable.setItems(opList);
@@ -150,7 +150,7 @@ public class OPOverviewController implements Refreshable {
 
         } catch (Exception e) {
             e.printStackTrace();
-
+            System.out.println("Daten nicht erfolgreich in die Übersichtstabelle (ops) geladen.");
         }
     }
 

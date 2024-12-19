@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.overview.cases.CaseOverviewController;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
@@ -60,6 +61,7 @@ public class CaseController {
     private Integer caseId;
 
     private DSLContext context;
+    private CaseOverviewController caseOverviewController;
 
 
     /**
@@ -79,10 +81,11 @@ public class CaseController {
      *
      * @param caseId The ID of the case to edit.
      */
-    public CaseController(int patientId, Integer caseId, DSLContext context) {
+    public CaseController(CaseOverviewController caseOverviewController, int patientId, Integer caseId, DSLContext context) {
         this.caseId = caseId;
         this.patientId = patientId; //TODO: needed?
         this.context = context;
+        this.caseOverviewController = caseOverviewController;
     }
 
     /**
@@ -352,6 +355,7 @@ public class CaseController {
                     caseRecord.store();
                     // Close the stage
                     Stage stage = (Stage) caseFallId.getScene().getWindow();
+                    caseOverviewController.updateCaseTable(patientId); //TODO: noch nicht getestet, weil fehlerhafte CaseControllerDatei
                     stage.close();
                     System.out.println("Case changes saved successfully for Case ID: " + caseId);
                 } else {

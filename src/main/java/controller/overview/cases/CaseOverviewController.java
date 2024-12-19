@@ -18,7 +18,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.OperationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
@@ -113,6 +115,17 @@ public class CaseOverviewController implements Refreshable {
         });
     }
 
+    @FXML
+    public void updateCaseTable(Integer patID){
+        List<FallRecord> selectedFall = context
+                .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM) //TODO: Fall.FALL.Status
+                .from(Fall.FALL)
+                .where(Fall.FALL.PATIENTEN_ID.eq(patID))
+                .fetchInto(FallRecord.class);
+        caseOPTable.getItems().clear();
+        fetchForPatient(patID);
+    }
+
     public void clearTable(){
         opOverviewController.fetchForFall(0);
     }
@@ -144,7 +157,7 @@ public class CaseOverviewController implements Refreshable {
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(selectedCase.getPatientenId(), selectedCase.getFallId(), context))); // Pass the patient ID to the CaseController
+                    Map.of(CaseController.class, () -> new CaseController(this, selectedCase.getPatientenId(), selectedCase.getFallId(), context))); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));
