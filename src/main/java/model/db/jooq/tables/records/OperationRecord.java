@@ -80,15 +80,15 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Setter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
-    public void setOpSaal(Integer value) {
+    public void setOpSaal(String value) {
         set(4, value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
-    public Integer getOpSaal() {
-        return (Integer) get(4);
+    public String getOpSaal() {
+        return (String) get(4);
     }
 
     /**
@@ -109,7 +109,7 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Setter for
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public void setAnzahlBauchtuecherBeginn(Integer value) {
+    public void setAnzahlBauchtuecherBeginn(String value) {
         set(6, value);
     }
 
@@ -117,22 +117,22 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Getter for
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public Integer getAnzahlBauchtuecherBeginn() {
-        return (Integer) get(6);
+    public String getAnzahlBauchtuecherBeginn() {
+        return (String) get(6);
     }
 
     /**
      * Setter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public void setAnzahlBauchtuecherEnde(Integer value) {
+    public void setAnzahlBauchtuecherEnde(String value) {
         set(7, value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public Integer getAnzahlBauchtuecherEnde() {
-        return (Integer) get(7);
+    public String getAnzahlBauchtuecherEnde() {
+        return (String) get(7);
     }
 
     /**
@@ -340,7 +340,7 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Create a detached, initialised OperationRecord
      */
-    public OperationRecord(Integer opId, Integer fallId, String station, String statustyp, Integer opSaal, String hinweise, Integer anzahlBauchtuecherBeginn, Integer anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
+    public OperationRecord(Integer opId, Integer fallId, String station, String statustyp, String opSaal, String hinweise, String anzahlBauchtuecherBeginn, String anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
         super(Operation.OPERATION);
 
         setOpId(opId);

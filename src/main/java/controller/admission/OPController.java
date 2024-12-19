@@ -340,10 +340,10 @@ public class OPController /*implements EditController<POJO>*/ {
              try {
                  String station = Station.getValue();
                  String statustyp = Statustyp.getValue();
-                 Integer oP_Saal = Integer.parseInt(OP_Saal.getText());
+                 String oP_Saal = OP_Saal.getText();
                  String hinweise = Hinweise.getText();
-                 Integer anzahl_Bauchtuecher_Beginn = Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText());
-                 Integer anzahl_Bauchtuecher_Ende = Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText());
+                 String anzahl_Bauchtuecher_Beginn = Anzahl_Bauchtuecher_Beginn.getText();
+                 String anzahl_Bauchtuecher_Ende = Anzahl_Bauchtuecher_Ende.getText();
                  LocalDate datum = Datum.getValue();
                  LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
                  LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
