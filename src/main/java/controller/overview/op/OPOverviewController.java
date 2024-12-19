@@ -52,8 +52,7 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> vorbereitungsbeginn;
     @FXML
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
-    @FXML
-    private TableColumn<OperationRecord, String> statustyp;
+
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
@@ -133,7 +132,6 @@ public class OPOverviewController implements Refreshable {
             opId.setCellValueFactory(new PropertyValueFactory<>("opId"));
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
-            statustyp.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
             planung.setCellValueFactory(cellData -> {
                 int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
                 String anzeigeWert = (wert == 0) ? "planmäßig" : "storniert";

@@ -345,47 +345,63 @@ public class DiagnosisController {
     @FXML
     void saveDiagnosis() {
         try {
+            Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
+            Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
-            //String selectedStatusType = String.valueOf(statusTypeComboBox.getValue().charAt(0)); // take the first letter
+            // Check if we are editing an existing record
+            if (selectedCaseID != null) {
+                // Fetch the existing DiagnoseRecord using the selected Case ID and OP ID (if applicable)
+                DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
+                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(selectedCaseID)
+                                .and(Diagnose.DIAGNOSE.OP_ID.eq(selectedOpID)))
+                        .fetchOne();
+
+                if (existingDiagnosis != null) {
+                    // Update the existing record with new values
+                    existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+                    existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+                    existingDiagnosis.setFreitext(freeText.getText());
+                    existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+                    existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText()));
+                    existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+                    existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
+                    existingDiagnosis.setNutzer(userID);
+
+                    // Store the updated record
+                    existingDiagnosis.store();
+
+                    System.out.println("Diagnosis updated successfully.");
+                } else {
+                    System.out.println("No existing diagnosis found for editing. Creating a new one.");
+                }
+            }
+
+            // If no existing record is found, create a new one
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
-
-            newDiagnosis.setErstellername(userID);
-            newDiagnosis.setNutzer(userID); //TODO: weg
-            //newDiagnosis.setStatustyp(selectedStatusType);
-            Integer diagnosisIssuerId = diagnosisIssuerIdComboBox.getValue();
-            Integer selectedCaseID = caseIDComboBox.getValue();
-            Integer selectedOpID = opIDComboBox.getValue();
-            LocalDateTime diagnosisDateValue = diagnosisDate.getLocalDateTime();
-            String selectedICD10Code = icd10CodeComboBox.getValue();
-            String freeTextValue = freeText.getText();
-            LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
-            Integer erstellerId = Integer.parseInt(creatorNameLabel.getText());
-            LocalDateTime aenderungsdatum = LocalDateTime.now();
-
-
 
             newDiagnosis.setFallId(selectedCaseID);
             newDiagnosis.setOpId(selectedOpID);
-            newDiagnosis.setDiagnoseDatum(diagnosisDateValue);
-            newDiagnosis.setIcd10Code(selectedICD10Code);
-            newDiagnosis.setFreitext(freeTextValue);
-            newDiagnosis.setDiagnoseStellerId(diagnosisIssuerId);
-            newDiagnosis.setErstellungsdatum(erstellungsdatum);
-            newDiagnosis.setErstellungsdatum(erstellungsdatum);
-            newDiagnosis.setErstellername(erstellerId);
-            newDiagnosis.setAenderungsdatum(aenderungsdatum);
+            newDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+            newDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+            newDiagnosis.setFreitext(freeText.getText());
+            newDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+            newDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText()));
+            newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+            newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
 
-
             newDiagnosis.store();
+            System.out.println("Diagnosis saved successfully.");
+
+            // Close the stage after saving
             Stage stage = (Stage) freeText.getScene().getWindow();
             stage.close();
 
-            System.out.println("Diagnosis saved successfully.");
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to save diagnosis.");
+            System.out.println("Failed to save or update diagnosis.");
         }
     }
+
 
 }

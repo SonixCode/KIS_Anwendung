@@ -43,7 +43,7 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private TableColumn<FallRecord, LocalDateTime> entlassung;
     @FXML
-    private Button btnDiag;
+    private Button listDiagnosis;
 
     public CaseOverviewController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
