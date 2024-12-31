@@ -62,6 +62,7 @@ public class PatientOverviewController {
 
     public void fetchForPatient(String station) {
         List<PatientRecord> patients;
+        opListPatients.getItems().clear();
         caseOverviewController.fetchForPatient(0);
         opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {

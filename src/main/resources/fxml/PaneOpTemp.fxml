@@ -63,7 +63,7 @@
                 <TextField fx:id="Anzahl_Bauchtuecher_Ende" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Datum" GridPane.rowIndex="7" />
-                <DatePicker fx:id="Datum" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <DatePicker fx:id="Datum" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn" GridPane.rowIndex="8" />
                 <DateTimeSelector fx:id="Vorbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="8" />

@@ -1,6 +1,7 @@
 package controller.admission;
 
 import controller.DatabaseConnection;
+import controller.overview.OverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -47,6 +48,8 @@ public class AdmissionController {
     @FXML
     private OPController opController; //line 26-27 in TabAdmission.fxml
 
+    private OverviewController overviewController;
+
     // Database connection details
     //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01"; //TODO: soll rausgelöscht werden
     //private static final String DB_USER = "pmiw24ops";
@@ -54,7 +57,8 @@ public class AdmissionController {
 
 
 
-    public AdmissionController(DSLContext context) {
+    public AdmissionController(OverviewController overviewController, DSLContext context) {
+        this.overviewController = overviewController;
         this.context = context;
     }
 
@@ -219,7 +223,9 @@ public class AdmissionController {
         }
     }
 
-
+    public void updateOverview(){
+        overviewController.fetchAndSetAll();
+    }
 
 
 }

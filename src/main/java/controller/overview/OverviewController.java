@@ -79,7 +79,6 @@ public class OverviewController implements Refreshable {
         });
     }
 
-
     private void filterOptions(){
         List<Integer> patientIds = patientOverviewController.getPatientIDs();
         LocalDateTime now = LocalDateTime.now();
@@ -152,7 +151,6 @@ public class OverviewController implements Refreshable {
 
     }
 
-
     private void loadStations() {
         try {
             selectStation.setText(station -> station.getStation() + ": " + station.getBezeichnung());
@@ -171,13 +169,8 @@ public class OverviewController implements Refreshable {
         }
     }
 
-
-
-
     @Override
     public void fetchAndSetAll() {
-        //patientOverviewController.fetchAndSetAll();
-        //caseOverviewController.fetchAndSetAll();
-        //OPOverviewController.fetchAndSetAll();
+        patientOverviewController.fetchForPatient(null);
     }
 }

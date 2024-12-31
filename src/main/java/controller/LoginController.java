@@ -44,6 +44,7 @@ public class LoginController {
     public static LoginController loginController;
     public static Integer userID;          //TODO: globale Variable ggf ändern
     public boolean loginSuccess;
+    public Stage stage;
 
 
     public LoginController(DSLContext context) {
@@ -55,6 +56,7 @@ public class LoginController {
         System.out.println("Initialize Login-Tab!");
         getPersonalData();
         loginButton.setDefaultButton(true);
+        loginController = this;
     }
 
 
@@ -77,13 +79,14 @@ public class LoginController {
                 OPOverviewController opOverviewController = new OPOverviewController(context);
                 CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
                 PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
+                OverviewController overviewController = new OverviewController(patientOverviewController, context);
                 Map<Class<?>, Supplier<Object>> map = new HashMap<>();
                 map.put(MainController.class, () -> new MainController(context));
-                map.put(AdmissionController.class, () -> new AdmissionController(context));
                 map.put(CaseController.class, () -> new CaseController(context));
                 map.put(OPController.class, () -> new OPController(opOverviewController, context));
                 map.put(PatientController.class, () -> new PatientController(context));
-                map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
+                map.put(OverviewController.class, () -> overviewController);
+                map.put(AdmissionController.class, () -> new AdmissionController(overviewController, context));
                 map.put(PatientOverviewController.class, () -> patientOverviewController);
                 map.put(CaseOverviewController.class, () -> caseOverviewController);
                 map.put(OPOverviewController.class, () -> opOverviewController);
@@ -94,7 +97,7 @@ public class LoginController {
                 Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
                         map
                 );
-                Stage stage = (Stage) usernameField.getScene().getWindow();
+                stage = (Stage) usernameField.getScene().getWindow();
                 stage.setScene(new Scene(root));
                 stage.setTitle("OPS");
                 break;
@@ -109,5 +112,9 @@ public class LoginController {
     public String getUser(){
         String username = usernameField.getText();
         return username;
+    }
+
+    public Stage getStage() {
+        return stage;
     }
 }
