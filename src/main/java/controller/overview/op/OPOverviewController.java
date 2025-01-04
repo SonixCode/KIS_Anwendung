@@ -97,7 +97,7 @@ public class OPOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateOperationTable(Integer fallID){
+    public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also patient und case und das dann in den save button einfügen
         List<OperationRecord> selectedOp = context
                 .select(Operation.OPERATION.OP_ID, Operation.OPERATION.FALL_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
                 .from(Operation.OPERATION)

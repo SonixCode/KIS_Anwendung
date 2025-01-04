@@ -2,11 +2,9 @@ package controller.admission;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.StammdatenOpsKatalog;
@@ -35,7 +33,7 @@ public class ProcedureController {
     private ComboBox<Integer> durchgefuehrtVon;
 
     @FXML
-    private TextField freitext;
+    private TextArea freitext;
 
     @FXML
     private GridPane gridPane;
@@ -208,9 +206,12 @@ public class ProcedureController {
                     .where(Operation.OPERATION.FALL_ID.eq(caseID))
                     .fetchInto(Integer.class);
 
-
-            opId.getItems().addAll(opIDs);
-
+            if (opIDs.get(0) != null) {
+                opId.getItems().addAll(opIDs);
+            }
+            else{
+                //opId.getItems().clear(); TODO: hier theoretisch ein Textfield in fxml einsetzen, wo dann steht "keine OP vorhanden", was erst ausgeblendet wird und dann hier wieder angezeigt wird - simultan bei den anderen Dingen
+            }
             System.out.println("OP IDs loaded successfully for Case ID: " + caseID);
         } catch (Exception e) {
             e.printStackTrace();
@@ -227,6 +228,7 @@ public class ProcedureController {
         try {
             List<String> opsCodes = context.select(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG.OPS_CODE)
                     .from(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG)
+                    .where(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG.ENDSTAENDIG.eq((byte) 1))
                     .fetchInto(String.class);
             opsCode.getItems().addAll(opsCodes);
             System.out.println("OPS Codes loaded successfully.");
@@ -291,7 +293,11 @@ public class ProcedureController {
                 newProcedure.setAenderungsdatum(LocalDateTime.now());
                 newProcedure.store();
 
-                System.out.println("Procedure created successfully.");
+                System.out.println("Procedure created successfully.");;
+                Stage stage = (Stage) opId.getScene().getWindow();
+                //TODO: den zugehörigen Fall für opId.getValue() herausfinden für die updatefunktion
+                //opOverviewController.updateOperationTable(fall_ID);
+                stage.close();
             }
             else{
                 JOptionPane.showMessageDialog(null, "Es ist keine OP-ID ausgewählt! Wenn keine vorhanden ist, muss eine Operation angelegt werden!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);

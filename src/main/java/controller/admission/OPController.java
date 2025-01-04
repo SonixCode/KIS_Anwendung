@@ -5,10 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.*;
@@ -55,7 +52,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private ComboBox<Integer> Fall_ID;
 
     @FXML
-    private TextField Hinweise;
+    private TextArea Hinweise;
 
     @FXML
     private DateTimeSelector Nachbereitungsbeginn;
@@ -70,7 +67,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private ComboBox<Integer> OP_Saal;
 
     @FXML
-    private TextField OP_bericht;
+    private TextArea OP_bericht;
 
     @FXML
     private DateTimeSelector Schnittzeitbeginn;
@@ -131,16 +128,16 @@ public class OPController /*implements EditController<POJO>*/ {
             else {
                 loadNextOPID();
                 loadPatFallIDs(patID);
-                removeRow(15);
-                removeRow(15);
+                removeRow(14);
+                removeRow(14);
                 loadStations();
                 loadOpSaal();
                 loadErstellung();
             }
         }
         else{
-            removeRow(15);
-            removeRow(15);
+            removeRow(14);
+            removeRow(14);
             loadNextOPID();
             loadFallIDs();
             loadStations();
@@ -265,10 +262,8 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     private void loadStations() {
         try {
-            // Hole alle Stationen aus der Station-Tabelle
             List<String> stationList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
 
-            // Füge die Stationen der ComboBox hinzu
             for (String station : stationList) {
                 Station.getItems().add(station);
             }
@@ -283,7 +278,7 @@ public class OPController /*implements EditController<POJO>*/ {
             List<String> opSaalList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
 
             for (String opSaal : opSaalList) {
-                //OP_Saal.getItems().add(opSaal);
+                //OP_Saal.getItems().add(opSaal); TODO: nach Einfügen von DB Version 2 aktivieren
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -318,7 +313,6 @@ public class OPController /*implements EditController<POJO>*/ {
                     .select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
                     .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
                     .fetchInto(Integer.class);
-
 
             ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
             comboBox.setItems(observablePersonalIDs);
