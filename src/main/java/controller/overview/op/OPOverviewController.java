@@ -40,6 +40,7 @@ public class OPOverviewController implements Refreshable {
     public Button op_cancel;
     @FXML
     public Button btnProc;
+
     private DSLContext context;
     private int selectedFallID;
     private OperationRecord selectedOperation;
@@ -67,7 +68,7 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
-        System.out.println("New Patient Window!");
+        System.out.println("New op Window!");
         try {
             Parent root = ControllerInjection.load("/fxml/PaneProcedure.fxml",
                     ProcedureController.class, ProcedureController::new);

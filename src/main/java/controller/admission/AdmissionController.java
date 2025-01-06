@@ -119,6 +119,7 @@ public class AdmissionController {
     @FXML
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
                     DiagnosisController.class, () -> new DiagnosisController(patient.getPatientenId(),context));
@@ -134,7 +135,7 @@ public class AdmissionController {
     @FXML
     void createOP() {
         System.out.println("Editing operation...");
-
+          patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             if (patient == null) {
                 System.out.println("No patient selected!");
@@ -161,7 +162,7 @@ public class AdmissionController {
     @FXML
     void createProcedure() {
         System.out.println("Create Procedure...");
-
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             // Get the selected patient from the ComboBox
            if (patient == null) {
@@ -192,7 +193,7 @@ public class AdmissionController {
     @FXML
     private void editPatient() {
         System.out.println("Editing patient...");
-
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             // Get the selected patient from the ComboBox
             if (patient == null) {
