@@ -1,19 +1,27 @@
 package controller.overview.cases;
 import controller.Refreshable;
+import controller.admission.CaseController;
+import controller.admission.ProcedureController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
+import util.ControllerInjection;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings("unused")
 public class DiagnosisController implements Refreshable /*, EditController<POJO>*/{
@@ -40,6 +48,9 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	private  DSLContext context;
 	private Integer fall_Id;
 
+	private Parent root;
+	private DiagnoseRecord diagnoseRecord;
+
 
 
 
@@ -49,8 +60,20 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	}
 
 	@FXML
-	private void createDiagnosis(ActionEvent event){
-		System.out.println("Create diagnosis!");
+	private void createDiagnosis(ActionEvent event){ //TODO: change name to edite
+		System.out.println("edite Diagnosis!");
+		System.out.println("Diagnose Window!");
+		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
+		try {
+			root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
+					controller.admission.DiagnosisController.class, () -> new controller.admission.DiagnosisController(diagnoseRecord.getDiagnoseId(),context));
+			Stage stage = new Stage();
+			stage.setTitle("Diagnose");
+			stage.setScene(new Scene(root));
+			stage.show();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 	@Override

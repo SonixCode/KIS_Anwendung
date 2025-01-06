@@ -99,6 +99,9 @@ public class DiagnosisController {
      */
     @FXML
     private void initialize() {
+        if (diagnosis_Id != null){
+            loadDiagnosisDetails(diagnosis_Id);
+        }
 
         if (patientId != null) {
             if(fallID != null){
