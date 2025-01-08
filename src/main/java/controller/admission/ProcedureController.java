@@ -66,6 +66,7 @@ public class ProcedureController {
     public ProcedureController(DSLContext context){
          this.context = context;
      }
+
     public ProcedureController(Integer patID, DSLContext context){
         this.context = context;
         this.patID = patID;
@@ -106,6 +107,9 @@ public class ProcedureController {
         }
 
     }
+
+
+
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -155,8 +159,12 @@ public class ProcedureController {
 
 
             caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-                if (newValue != null) {
+                if (!caseIDs.isEmpty()) {
                     loadOpIDsForCase(newValue);
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Keine Fälle für diesen Patienten vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                    caseIdComboBox.getSelectionModel().clearSelection();
                 }
             });
 
@@ -181,8 +189,11 @@ public class ProcedureController {
 
 
             caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-                if (newValue != null) {
+                if (!caseIDs.isEmpty()) {
                     loadOpIDsForCase(newValue);
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Keine Fälle für diesen Patienten vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
                 }
             });
 
@@ -206,11 +217,12 @@ public class ProcedureController {
                     .where(Operation.OPERATION.FALL_ID.eq(caseID))
                     .fetchInto(Integer.class);
 
-            if (opIDs.get(0) != null) {
+            if (!opIDs.isEmpty()) {
                 opId.getItems().addAll(opIDs);
             }
             else{
-                //opId.getItems().clear(); TODO: hier theoretisch ein Textfield in fxml einsetzen, wo dann steht "keine OP vorhanden", was erst ausgeblendet wird und dann hier wieder angezeigt wird - simultan bei den anderen Dingen
+                JOptionPane.showMessageDialog(null, "Keine OPs für diesen Fall vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                caseIdComboBox.getSelectionModel().clearSelection();
             }
             System.out.println("OP IDs loaded successfully for Case ID: " + caseID);
         } catch (Exception e) {

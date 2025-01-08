@@ -68,7 +68,7 @@ public class CaseOverviewController implements Refreshable {
         System.out.println("New Patient Window!");
 
         try {
-            Parent root = ControllerInjection.load("/fxml/PaneDiagnosis.fxml",
+            Parent root = ControllerInjection.load("/fxml/PaneDiagnosisOverview.fxml",
                     DiagnosisController.class, () -> new DiagnosisController());
             Stage stage = new Stage();
             stage.setTitle("Diagnosen");

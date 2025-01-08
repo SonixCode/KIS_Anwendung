@@ -6,6 +6,7 @@ import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
+import controller.overview.op.ProcedureControllerOverview;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -93,6 +94,7 @@ public class LoginController {
                 map.put(CommunicationsController.class, () -> new CommunicationsController(context));
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
+                map.put(ProcedureControllerOverview.class, () -> new ProcedureControllerOverview(context));
 
                 Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
                         map

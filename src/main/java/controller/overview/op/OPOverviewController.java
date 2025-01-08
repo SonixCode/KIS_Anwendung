@@ -1,9 +1,8 @@
 package controller.overview.op;
 
-import controller.DatabaseConnection;
 import controller.Refreshable;
-import controller.admission.CaseController;
 import controller.admission.OPController;
+import controller.admission.ProcedureController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,16 +17,13 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +33,7 @@ public class OPOverviewController implements Refreshable {
     private DSLContext context;
     private int selectedFallID;
     private OperationRecord selectedOperation;
+    public int selectedPatId;
 
     @FXML
     private TableView<OperationRecord> opTable;
@@ -60,10 +57,10 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
-        System.out.println("New Patient Window!");
+        System.out.println("New Procedure Window!");
         try {
-            Parent root = ControllerInjection.load("/fxml/PaneProcedure.fxml",
-                    ProcedureController.class, () -> new ProcedureController());
+            Parent root = ControllerInjection.load("/fxml/PaneProcedureOverview.fxml",
+                    ProcedureControllerOverview.class, () -> new ProcedureControllerOverview(selectedOperation.getOpId(), context));
             Stage stage = new Stage();
             stage.setTitle("Prozeduren");
             stage.setScene(new Scene(root));

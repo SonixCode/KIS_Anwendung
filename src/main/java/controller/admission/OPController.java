@@ -15,6 +15,7 @@ import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
 
+import javax.swing.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -247,8 +248,12 @@ public class OPController /*implements EditController<POJO>*/ {
                     .fetchInto(FallRecord.class);
 
             // Add the filtered Fall IDs to the ComboBox
-            for (FallRecord fallRecord : fallRecords) {
-                Fall_ID.getItems().add(fallRecord.getFallId());
+            if (!fallRecords.isEmpty()) {
+                for (FallRecord fallRecord : fallRecords) {
+                    Fall_ID.getItems().add(fallRecord.getFallId());
+                }}
+            else{
+                JOptionPane.showMessageDialog(null, "Keine Fälle für diesen Patienten vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
             }
 
             System.out.println("Fall IDs loaded successfully");
