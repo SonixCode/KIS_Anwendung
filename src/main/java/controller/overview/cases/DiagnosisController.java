@@ -66,7 +66,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
 		try {
 			root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-					controller.admission.DiagnosisController.class, () -> new controller.admission.DiagnosisController(diagnoseRecord.getDiagnoseId(),context));
+					controller.admission.DiagnosisController.class, () -> new controller.admission.DiagnosisController(context,diagnoseRecord.getDiagnoseId()));
 			Stage stage = new Stage();
 			stage.setTitle("Diagnose");
 			stage.setScene(new Scene(root));

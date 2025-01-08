@@ -89,6 +89,12 @@ public class DiagnosisController {
         this.patientId = patientId;
         this.fallID = fallID;
     }
+
+    /**
+     * this one for editing in the overview table
+     * @param context context
+     * @param diagnosis_Id the ID of the row clicked in the table
+     */
     public DiagnosisController(DSLContext context, Integer diagnosis_Id) {
         this.context = context;
         this.diagnosis_Id = diagnosis_Id;
@@ -99,6 +105,7 @@ public class DiagnosisController {
      */
     @FXML
     private void initialize() {
+        // this one is to load the data of diagnosis once one wants to edite
         if (diagnosis_Id != null){
             loadDiagnosisDetails(diagnosis_Id);
         }
@@ -117,7 +124,9 @@ public class DiagnosisController {
             loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
             loadErstellung();
 
-        } else {
+        }
+
+        else {
             removeRow(8);
             removeRow(8);
             loadNextDiagnosisID();
@@ -152,13 +161,11 @@ public class DiagnosisController {
      */
     private void loadDiagnosisDetails(int diagnoseId) {
         try {
-            // Fetch the diagnosis record from the database using the Diagnose ID
             DiagnoseRecord diagnosisRecord = context.selectFrom(Diagnose.DIAGNOSE)
                     .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseId))
                     .fetchOne();
 
             if (diagnosisRecord != null) {
-                // Populate the UI fields with data from the diagnosis record
                 diagnosisId.setText(String.valueOf(diagnosisRecord.getDiagnoseId()));
                 caseIDComboBox.setValue(diagnosisRecord.getFallId());
                 opIDComboBox.setValue(diagnosisRecord.getOpId());
@@ -393,6 +400,8 @@ public class DiagnosisController {
             Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
             Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
             // Check if we are editing an existing record
             if (selectedCaseID != null) {
                 // Fetch the existing DiagnoseRecord using the selected Case ID and OP ID (if applicable)
@@ -407,7 +416,7 @@ public class DiagnosisController {
                     existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
                     existingDiagnosis.setFreitext(freeText.getText());
                     existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
-                    existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText()));
+                    existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
                     existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                     existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                     existingDiagnosis.setNutzer(userID);
@@ -430,15 +439,14 @@ public class DiagnosisController {
             newDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
             newDiagnosis.setFreitext(freeText.getText());
             newDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
-            newDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText()));
+            newDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
             newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
+            newDiagnosis.setStatustyp("Def");
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");
-
-            // Close the stage after saving
             Stage stage = (Stage) freeText.getScene().getWindow();
             stage.close();
 
