@@ -16,9 +16,9 @@ import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Diagnose.DiagnosePath;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Prozedur.ProzedurPath;
+import model.db.jooq.tables.StammdatenOpSaal.StammdatenOpSaalPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.StammdatenStation.StammdatenStationPath;
-import model.db.jooq.tables.StammtabelleOpSaal.StammtabelleOpSaalPath;
 import model.db.jooq.tables.records.OperationRecord;
 
 import org.jooq.Condition;
@@ -95,12 +95,12 @@ public class Operation extends TableImpl<OperationRecord> {
      * The column
      * <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public final TableField<OperationRecord, Integer> ANZAHL_BAUCHTUECHER_BEGINN = createField(DSL.name("Anzahl_Bauchtuecher_Beginn"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
+    public final TableField<OperationRecord, String> ANZAHL_BAUCHTUECHER_BEGINN = createField(DSL.name("Anzahl_Bauchtuecher_Beginn"), SQLDataType.VARCHAR(11).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public final TableField<OperationRecord, Integer> ANZAHL_BAUCHTUECHER_ENDE = createField(DSL.name("Anzahl_Bauchtuecher_Ende"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
+    public final TableField<OperationRecord, String> ANZAHL_BAUCHTUECHER_ENDE = createField(DSL.name("Anzahl_Bauchtuecher_Ende"), SQLDataType.VARCHAR(11).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Operation.Datum</code>.
@@ -295,17 +295,17 @@ public class Operation extends TableImpl<OperationRecord> {
         return _fkOperationNutzer;
     }
 
-    private transient StammtabelleOpSaalPath _stammtabelleOpSaal;
+    private transient StammdatenOpSaalPath _stammdatenOpSaal;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammtabelle_OP_Saal</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_OP_Saal</code> table.
      */
-    public StammtabelleOpSaalPath stammtabelleOpSaal() {
-        if (_stammtabelleOpSaal == null)
-            _stammtabelleOpSaal = new StammtabelleOpSaalPath(this, Keys.FK_OPERATION_OP_SAAL, null);
+    public StammdatenOpSaalPath stammdatenOpSaal() {
+        if (_stammdatenOpSaal == null)
+            _stammdatenOpSaal = new StammdatenOpSaalPath(this, Keys.FK_OPERATION_OP_SAAL, null);
 
-        return _stammtabelleOpSaal;
+        return _stammdatenOpSaal;
     }
 
     private transient StammdatenStationPath _stammdatenStation;

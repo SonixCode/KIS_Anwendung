@@ -450,7 +450,7 @@ public class DiagnosisController {
             newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
-            newDiagnosis.setStatustyp("Def");
+            //newDiagnosis.setStatustyp("Def"); TODO: ändern wenn mit Fouad gemerged
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");
@@ -484,7 +484,7 @@ public class DiagnosisController {
                 existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                 existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                 existingDiagnosis.setNutzer(userID);
-                existingDiagnosis.setStatustyp("Def");
+                //existingDiagnosis.setStatustyp("Def"); TODO: ändern wenn mit Fouad gemerged
 
                 // Store the updated record
                 existingDiagnosis.store();

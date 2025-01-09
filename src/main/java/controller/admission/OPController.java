@@ -278,10 +278,10 @@ public class OPController /*implements EditController<POJO>*/ {
 
     private void loadOpSaal() {
         try {
-            List<String> opSaalList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
+            List<Integer> opSaalList = context.select(StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID).from(StammdatenOpSaal.STAMMDATEN_OP_SAAL).fetchInto(Integer.class);
 
-            for (String opSaal : opSaalList) {
-                //OP_Saal.getItems().add(opSaal); TODO: nach Einfügen von DB Version 2 aktivieren
+            for (Integer opSaal : opSaalList) {
+                OP_Saal.getItems().add(opSaal);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -345,7 +345,7 @@ public class OPController /*implements EditController<POJO>*/ {
         Integer opId = Integer.parseInt(opID.getText());
         Integer fall_ID = Fall_ID.getValue();
         String station = Station.getValue();
-        String oP_Saal = OP_Saal.getValue().toString();
+        Integer oP_Saal = OP_Saal.getValue();
         Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
         Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
         LocalDate datum = Datum.getValue();
@@ -378,7 +378,6 @@ public class OPController /*implements EditController<POJO>*/ {
         operationRecord.setOpBericht(oP_Bericht);
         operationRecord.setNutzer(userID);
         operationRecord.setAenderungsdatum(LocalDateTime.now());
-        operationRecord.setStatustyp("Def");
 
         operationRecord.store();
         Stage stage = (Stage) Fall_ID.getScene().getWindow();

@@ -17,7 +17,7 @@ import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.StammdatenIcd10Katalog.StammdatenIcd10KatalogPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.StammdatenStatusDiagnose.StammdatenStatusDiagnosePath;
-import model.db.jooq.tables.StammtabelleTypDiagnose.StammtabelleTypDiagnosePath;
+import model.db.jooq.tables.StammdatenTypDiagnose.StammdatenTypDiagnosePath;
 import model.db.jooq.tables.records.DiagnoseRecord;
 
 import org.jooq.Condition;
@@ -334,17 +334,17 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
         return _fkDiagnoseSteller;
     }
 
-    private transient StammtabelleTypDiagnosePath _stammtabelleTypDiagnose;
+    private transient StammdatenTypDiagnosePath _stammdatenTypDiagnose;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammtabelle_Typ_Diagnose</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_Typ_Diagnose</code> table.
      */
-    public StammtabelleTypDiagnosePath stammtabelleTypDiagnose() {
-        if (_stammtabelleTypDiagnose == null)
-            _stammtabelleTypDiagnose = new StammtabelleTypDiagnosePath(this, Keys.FK_DIAGNOSE_TYP, null);
+    public StammdatenTypDiagnosePath stammdatenTypDiagnose() {
+        if (_stammdatenTypDiagnose == null)
+            _stammdatenTypDiagnose = new StammdatenTypDiagnosePath(this, Keys.FK_DIAGNOSE_TYP, null);
 
-        return _stammtabelleTypDiagnose;
+        return _stammdatenTypDiagnose;
     }
 
     @Override
