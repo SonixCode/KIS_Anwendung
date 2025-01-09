@@ -78,7 +78,7 @@ public class CaseOverviewController implements Refreshable {
             }
 
             // Pass the selected case ID (fallId) to the DiagnosisController
-            Parent root = ControllerInjection.load("/fxml/PaneDiagnosis.fxml",
+            Parent root = ControllerInjection.load("/fxml/PaneDiagnosisOverview.fxml",
                     DiagnosisController.class, () -> new DiagnosisController(context, selectedCase.getFallId()));
 
             // Open the Diagnosis window
