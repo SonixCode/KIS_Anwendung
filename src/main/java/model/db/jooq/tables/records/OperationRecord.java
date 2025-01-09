@@ -81,14 +81,14 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Setter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
     public void setOpSaal(String value) {
-        set(4, value);
+        set(4, value == null || value.trim().isEmpty() ? "0" : value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
-    public String getOpSaal() {
-        return (String) get(4);
+    public Integer getOpSaal() {
+        return (Integer) get(4); // Adjust the index to match the correct field position in your schema
     }
 
     /**
@@ -347,7 +347,7 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
         setFallId(fallId);
         setStation(station);
         setStatustyp(statustyp);
-        setOpSaal(opSaal);
+        setOpSaal(opSaal == null || opSaal.trim().isEmpty() ? "0" : opSaal);
         setHinweise(hinweise);
         setAnzahlBauchtuecherBeginn(anzahlBauchtuecherBeginn);
         setAnzahlBauchtuecherEnde(anzahlBauchtuecherEnde);

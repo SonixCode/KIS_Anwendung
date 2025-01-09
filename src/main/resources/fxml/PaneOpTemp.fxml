@@ -4,6 +4,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -12,9 +13,9 @@
 <?import javafx.scene.text.Text?>
 <?import util.DateTimeSelector?>
 
-<AnchorPane prefHeight="685.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.OPController">
+<AnchorPane prefHeight="800.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.OPController">
     <children>
-        <Button layoutX="129.0" layoutY="697.0" mnemonicParsing="false" onAction="#saveOpDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
+        <Button layoutX="822.0" layoutY="661.0" mnemonicParsing="false" onAction="#saveOpDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
 
         <GridPane fx:id="gridPane" hgap="15" layoutX="10.0" layoutY="14.0" prefHeight="642.0" prefWidth="800.0" vgap="10">
             <columnConstraints>
@@ -38,9 +39,8 @@
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="25.0" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="18.800012207031273" minHeight="8.399987792968773" prefHeight="13.199975585937523" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="38.80001220703127" minHeight="10.0" prefHeight="34.00002441406252" vgrow="SOMETIMES" />
             </rowConstraints>
 
             <children>
@@ -60,10 +60,10 @@
                 <TextField fx:id="OP_Saal" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Beginn" GridPane.rowIndex="5" />
-                <TextField fx:id="Anzahl_Bauchtuecher_Beginn" maxWidth="-Infinity" prefHeight="26.0" prefWidth="77.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <TextField fx:id="Anzahl_Bauchtuecher_Beginn" maxWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtuecher Ende" GridPane.rowIndex="6" />
-                <TextField fx:id="Anzahl_Bauchtuecher_Ende" maxWidth="-Infinity" prefHeight="26.0" prefWidth="78.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <TextField fx:id="Anzahl_Bauchtuecher_Ende" maxWidth="-Infinity" prefHeight="26.0" prefWidth="149.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Datum" GridPane.rowIndex="7" />
                 <DatePicker fx:id="Datum" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
@@ -89,19 +89,18 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="14" />
                 <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.rowIndex="15" GridPane.columnIndex="0" />
-                <Label fx:id="changeUser" prefWidth="150.0" GridPane.rowIndex="15" GridPane.columnIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="15" />
+                <Label fx:id="changeUser" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="16"/>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="16" />
                 <Label fx:id="changeDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="17" />
-                <TextField fx:id="OP_bericht" prefHeight="50.0" prefWidth="75.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="18" />
-                <TextField fx:id="Hinweise" prefHeight="15.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="18" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="17" />
+            <TextArea fx:id="Hinweise" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="538.0" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="17" />
 
             </children>
         </GridPane>
+      <TextArea fx:id="OP_bericht" layoutX="260.0" layoutY="612.0" prefHeight="87.0" prefWidth="538.0" wrapText="true" />
+      <Text layoutX="10.0" layoutY="661.0" strokeType="OUTSIDE" strokeWidth="0.0" text="OP_-Bericht" />
     </children>
 </AnchorPane>

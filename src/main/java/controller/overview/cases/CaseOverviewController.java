@@ -30,7 +30,7 @@ import java.util.Map;
 
 @SuppressWarnings({"unused", "Convert2MethodRef"})
 public class CaseOverviewController implements Refreshable {
-    private final OPOverviewController opOverviewController;
+    private OPOverviewController opOverviewController;
     private DSLContext context;
     private Parent root;
 
@@ -43,12 +43,14 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private TableColumn<FallRecord, LocalDateTime> entlassung;
     @FXML
-    private Button btnDiag;
+    private Button listDiagnosis;
+    Integer fall_Id;
 
     public CaseOverviewController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
         this.context = context;
     }
+
 
 
     @FXML
@@ -61,20 +63,33 @@ public class CaseOverviewController implements Refreshable {
 
     @FXML
     private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
-        System.out.println("New Patient Window!");
+        System.out.println("Opening Diagnosis Window...");
 
         try {
+            // Get the selected case from the table
+            FallRecord selectedCase = caseOPTable.getSelectionModel().getSelectedItem();
+            if (selectedCase == null) {
+                System.out.println("No case selected!");
+                return;
+            }
+
+            // Pass the selected case ID (fallId) to the DiagnosisController
             Parent root = ControllerInjection.load("/fxml/PaneDiagnosis.fxml",
-                    DiagnosisController.class, () -> new DiagnosisController());
+                    DiagnosisController.class, () -> new DiagnosisController(context, selectedCase.getFallId()));
+
+            // Open the Diagnosis window
             Stage stage = new Stage();
-            stage.setTitle("Diagnosen");
+            stage.setTitle("Diagnosen für Fall-ID: " + selectedCase.getFallId());
             stage.setScene(new Scene(root));
             stage.show();
 
+            System.out.println("Diagnosis window opened for Fall ID: " + selectedCase.getFallId());
         } catch (IOException e) {
             e.printStackTrace();
+            System.out.println("Error opening Diagnosis window.");
         }
     }
+
 
     private void handleRowSelection(FallRecord clickedFall) {
         opOverviewController.fetchForFall(clickedFall.getFallId());

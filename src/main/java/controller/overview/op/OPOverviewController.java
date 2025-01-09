@@ -11,6 +11,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -23,6 +24,7 @@ import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
+import org.jooq.meta.derby.sys.Sys;
 import util.ControllerInjection;
 
 import javax.swing.*;
@@ -34,6 +36,11 @@ import java.util.Map;
 
 @SuppressWarnings("unused")
 public class OPOverviewController implements Refreshable {
+    @FXML
+    public Button op_cancel;
+    @FXML
+    public Button btnProc;
+
     private DSLContext context;
     private int selectedFallID;
     private OperationRecord selectedOperation;
@@ -46,8 +53,7 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> vorbereitungsbeginn;
     @FXML
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
-    @FXML
-    private TableColumn<OperationRecord, String> statustyp;
+
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
@@ -62,10 +68,10 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
-        System.out.println("New Patient Window!");
+        System.out.println("New op Window!");
         try {
             Parent root = ControllerInjection.load("/fxml/PaneProcedure.fxml",
-                    ProcedureController.class, () -> new ProcedureController());
+                    ProcedureController.class, ProcedureController::new);
             Stage stage = new Stage();
             stage.setTitle("Prozeduren");
             stage.setScene(new Scene(root));
@@ -127,7 +133,6 @@ public class OPOverviewController implements Refreshable {
             opId.setCellValueFactory(new PropertyValueFactory<>("opId"));
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
-            statustyp.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
             planung.setCellValueFactory(cellData -> {
                 int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
                 String anzeigeWert = (wert == 0) ? "planmäßig" : "storniert";
@@ -151,21 +156,20 @@ public class OPOverviewController implements Refreshable {
         try {
             OperationRecord selectedOpTable = opTable.getSelectionModel().getSelectedItem();
             int opId = selectedOpTable.getOpId();
+            System.out.println("opId: " + opId);
             List<OperationRecord> operations = context
                     .selectFrom(Operation.OPERATION)
                     .where(Operation.OPERATION.OP_ID.eq(opId))
                     .fetchInto(OperationRecord.class);
-            if (selectedOpTable == null) {
-                System.out.println("No patient selected!");
-                return;
-            }
+
             OperationRecord selectedOp = operations.get(0);
-            System.out.println("Clicked Fall to edit: " + selectedOp);
+            System.out.println("Clicked op to edit: " + selectedOp);
             //openEditCaseWindow(selectedCase.getFallId());
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
-                    Map.of(OPController.class, () -> new OPController(selectedOp.getOpId(), context)));
+
+            Map.of(OPController.class, () -> new OPController(selectedOp.getOpId(), context)));
             Stage stage = new Stage();
             stage.setTitle("OP anlegen");
             stage.setScene(new Scene(root));
