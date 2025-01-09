@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.StammdatenFachrichtung.StammdatenFachrichtungPath;
 import model.db.jooq.tables.StammdatenStation.StammdatenStationPath;
 import model.db.jooq.tables.records.StammdatenFachrichtungStationRecord;
@@ -45,7 +45,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * The reference instance of
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code>
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code>
      */
     public static final StammdatenFachrichtungStation STAMMDATEN_FACHRICHTUNG_STATION = new StammdatenFachrichtungStation();
 
@@ -59,13 +59,13 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Abteilung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Abteilung</code>.
      */
     public final TableField<StammdatenFachrichtungStationRecord, String> ABTEILUNG = createField(DSL.name("Abteilung"), SQLDataType.VARCHAR(55).nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Station</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Station</code>.
      */
     public final TableField<StammdatenFachrichtungStationRecord, String> STATION = createField(DSL.name("Station"), SQLDataType.VARCHAR(50).nullable(false), this, "");
 
@@ -79,7 +79,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * Create an aliased
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code> table
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code> table
      * reference
      */
     public StammdatenFachrichtungStation(String alias) {
@@ -88,7 +88,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * Create an aliased
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code> table
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code> table
      * reference
      */
     public StammdatenFachrichtungStation(Name alias) {
@@ -96,7 +96,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code> table
+     * Create a <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code> table
      * reference
      */
     public StammdatenFachrichtungStation() {
@@ -138,7 +138,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code> table.
      */
     public StammdatenFachrichtungPath stammdatenFachrichtung() {
         if (_stammdatenFachrichtung == null)
@@ -163,7 +163,7 @@ public class StammdatenFachrichtungStation extends TableImpl<StammdatenFachricht
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Station</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_Station</code> table.
      */
     public StammdatenStationPath stammdatenStation() {
         if (_stammdatenStation == null)

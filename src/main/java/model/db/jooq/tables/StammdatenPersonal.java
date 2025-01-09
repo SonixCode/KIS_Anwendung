@@ -7,7 +7,7 @@ package model.db.jooq.tables;
 import java.util.Collection;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Diagnose.DiagnosePath;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Operation.OperationPath;
@@ -47,7 +47,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Stammdaten_Personal</code>
+     * The reference instance of <code>pmiw24ops_v02.Stammdaten_Personal</code>
      */
     public static final StammdatenPersonal STAMMDATEN_PERSONAL = new StammdatenPersonal();
 
@@ -60,73 +60,73 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Personal_ID</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Personal_ID</code>.
      */
     public final TableField<StammdatenPersonalRecord, Integer> PERSONAL_ID = createField(DSL.name("Personal_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Nachname</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Nachname</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> NACHNAME = createField(DSL.name("Nachname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Vorname</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Vorname</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> VORNAME = createField(DSL.name("Vorname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Titel</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Titel</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> TITEL = createField(DSL.name("Titel"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Anrede</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Anrede</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> ANREDE = createField(DSL.name("Anrede"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Strasse</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Strasse</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> STRASSE = createField(DSL.name("Strasse"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Strasse2</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Strasse2</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> STRASSE2 = createField(DSL.name("Strasse2"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Land</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Land</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> LAND = createField(DSL.name("Land"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.PLZ</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.PLZ</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> PLZ = createField(DSL.name("PLZ"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Stadt</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Stadt</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> STADT = createField(DSL.name("Stadt"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Telefon</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Telefon</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> TELEFON = createField(DSL.name("Telefon"), SQLDataType.VARCHAR(50).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> FACHRICHTUNG = createField(DSL.name("Fachrichtung"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung_kurz</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung_kurz</code>.
      */
     public final TableField<StammdatenPersonalRecord, String> FACHRICHTUNG_KURZ = createField(DSL.name("Fachrichtung_kurz"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Personal.Passwort</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Personal.Passwort</code>.
      */
     public final TableField<StammdatenPersonalRecord, Integer> PASSWORT = createField(DSL.name("Passwort"), SQLDataType.INTEGER.nullable(false), this, "");
 
@@ -139,7 +139,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Personal</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Personal</code> table
      * reference
      */
     public StammdatenPersonal(String alias) {
@@ -147,7 +147,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Personal</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Personal</code> table
      * reference
      */
     public StammdatenPersonal(Name alias) {
@@ -155,7 +155,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_Personal</code> table reference
+     * Create a <code>pmiw24ops_v02.Stammdaten_Personal</code> table reference
      */
     public StammdatenPersonal() {
         this(DSL.name("Stammdaten_Personal"), null);
@@ -196,7 +196,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -213,7 +213,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table, via the
+     * <code>pmiw24ops_v02.Diagnose</code> table, via the
      * <code>fk_diagnose_ersteller</code> key
      */
     public DiagnosePath fkDiagnoseErsteller() {
@@ -227,7 +227,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table, via the
+     * <code>pmiw24ops_v02.Diagnose</code> table, via the
      * <code>fk_diagnose_nutzer</code> key
      */
     public DiagnosePath fkDiagnoseNutzer() {
@@ -241,7 +241,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table, via the
+     * <code>pmiw24ops_v02.Diagnose</code> table, via the
      * <code>fk_diagnose_steller</code> key
      */
     public DiagnosePath fkDiagnoseSteller() {
@@ -254,7 +254,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     private transient FallPath _fkFallErsteller;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.Fall</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.Fall</code>
      * table, via the <code>fk_fall_ersteller</code> key
      */
     public FallPath fkFallErsteller() {
@@ -267,7 +267,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
     private transient FallPath _fkFallNutzer;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.Fall</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.Fall</code>
      * table, via the <code>fk_fall_nutzer</code> key
      */
     public FallPath fkFallNutzer() {
@@ -281,7 +281,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Operation</code> table, via the
+     * <code>pmiw24ops_v02.Operation</code> table, via the
      * <code>fk_operation_ersteller</code> key
      */
     public OperationPath fkOperationErsteller() {
@@ -295,7 +295,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Operation</code> table, via the
+     * <code>pmiw24ops_v02.Operation</code> table, via the
      * <code>fk_operation_nutzer</code> key
      */
     public OperationPath fkOperationNutzer() {
@@ -309,7 +309,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Patient</code> table, via the
+     * <code>pmiw24ops_v02.Patient</code> table, via the
      * <code>fk_patient_ersteller</code> key
      */
     public PatientPath fkPatientErsteller() {
@@ -323,7 +323,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Patient</code> table, via the
+     * <code>pmiw24ops_v02.Patient</code> table, via the
      * <code>fk_patient_nutzer</code> key
      */
     public PatientPath fkPatientNutzer() {
@@ -337,7 +337,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Prozedur</code> table, via the
+     * <code>pmiw24ops_v02.Prozedur</code> table, via the
      * <code>fk_prozedur_durchgefuehrt_von</code> key
      */
     public ProzedurPath fkProzedurDurchgefuehrtVon() {
@@ -351,7 +351,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Prozedur</code> table, via the
+     * <code>pmiw24ops_v02.Prozedur</code> table, via the
      * <code>fk_prozedur_ersteller</code> key
      */
     public ProzedurPath fkProzedurErsteller() {
@@ -365,7 +365,7 @@ public class StammdatenPersonal extends TableImpl<StammdatenPersonalRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Prozedur</code> table, via the
+     * <code>pmiw24ops_v02.Prozedur</code> table, via the
      * <code>fk_prozedur_nutzer</code> key
      */
     public ProzedurPath fkProzedurNutzer() {

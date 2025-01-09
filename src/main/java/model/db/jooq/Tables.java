@@ -17,82 +17,100 @@ import model.db.jooq.tables.StammdatenIcd10Katalog;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.StammdatenStation;
-import model.db.jooq.tables.StammtabelleStatustyp;
+import model.db.jooq.tables.StammdatenStatusDiagnose;
+import model.db.jooq.tables.StammtabelleOpSaal;
+import model.db.jooq.tables.StammtabelleTypDiagnose;
+import model.db.jooq.tables.StammtabelleTypFall;
 
 
 /**
- * Convenience access to all tables in pmiw24ops_v01.
+ * Convenience access to all tables in pmiw24ops_v02.
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
 
     /**
-     * The table <code>pmiw24ops_v01.Diagnose</code>.
+     * The table <code>pmiw24ops_v02.Diagnose</code>.
      */
     public static final Diagnose DIAGNOSE = Diagnose.DIAGNOSE;
 
     /**
-     * The table <code>pmiw24ops_v01.Fall</code>.
+     * The table <code>pmiw24ops_v02.Fall</code>.
      */
     public static final Fall FALL = Fall.FALL;
 
     /**
-     * The table <code>pmiw24ops_v01.IDs</code>.
+     * The table <code>pmiw24ops_v02.IDs</code>.
      */
     public static final Ids IDS = Ids.IDS;
 
     /**
-     * The table <code>pmiw24ops_v01.Operation</code>.
+     * The table <code>pmiw24ops_v02.Operation</code>.
      */
     public static final Operation OPERATION = Operation.OPERATION;
 
     /**
-     * The table <code>pmiw24ops_v01.Patient</code>.
+     * The table <code>pmiw24ops_v02.Patient</code>.
      */
     public static final Patient PATIENT = Patient.PATIENT;
 
     /**
-     * The table <code>pmiw24ops_v01.Prozedur</code>.
+     * The table <code>pmiw24ops_v02.Prozedur</code>.
      */
     public static final Prozedur PROZEDUR = Prozedur.PROZEDUR;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>.
      */
     public static final StammdatenFachrichtung STAMMDATEN_FACHRICHTUNG = StammdatenFachrichtung.STAMMDATEN_FACHRICHTUNG;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code>.
      */
     public static final StammdatenFachrichtungStation STAMMDATEN_FACHRICHTUNG_STATION = StammdatenFachrichtungStation.STAMMDATEN_FACHRICHTUNG_STATION;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_Geschlecht</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Geschlecht</code>.
      */
     public static final StammdatenGeschlecht STAMMDATEN_GESCHLECHT = StammdatenGeschlecht.STAMMDATEN_GESCHLECHT;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code>.
      */
     public static final StammdatenIcd10Katalog STAMMDATEN_ICD10_KATALOG = StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code>.
      */
     public static final StammdatenOpsKatalog STAMMDATEN_OPS_KATALOG = StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_Personal</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Personal</code>.
      */
     public static final StammdatenPersonal STAMMDATEN_PERSONAL = StammdatenPersonal.STAMMDATEN_PERSONAL;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammdaten_Station</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Station</code>.
      */
     public static final StammdatenStation STAMMDATEN_STATION = StammdatenStation.STAMMDATEN_STATION;
 
     /**
-     * The table <code>pmiw24ops_v01.Stammtabelle_Statustyp</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Status_Diagnose</code>.
      */
-    public static final StammtabelleStatustyp STAMMTABELLE_STATUSTYP = StammtabelleStatustyp.STAMMTABELLE_STATUSTYP;
+    public static final StammdatenStatusDiagnose STAMMDATEN_STATUS_DIAGNOSE = StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE;
+
+    /**
+     * The table <code>pmiw24ops_v02.Stammtabelle_OP_Saal</code>.
+     */
+    public static final StammtabelleOpSaal STAMMTABELLE_OP_SAAL = StammtabelleOpSaal.STAMMTABELLE_OP_SAAL;
+
+    /**
+     * The table <code>pmiw24ops_v02.Stammtabelle_Typ_Diagnose</code>.
+     */
+    public static final StammtabelleTypDiagnose STAMMTABELLE_TYP_DIAGNOSE = StammtabelleTypDiagnose.STAMMTABELLE_TYP_DIAGNOSE;
+
+    /**
+     * The table <code>pmiw24ops_v02.Stammtabelle_Typ_Fall</code>.
+     */
+    public static final StammtabelleTypFall STAMMTABELLE_TYP_FALL = StammtabelleTypFall.STAMMTABELLE_TYP_FALL;
 }

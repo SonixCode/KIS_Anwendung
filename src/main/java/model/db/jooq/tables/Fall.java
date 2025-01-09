@@ -9,19 +9,22 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import model.db.jooq.Indexes;
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Diagnose.DiagnosePath;
 import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.Patient.PatientPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.StammdatenStation.StammdatenStationPath;
+import model.db.jooq.tables.StammtabelleTypFall.StammtabelleTypFallPath;
 import model.db.jooq.tables.records.FallRecord;
 
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.Identity;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -50,7 +53,7 @@ public class Fall extends TableImpl<FallRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Fall</code>
+     * The reference instance of <code>pmiw24ops_v02.Fall</code>
      */
     public static final Fall FALL = new Fall();
 
@@ -63,59 +66,64 @@ public class Fall extends TableImpl<FallRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Fall_ID</code>.
+     * The column <code>pmiw24ops_v02.Fall.Fall_ID</code>.
      */
     public final TableField<FallRecord, Integer> FALL_ID = createField(DSL.name("Fall_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Patienten_ID</code>.
+     * The column <code>pmiw24ops_v02.Fall.Patienten_ID</code>.
      */
     public final TableField<FallRecord, Integer> PATIENTEN_ID = createField(DSL.name("Patienten_ID"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Aufnahmedatum</code>.
+     * The column <code>pmiw24ops_v02.Fall.Aufnahmedatum</code>.
      */
     public final TableField<FallRecord, LocalDateTime> AUFNAHMEDATUM = createField(DSL.name("Aufnahmedatum"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Entlassungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Fall.Entlassungsdatum</code>.
      */
     public final TableField<FallRecord, LocalDateTime> ENTLASSUNGSDATUM = createField(DSL.name("Entlassungsdatum"), SQLDataType.LOCALDATETIME(0).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Station</code>.
+     * The column <code>pmiw24ops_v02.Fall.Station</code>.
      */
     public final TableField<FallRecord, String> STATION = createField(DSL.name("Station"), SQLDataType.VARCHAR(50).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Erstellername</code>.
+     * The column <code>pmiw24ops_v02.Fall.Erstellername</code>.
      */
     public final TableField<FallRecord, Integer> ERSTELLERNAME = createField(DSL.name("Erstellername"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Erstellungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Fall.Erstellungsdatum</code>.
      */
     public final TableField<FallRecord, LocalDateTime> ERSTELLUNGSDATUM = createField(DSL.name("Erstellungsdatum"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Nutzer</code>.
+     * The column <code>pmiw24ops_v02.Fall.Nutzer</code>.
      */
     public final TableField<FallRecord, Integer> NUTZER = createField(DSL.name("Nutzer"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Aenderungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Fall.Aenderungsdatum</code>.
      */
     public final TableField<FallRecord, LocalDateTime> AENDERUNGSDATUM = createField(DSL.name("Aenderungsdatum"), SQLDataType.LOCALDATETIME(0).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Geaendert</code>.
+     * The column <code>pmiw24ops_v02.Fall.Geaendert</code>.
      */
     public final TableField<FallRecord, Byte> GEAENDERT = createField(DSL.name("Geaendert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Fall.Storniert</code>.
+     * The column <code>pmiw24ops_v02.Fall.Storniert</code>.
      */
     public final TableField<FallRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
+
+    /**
+     * The column <code>pmiw24ops_v02.Fall.Statustyp</code>.
+     */
+    public final TableField<FallRecord, String> STATUSTYP = createField(DSL.name("Statustyp"), SQLDataType.VARCHAR(1).nullable(false), this, "");
 
     private Fall(Name alias, Table<FallRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -126,21 +134,21 @@ public class Fall extends TableImpl<FallRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Fall</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Fall</code> table reference
      */
     public Fall(String alias) {
         this(DSL.name(alias), FALL);
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Fall</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Fall</code> table reference
      */
     public Fall(Name alias) {
         this(alias, FALL);
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Fall</code> table reference
+     * Create a <code>pmiw24ops_v02.Fall</code> table reference
      */
     public Fall() {
         this(DSL.name("Fall"), null);
@@ -181,7 +189,12 @@ public class Fall extends TableImpl<FallRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.FALL_STATUSTYP);
     }
 
     @Override
@@ -196,13 +209,13 @@ public class Fall extends TableImpl<FallRecord> {
 
     @Override
     public List<ForeignKey<FallRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.FALL_IBFK_1, Keys.FK_FALL_ERSTELLER, Keys.FK_FALL_NUTZER, Keys.FK_FALL_PATIENT, Keys.FK_FALL_STATION);
+        return Arrays.asList(Keys.FALL_IBFK_1, Keys.FK_FALL_ERSTELLER, Keys.FK_FALL_NUTZER, Keys.FK_FALL_PATIENT, Keys.FK_FALL_STATION, Keys.FK_FALL_STATUS);
     }
 
     private transient PatientPath _fallIbfk_1;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Patient</code>
+     * Get the implicit join path to the <code>pmiw24ops_v02.Patient</code>
      * table, via the <code>Fall_ibfk_1</code> key.
      */
     public PatientPath fallIbfk_1() {
@@ -216,7 +229,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_fall_ersteller</code> key.
      */
     public StammdatenPersonalPath fkFallErsteller() {
@@ -230,7 +243,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_fall_nutzer</code> key.
      */
     public StammdatenPersonalPath fkFallNutzer() {
@@ -243,7 +256,7 @@ public class Fall extends TableImpl<FallRecord> {
     private transient PatientPath _fkFallPatient;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Patient</code>
+     * Get the implicit join path to the <code>pmiw24ops_v02.Patient</code>
      * table, via the <code>fk_fall_patient</code> key.
      */
     public PatientPath fkFallPatient() {
@@ -257,7 +270,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Station</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_Station</code> table.
      */
     public StammdatenStationPath stammdatenStation() {
         if (_stammdatenStation == null)
@@ -266,11 +279,24 @@ public class Fall extends TableImpl<FallRecord> {
         return _stammdatenStation;
     }
 
+    private transient StammtabelleTypFallPath _stammtabelleTypFall;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammtabelle_Typ_Fall</code> table.
+     */
+    public StammtabelleTypFallPath stammtabelleTypFall() {
+        if (_stammtabelleTypFall == null)
+            _stammtabelleTypFall = new StammtabelleTypFallPath(this, Keys.FK_FALL_STATUS, null);
+
+        return _stammtabelleTypFall;
+    }
+
     private transient DiagnosePath _diagnoseIbfk_1;
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table, via the
+     * <code>pmiw24ops_v02.Diagnose</code> table, via the
      * <code>Diagnose_ibfk_1</code> key
      */
     public DiagnosePath diagnoseIbfk_1() {
@@ -284,7 +310,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table, via the
+     * <code>pmiw24ops_v02.Diagnose</code> table, via the
      * <code>fk_diagnose_fall</code> key
      */
     public DiagnosePath fkDiagnoseFall() {
@@ -298,7 +324,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Operation</code> table, via the
+     * <code>pmiw24ops_v02.Operation</code> table, via the
      * <code>fk_operation_fall</code> key
      */
     public OperationPath fkOperationFall() {
@@ -312,7 +338,7 @@ public class Fall extends TableImpl<FallRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Operation</code> table, via the
+     * <code>pmiw24ops_v02.Operation</code> table, via the
      * <code>Operation_ibfk_1</code> key
      */
     public OperationPath operationIbfk_1() {

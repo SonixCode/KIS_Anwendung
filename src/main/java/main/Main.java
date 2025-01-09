@@ -29,7 +29,7 @@ public class Main extends Application {
     public DSLContext context;
     private static HL7Server hl7Server;
     private Parent root;
-    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
+    private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v02";
     private static final String DB_USER = "pmiw24ops";
     private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
     private static Main main;

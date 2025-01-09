@@ -11,12 +11,13 @@ import java.util.List;
 
 import model.db.jooq.Indexes;
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.StammdatenIcd10Katalog.StammdatenIcd10KatalogPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
-import model.db.jooq.tables.StammtabelleStatustyp.StammtabelleStatustypPath;
+import model.db.jooq.tables.StammdatenStatusDiagnose.StammdatenStatusDiagnosePath;
+import model.db.jooq.tables.StammtabelleTypDiagnose.StammtabelleTypDiagnosePath;
 import model.db.jooq.tables.records.DiagnoseRecord;
 
 import org.jooq.Condition;
@@ -52,7 +53,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Diagnose</code>
+     * The reference instance of <code>pmiw24ops_v02.Diagnose</code>
      */
     public static final Diagnose DIAGNOSE = new Diagnose();
 
@@ -65,74 +66,79 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Diagnose_ID</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Diagnose_ID</code>.
      */
     public final TableField<DiagnoseRecord, Integer> DIAGNOSE_ID = createField(DSL.name("Diagnose_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Fall_ID</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Fall_ID</code>.
      */
     public final TableField<DiagnoseRecord, Integer> FALL_ID = createField(DSL.name("Fall_ID"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.OP_ID</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.OP_ID</code>.
      */
     public final TableField<DiagnoseRecord, Integer> OP_ID = createField(DSL.name("OP_ID"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Statustyp</code>.
-     */
-    public final TableField<DiagnoseRecord, String> STATUSTYP = createField(DSL.name("Statustyp"), SQLDataType.VARCHAR(5).nullable(false), this, "");
-
-    /**
-     * The column <code>pmiw24ops_v01.Diagnose.ICD10_Code</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.ICD10_Code</code>.
      */
     public final TableField<DiagnoseRecord, String> ICD10_CODE = createField(DSL.name("ICD10_Code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Diagnose_Datum</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Diagnose_Datum</code>.
      */
     public final TableField<DiagnoseRecord, LocalDateTime> DIAGNOSE_DATUM = createField(DSL.name("Diagnose_Datum"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Diagnose_Steller_ID</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Diagnose_Steller_ID</code>.
      */
     public final TableField<DiagnoseRecord, Integer> DIAGNOSE_STELLER_ID = createField(DSL.name("Diagnose_Steller_ID"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Erstellername</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Erstellername</code>.
      */
     public final TableField<DiagnoseRecord, Integer> ERSTELLERNAME = createField(DSL.name("Erstellername"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Erstellungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Erstellungsdatum</code>.
      */
     public final TableField<DiagnoseRecord, LocalDateTime> ERSTELLUNGSDATUM = createField(DSL.name("Erstellungsdatum"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Nutzer</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Nutzer</code>.
      */
     public final TableField<DiagnoseRecord, Integer> NUTZER = createField(DSL.name("Nutzer"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Aenderungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Aenderungsdatum</code>.
      */
     public final TableField<DiagnoseRecord, LocalDateTime> AENDERUNGSDATUM = createField(DSL.name("Aenderungsdatum"), SQLDataType.LOCALDATETIME(0).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Geaendert</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Geaendert</code>.
      */
     public final TableField<DiagnoseRecord, Byte> GEAENDERT = createField(DSL.name("Geaendert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Storniert</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Storniert</code>.
      */
     public final TableField<DiagnoseRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Diagnose.Freitext</code>.
+     * The column <code>pmiw24ops_v02.Diagnose.Freitext</code>.
      */
     public final TableField<DiagnoseRecord, String> FREITEXT = createField(DSL.name("Freitext"), SQLDataType.CLOB.nullable(false), this, "");
+
+    /**
+     * The column <code>pmiw24ops_v02.Diagnose.Diagnose_Status</code>.
+     */
+    public final TableField<DiagnoseRecord, String> DIAGNOSE_STATUS = createField(DSL.name("Diagnose_Status"), SQLDataType.VARCHAR(1).nullable(false), this, "");
+
+    /**
+     * The column <code>pmiw24ops_v02.Diagnose.Diagnose_Typ</code>.
+     */
+    public final TableField<DiagnoseRecord, String> DIAGNOSE_TYP = createField(DSL.name("Diagnose_Typ"), SQLDataType.VARCHAR(1).nullable(false), this, "");
 
     private Diagnose(Name alias, Table<DiagnoseRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -143,21 +149,21 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Diagnose</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Diagnose</code> table reference
      */
     public Diagnose(String alias) {
         this(DSL.name(alias), DIAGNOSE);
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Diagnose</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Diagnose</code> table reference
      */
     public Diagnose(Name alias) {
         this(alias, DIAGNOSE);
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Diagnose</code> table reference
+     * Create a <code>pmiw24ops_v02.Diagnose</code> table reference
      */
     public Diagnose() {
         this(DSL.name("Diagnose"), null);
@@ -198,12 +204,12 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.DIAGNOSE_OP_ID, Indexes.DIAGNOSE_STATUSTYP);
+        return Arrays.asList(Indexes.DIAGNOSE_DIAGNOSE_STATUS, Indexes.DIAGNOSE_DIAGNOSE_TYP, Indexes.DIAGNOSE_OP_ID);
     }
 
     @Override
@@ -218,13 +224,13 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
 
     @Override
     public List<ForeignKey<DiagnoseRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.DIAGNOSE_IBFK_1, Keys.DIAGNOSE_IBFK_2, Keys.FK_DIAGNOSE_ERSTELLER, Keys.FK_DIAGNOSE_FALL, Keys.FK_DIAGNOSE_ICD10, Keys.FK_DIAGNOSE_NUTZER, Keys.FK_DIAGNOSE_OP, Keys.FK_DIAGNOSE_STELLER);
+        return Arrays.asList(Keys.DIAGNOSE_IBFK_1, Keys.FK_DIAGNOSE_ERSTELLER, Keys.FK_DIAGNOSE_FALL, Keys.FK_DIAGNOSE_ICD10, Keys.FK_DIAGNOSE_NUTZER, Keys.FK_DIAGNOSE_OP, Keys.FK_DIAGNOSE_STATUS, Keys.FK_DIAGNOSE_STELLER, Keys.FK_DIAGNOSE_TYP);
     }
 
     private transient FallPath _diagnoseIbfk_1;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Fall</code> table,
+     * Get the implicit join path to the <code>pmiw24ops_v02.Fall</code> table,
      * via the <code>Diagnose_ibfk_1</code> key.
      */
     public FallPath diagnoseIbfk_1() {
@@ -234,24 +240,11 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
         return _diagnoseIbfk_1;
     }
 
-    private transient StammtabelleStatustypPath _stammtabelleStatustyp;
-
-    /**
-     * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammtabelle_Statustyp</code> table.
-     */
-    public StammtabelleStatustypPath stammtabelleStatustyp() {
-        if (_stammtabelleStatustyp == null)
-            _stammtabelleStatustyp = new StammtabelleStatustypPath(this, Keys.DIAGNOSE_IBFK_2, null);
-
-        return _stammtabelleStatustyp;
-    }
-
     private transient StammdatenPersonalPath _fkDiagnoseErsteller;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_diagnose_ersteller</code> key.
      */
     public StammdatenPersonalPath fkDiagnoseErsteller() {
@@ -264,7 +257,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
     private transient FallPath _fkDiagnoseFall;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Fall</code> table,
+     * Get the implicit join path to the <code>pmiw24ops_v02.Fall</code> table,
      * via the <code>fk_diagnose_fall</code> key.
      */
     public FallPath fkDiagnoseFall() {
@@ -278,7 +271,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code> table.
      */
     public StammdatenIcd10KatalogPath stammdatenIcd10Katalog() {
         if (_stammdatenIcd10Katalog == null)
@@ -291,7 +284,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_diagnose_nutzer</code> key.
      */
     public StammdatenPersonalPath fkDiagnoseNutzer() {
@@ -304,7 +297,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
     private transient OperationPath _operation;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Operation</code>
+     * Get the implicit join path to the <code>pmiw24ops_v02.Operation</code>
      * table.
      */
     public OperationPath operation() {
@@ -314,11 +307,24 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
         return _operation;
     }
 
+    private transient StammdatenStatusDiagnosePath _stammdatenStatusDiagnose;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Status_Diagnose</code> table.
+     */
+    public StammdatenStatusDiagnosePath stammdatenStatusDiagnose() {
+        if (_stammdatenStatusDiagnose == null)
+            _stammdatenStatusDiagnose = new StammdatenStatusDiagnosePath(this, Keys.FK_DIAGNOSE_STATUS, null);
+
+        return _stammdatenStatusDiagnose;
+    }
+
     private transient StammdatenPersonalPath _fkDiagnoseSteller;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_diagnose_steller</code> key.
      */
     public StammdatenPersonalPath fkDiagnoseSteller() {
@@ -326,6 +332,19 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
             _fkDiagnoseSteller = new StammdatenPersonalPath(this, Keys.FK_DIAGNOSE_STELLER, null);
 
         return _fkDiagnoseSteller;
+    }
+
+    private transient StammtabelleTypDiagnosePath _stammtabelleTypDiagnose;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammtabelle_Typ_Diagnose</code> table.
+     */
+    public StammtabelleTypDiagnosePath stammtabelleTypDiagnose() {
+        if (_stammtabelleTypDiagnose == null)
+            _stammtabelleTypDiagnose = new StammtabelleTypDiagnosePath(this, Keys.FK_DIAGNOSE_TYP, null);
+
+        return _stammtabelleTypDiagnose;
     }
 
     @Override
