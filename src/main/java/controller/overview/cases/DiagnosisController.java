@@ -66,7 +66,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
 		try {
 			root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-					controller.admission.DiagnosisController.class, () -> new controller.admission.DiagnosisController(context,diagnoseRecord.getDiagnoseId()));
+					controller.admission.DiagnosisController.class, () -> new controller.admission.DiagnosisController(context,diagnoseRecord.getDiagnoseId(), this));
 			Stage stage = new Stage();
 			stage.setTitle("Diagnose");
 			stage.setScene(new Scene(root));
@@ -109,7 +109,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	 *
 	 * @param caseId The ID of the case to fetch diagnoses for.
 	 */
-	private void fetchAndPopulateTable(int caseId) {
+	public void fetchAndPopulateTable(int caseId) {
 		try {
 			// Fetch diagnoses from the database for the given case ID
 			List<DiagnoseRecord> diagnoses = context.selectFrom(Diagnose.DIAGNOSE)
@@ -118,7 +118,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 
 			// Populate the table with the retrieved diagnoses
 			ObservableList<DiagnoseRecord> diagnosisList = FXCollections.observableArrayList(diagnoses);
-			diagnosisTable.setItems(diagnosisList);
+			diagnosisTable.setItems(diagnosisList); // TODO: check why diagnosisTable null here
 
 			System.out.println("Diagnoses loaded successfully for Fall ID: " + caseId);
 		} catch (Exception e) {

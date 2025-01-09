@@ -8,14 +8,12 @@ import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
-import org.jooq.impl.QOM;
 import util.DateTimeSelector;
 
 import java.time.LocalDateTime;
@@ -68,6 +66,7 @@ public class DiagnosisController {
     private Integer patientId;
     private Integer fallID;
     private Integer diagnosis_Id;
+    private controller.overview.cases.DiagnosisController diagnosisController_Overview;
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -95,9 +94,10 @@ public class DiagnosisController {
      * @param context context
      * @param diagnosis_Id the ID of the row clicked in the table
      */
-    public DiagnosisController(DSLContext context, Integer diagnosis_Id) {
+    public DiagnosisController(DSLContext context, Integer diagnosis_Id, controller.overview.cases.DiagnosisController diagnosisController_Overview ) {
         this.context = context;
         this.diagnosis_Id = diagnosis_Id;
+        this.diagnosisController_Overview = diagnosisController_Overview;
     }
 
     /**
@@ -491,6 +491,9 @@ public class DiagnosisController {
                 // Close the stage after updating
                 Stage stage = (Stage) freeText.getScene().getWindow();
                 stage.close();
+                //TODO: update the table
+                diagnosisController_Overview.fetchAndPopulateTable(existingDiagnosis.getFallId());
+
             } else {
                 System.out.println("No existing diagnosis found for editing.");
             }
