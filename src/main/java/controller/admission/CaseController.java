@@ -355,7 +355,6 @@ public class CaseController {
                     caseRecord.store();
                     // Close the stage
                     Stage stage = (Stage) caseFallId.getScene().getWindow();
-                    caseOverviewController.updateCaseTable(patientId); //TODO: noch nicht getestet, weil fehlerhafte CaseControllerDatei
                     stage.close();
                     System.out.println("Case changes saved successfully for Case ID: " + caseId);
                 } else {

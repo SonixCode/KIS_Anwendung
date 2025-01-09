@@ -150,10 +150,10 @@ public class PatientController {
 
 
             patId.setText(String.valueOf(nextPatientId));
-            System.out.println("Next Prozedur_ID: " + nextPatientId);
+            System.out.println("Next Patient_ID: " + nextPatientId);
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load next Prozedur_ID.");
+            System.out.println("Failed to load next Patient_ID.");
         }
     }
 

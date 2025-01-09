@@ -2,7 +2,6 @@ package controller.overview.op;
 
 import controller.Refreshable;
 import controller.admission.OPController;
-import controller.admission.ProcedureController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -52,6 +51,7 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     private void initialize() {
+        opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         System.out.println("Initialize OpOverviewController!");
     }
 
@@ -59,8 +59,8 @@ public class OPOverviewController implements Refreshable {
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
         System.out.println("New Procedure Window!");
         try {
-            Parent root = ControllerInjection.load("/fxml/PaneProcedureOverview.fxml",
-                    ProcedureControllerOverview.class, () -> new ProcedureControllerOverview(selectedOperation.getOpId(), context));
+            Parent root = ControllerInjection.load("/fxml/PaneProzedurOverview.fxml",
+                    ProcedureOverviewController.class, () -> new ProcedureOverviewController(selectedOperation.getOpId(), context));
             Stage stage = new Stage();
             stage.setTitle("Prozeduren");
             stage.setScene(new Scene(root));
@@ -69,7 +69,7 @@ public class OPOverviewController implements Refreshable {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+
     }
 
     @FXML
@@ -95,11 +95,6 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also patient und case und das dann in den save button einfügen
-        List<OperationRecord> selectedOp = context
-                .select(Operation.OPERATION.OP_ID, Operation.OPERATION.FALL_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
-                .from(Operation.OPERATION)
-                .where(Operation.OPERATION.FALL_ID.eq(fallID))
-                .fetchInto(OperationRecord.class);
         opTable.getItems().clear();
         fetchForFall(fallID);
     }

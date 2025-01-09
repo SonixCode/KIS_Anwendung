@@ -126,6 +126,11 @@ public class PatientOverviewController {
             System.out.println("Error loading patients into Table.");
         }
     }
+    @FXML
+    public void updatePatientTable(Integer patID){ //TODO: in patientController hinzufügen
+        clearTable();
+        fetchForPatient(null);
+    }
 }
 
 

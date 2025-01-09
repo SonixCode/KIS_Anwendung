@@ -6,26 +6,20 @@ import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
-import controller.overview.op.ProcedureControllerOverview;
+import controller.overview.op.ProcedureOverviewController;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.StammdatenPersonal;
-import model.db.jooq.tables.records.PatientRecord;
 import model.db.jooq.tables.records.StammdatenPersonalRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,7 +88,7 @@ public class LoginController {
                 map.put(CommunicationsController.class, () -> new CommunicationsController(context));
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
-                map.put(ProcedureControllerOverview.class, () -> new ProcedureControllerOverview(context));
+                map.put(ProcedureOverviewController.class, () -> new ProcedureOverviewController(context));
 
                 Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
                         map

@@ -116,12 +116,7 @@ public class CaseOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateCaseTable(Integer patID){
-        List<FallRecord> selectedFall = context
-                .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM) //TODO: Fall.FALL.Status
-                .from(Fall.FALL)
-                .where(Fall.FALL.PATIENTEN_ID.eq(patID))
-                .fetchInto(FallRecord.class);
+    public void updateCaseTable(Integer patID){ //TODO: in caseController hinzufügen
         caseOPTable.getItems().clear();
         fetchForPatient(patID);
     }

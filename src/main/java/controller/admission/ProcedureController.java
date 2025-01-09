@@ -9,8 +9,12 @@ import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
+import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
+import org.jooq.Record1;
+import org.jooq.SelectConditionStep;
 
 import javax.swing.*;
 import java.time.LocalDateTime;
@@ -59,6 +63,7 @@ public class ProcedureController {
     private final DSLContext context;
     private Integer patID;
     private Integer opID;
+    private Integer procedureID;
 
     /**
      Open connection to the Database
@@ -71,6 +76,10 @@ public class ProcedureController {
         this.context = context;
         this.patID = patID;
     }
+    public ProcedureController(DSLContext context, Integer procedureID){
+        this.context = context;
+        this.procedureID = procedureID;
+    }
     public ProcedureController(int opID, Integer patID, DSLContext context){
         this.context = context;
         this.patID = patID;
@@ -79,14 +88,15 @@ public class ProcedureController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        if (patID != null){
-
-            if(opID != null){
-                loadAenderung();
-                //TODO: editing Modus ermöglichen
-
-            }
-            else{
+        if(procedureID != null){
+            prozedurId.setText(String.valueOf(procedureID));
+            loadDataForEditing();
+            loadOpsCodes();
+            loadDurchgefuehrtVon();
+            loadErstellung();
+            loadAenderung();
+        }
+        else if (patID != null){
                 removeRow(8);
                 removeRow(8);
                 loadNextProzedurID();
@@ -94,7 +104,6 @@ public class ProcedureController {
                 loadOpsCodes();
                 loadDurchgefuehrtVon();
                 loadErstellung();
-            }
         }
         else{
             removeRow(8);
@@ -143,15 +152,38 @@ public class ProcedureController {
         }
     }
 
+    private void loadDataForEditing(){
+        List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR)
+                .from(model.db.jooq.tables.Prozedur.PROZEDUR)
+                .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
+                .fetchInto(ProzedurRecord.class);
+        System.out.println(procedures); //TODO: ist iwie leer....
+
+        int opID = procedures.get(0).getOpId();
+
+        List<OperationRecord> operation = context.select(Operation.OPERATION)
+                .from(model.db.jooq.tables.Operation.OPERATION)
+                .where(Operation.OPERATION.OP_ID.eq(opID))
+                .fetchInto(OperationRecord.class);
+
+        int caseID = operation.get(0).getFallId();
+
+        List<FallRecord> cases = context.select(model.db.jooq.tables.Fall.FALL)
+                .from(model.db.jooq.tables.Fall.FALL)
+                .where(model.db.jooq.tables.Fall.FALL.FALL_ID.eq(caseID))
+                .fetchInto(FallRecord.class);
+
+        patID = cases.get(0).getPatientenId();
+        loadPatCaseAndOpIDs(patID);
+    }
+
     private void loadCaseAndOpIDs() {
         try {
-
             caseIdComboBox.getItems().clear();
             opId.getItems().clear();
 
             List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
                     .from(model.db.jooq.tables.Fall.FALL)
-                    //.where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .fetchInto(Integer.class);
 
 
@@ -175,7 +207,6 @@ public class ProcedureController {
 
     private void loadPatCaseAndOpIDs(int patID) {
         try {
-
             caseIdComboBox.getItems().clear();
             opId.getItems().clear();
 
