@@ -187,6 +187,49 @@ public class CommunicationsController {
             return null;
         }
     }
+    private List<ProzedurRecord> getProceduresFromDatabase(int patientId) {
+        try {
+            //get the latest case for the patient ID
+            FallRecord fall = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
+                    .fetchAny();
+
+            // get the latest OP from the latest case
+            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.OP_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
+
+            // get a list with procedures with this op-id
+            if (op != null) {
+                return context.selectFrom(Prozedur.PROZEDUR).where(Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())).fetch();
+            } else {
+                System.out.println("Found no operation for the patient.");
+                return null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching procedur data.");
+            return null;
+        }
+    }
+
+    private StammdatenPersonalRecord getDiagnosingClinicianFromDatabase(int diagnoseID) {
+        try {
+            DiagnoseRecord diagnose = context.selectFrom(Diagnose.DIAGNOSE).where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseID)).fetchAny();
+            StammdatenPersonalRecord diagnoseSteller = context
+                    .selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .where(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID.eq(diagnose.getDiagnoseStellerId()))
+                    .fetchOne();
+
+            if (diagnoseSteller != null) {
+                return diagnoseSteller;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching diagnosing Clinician.");
+            return null;
+        }
+        return null;
+    }
 
 
 
@@ -279,13 +322,36 @@ public class CommunicationsController {
         }
         //DG1 for diagnoses
         List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
-        for(int i=0; i<diagnosen.size(); i++) {
-            //create a new DG1-Segment for every diagnosis
-            DG1 dg1 = bar.getVISIT().insertDG1(i);
-            dg1.getSetIDDG1().setValue(String.valueOf(i));
-            DiagnoseRecord diagnose = diagnosen.get(i);
-            dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+        if(diagnosen != null) {
+            for (int i = 0; i < diagnosen.size(); i++) {
+                //create a new DG1-Segment for every diagnosis
+                DG1 dg1 = bar.getVISIT().insertDG1(i);
+                dg1.getSetIDDG1().setValue(String.valueOf(i));
+                DiagnoseRecord diagnose = diagnosen.get(i);
+                dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+                String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+                dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
+                StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
+                if(diagnosingClinician != null) {
+                    dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
+                    dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
+                }
+            }
         }
+
+        //PR1 for procedures
+        PR1 pr1 = bar.getVISIT().getPROCEDURE().getPR1();
+        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
+        if(prozeduren != null) {
+            for (int j = 0; j < prozeduren.size(); j++) {
+                pr1.getSetIDPR1().setValue(String.valueOf(j)); //set Procedure-ID
+                ProzedurRecord prozedur = prozeduren.get(j);
+                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode()); //set Procedure-Code (OPS-Code)
+                String prozedurDatum = prozedur.getProzedurDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+                pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
+            }
+        }
+
 
         return bar;
     }
