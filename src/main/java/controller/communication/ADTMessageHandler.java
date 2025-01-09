@@ -4,6 +4,7 @@ import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
+import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 
@@ -100,10 +101,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-        String patientId = adt.getPID().getPatientIdentifierList(0).getIDNumber().getValue();
-        PatientRecord patient = db.fetchOne(model.db.jooq.tables.Patient.PATIENT,
-                model.db.jooq.tables.Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientId)));
+        //extract name and birthdate from the message to check if the patient already exists in our database
+        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue();
+        String lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
+        String birthDate = adt.getPID().getDateTimeOfBirth().getValue();
 
+        PatientRecord patient = db.fetchOne(
+                model.db.jooq.tables.Patient.PATIENT,
+                Patient.PATIENT.VORNAME.eq(firstName)
+                        .and(Patient.PATIENT.NACHNAME.eq(lastName))
+                        .and(Patient.PATIENT.GEBURTSDATUM.eq(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd"))))
+        );
         if (patient == null) {
             // Create a new patient record if it doesn't exist
             patient = db.newRecord(model.db.jooq.tables.Patient.PATIENT);
