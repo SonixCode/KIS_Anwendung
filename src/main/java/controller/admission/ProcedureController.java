@@ -153,23 +153,20 @@ public class ProcedureController {
     }
 
     private void loadDataForEditing(){
-        List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR)
-                .from(model.db.jooq.tables.Prozedur.PROZEDUR)
+        List<ProzedurRecord> procedures = context.selectFrom(Prozedur.PROZEDUR)
                 .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
                 .fetchInto(ProzedurRecord.class);
-        System.out.println(procedures); //TODO: ist iwie leer....
+        System.out.println(procedures);
 
         int opID = procedures.get(0).getOpId();
 
-        List<OperationRecord> operation = context.select(Operation.OPERATION)
-                .from(model.db.jooq.tables.Operation.OPERATION)
+        List<OperationRecord> operation = context.selectFrom(Operation.OPERATION)
                 .where(Operation.OPERATION.OP_ID.eq(opID))
                 .fetchInto(OperationRecord.class);
 
         int caseID = operation.get(0).getFallId();
 
-        List<FallRecord> cases = context.select(model.db.jooq.tables.Fall.FALL)
-                .from(model.db.jooq.tables.Fall.FALL)
+        List<FallRecord> cases = context.selectFrom(model.db.jooq.tables.Fall.FALL)
                 .where(model.db.jooq.tables.Fall.FALL.FALL_ID.eq(caseID))
                 .fetchInto(FallRecord.class);
 
