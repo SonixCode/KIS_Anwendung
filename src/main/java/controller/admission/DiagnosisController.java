@@ -401,6 +401,11 @@ public class DiagnosisController {
             Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            // Check if we are editing an existing diagnosis record
+            if (diagnosis_Id != null) {
+                updateExistingDiagnosis(formatter); // Call the update method
+                return; // Exit after updating
+            }
 
             // Check if we are editing an existing record
             if (selectedCaseID != null) {
@@ -453,6 +458,45 @@ public class DiagnosisController {
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Failed to save or update diagnosis.");
+        }
+    }
+    /**
+     * Updates an existing diagnosis record based on the provided diagnosis_Id.
+     */
+    private void updateExistingDiagnosis(DateTimeFormatter formatter) {
+        try {
+            // Fetch the existing DiagnoseRecord using the diagnosis_Id
+            DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnosis_Id))
+                    .fetchOne();
+
+            if (existingDiagnosis != null) {
+                // Update the existing record with new values
+                existingDiagnosis.setFallId(caseIDComboBox.getValue());
+                existingDiagnosis.setOpId(opIDComboBox.getValue());
+                existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+                existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+                existingDiagnosis.setFreitext(freeText.getText());
+                existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+                existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
+                existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+                existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
+                existingDiagnosis.setNutzer(userID);
+                existingDiagnosis.setStatustyp("Def");
+
+                // Store the updated record
+                existingDiagnosis.store();
+                System.out.println("Diagnosis updated successfully.");
+
+                // Close the stage after updating
+                Stage stage = (Stage) freeText.getScene().getWindow();
+                stage.close();
+            } else {
+                System.out.println("No existing diagnosis found for editing.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to update the existing diagnosis.");
         }
     }
 
