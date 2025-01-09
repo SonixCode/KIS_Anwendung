@@ -346,11 +346,11 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
         setOpId(opId);
         setFallId(fallId);
         setStation(station);
-        setStatustyp(statustyp);
+        //setStatustyp(statustyp);
         setOpSaal(opSaal == null || opSaal.trim().isEmpty() ? "0" : opSaal);
         setHinweise(hinweise);
-        setAnzahlBauchtuecherBeginn(anzahlBauchtuecherBeginn);
-        setAnzahlBauchtuecherEnde(anzahlBauchtuecherEnde);
+        setAnzahlBauchtuecherBeginn(String.valueOf(anzahlBauchtuecherBeginn));
+        setAnzahlBauchtuecherEnde(String.valueOf(anzahlBauchtuecherEnde));
         setDatum(datum);
         setVorbereitungsbeginn(vorbereitungsbeginn);
         setSchnittzeitbeginn(schnittzeitbeginn);

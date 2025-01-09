@@ -173,7 +173,7 @@ public class OPController /*implements EditController<POJO>*/ {
                 opID.setText(String.valueOf(opRecord.getOpId()));
                 Fall_ID.setValue(opRecord.getFallId());
                 Station.setValue(opRecord.getStation());
-                OP_Saal.setText(String.valueOf(opRecord.getOpSaal()));
+                OP_Saal.setValue(Integer.valueOf(String.valueOf(opRecord.getOpSaal())));
                 Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn() == null ? "nicht angegeben": String.valueOf(opRecord.getAnzahlBauchtuecherBeginn()));
                 Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde() == null ? "nicht angegeben": String.valueOf(opRecord.getAnzahlBauchtuecherEnde()));
                 Datum.setValue(opRecord.getDatum());
@@ -365,8 +365,8 @@ public class OPController /*implements EditController<POJO>*/ {
         operationRecord.setStation(station);
         operationRecord.setOpSaal(oP_Saal);
         operationRecord.setHinweise(hinweise);
-        operationRecord.setAnzahlBauchtuecherBeginn(anzahl_Bauchtuecher_Beginn);
-        operationRecord.setAnzahlBauchtuecherEnde(anzahl_Bauchtuecher_Ende);
+        operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
+        operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
         operationRecord.setDatum(datum);
         operationRecord.setVorbereitungsbeginn(vorbereitungsbeginn);
         operationRecord.setSchnittzeitbeginn(schnittzeitbeginn);

@@ -27,7 +27,7 @@ import java.util.Map;
 @SuppressWarnings("Convert2MethodRef")
 public class Main extends Application {
     public DSLContext context;
-    private HL7Server hl7Server;
+    private static HL7Server hl7Server;
     private Parent root;
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
     private static final String DB_USER = "pmiw24ops";
@@ -59,7 +59,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) throws Exception {
         root = ControllerInjection.load("/fxml/LoginForm.fxml",
                 Map.of(
-                        LoginController.class, () -> new LoginController(context)
+                        LoginController.class, () -> new LoginController(context, hl7Server)
 
                 )
         );
@@ -99,12 +99,8 @@ public class Main extends Application {
     }
 
     public static Main getInstance() {
-        return main;
-        System.out.println("Closing app");
 
-        // Остановка HL7 сервера перед закрытием приложения
-        if (hl7Server != null) {
-            hl7Server.stopServer();
-        }
+        return main;
+
     }
 }

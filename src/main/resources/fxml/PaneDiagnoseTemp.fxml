@@ -13,6 +13,7 @@
 <?import util.DateTimeSelector?>
 
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
 <AnchorPane prefHeight="673.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.DiagnosisController">
     <children>
         <GridPane fx:id="gridPane" layoutX="20.0" layoutY="20.0" prefHeight="587.0" prefWidth="900.0" vgap="20" hgap="20">
@@ -75,7 +76,7 @@
                 <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="10" />
-                <TextField fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+                <TextArea fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
 
                 <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="900" minHeight="50" GridPane.rowIndex="11">
                     <Button mnemonicParsing="false" onAction="#saveDiagnosis" prefHeight="26.0" prefWidth="100.0" text="Speichern" />

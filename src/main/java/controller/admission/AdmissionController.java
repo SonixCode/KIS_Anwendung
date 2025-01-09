@@ -145,7 +145,7 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(selectedPatient.id(), context)); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(patient.getPatientenId(), context)); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();

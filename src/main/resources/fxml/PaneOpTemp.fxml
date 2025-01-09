@@ -13,9 +13,9 @@
 <?import javafx.scene.text.Text?>
 <?import util.DateTimeSelector?>
 
+<?import javafx.scene.layout.VBox?>
 <AnchorPane prefHeight="800.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.OPController">
     <children>
-        <Button layoutX="822.0" layoutY="661.0" mnemonicParsing="false" onAction="#saveOpDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
 
         <GridPane fx:id="gridPane" hgap="15" layoutX="10.0" layoutY="14.0" prefHeight="642.0" prefWidth="800.0" vgap="10">
             <columnConstraints>
@@ -103,7 +103,5 @@
                 </VBox>
             </children>
         </GridPane>
-      <TextArea fx:id="OP_bericht" layoutX="260.0" layoutY="612.0" prefHeight="87.0" prefWidth="538.0" wrapText="true" />
-      <Text layoutX="10.0" layoutY="661.0" strokeType="OUTSIDE" strokeWidth="0.0" text="OP_-Bericht" />
     </children>
 </AnchorPane>
