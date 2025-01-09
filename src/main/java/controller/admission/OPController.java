@@ -76,8 +76,6 @@ public class OPController /*implements EditController<POJO>*/ {
     @FXML
     private ComboBox<String> Station;
 
-    @FXML
-    private ComboBox<String> Statustyp;
 
     @FXML
     private DateTimeSelector Vorbereitungsbeginn;
@@ -175,9 +173,9 @@ public class OPController /*implements EditController<POJO>*/ {
                 opID.setText(String.valueOf(opRecord.getOpId()));
                 Fall_ID.setValue(opRecord.getFallId());
                 Station.setValue(opRecord.getStation());
-                OP_Saal.setValue(opRecord.getOpSaal());
-                Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn().toString());
-                Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde().toString());
+                OP_Saal.setText(String.valueOf(opRecord.getOpSaal()));
+                Anzahl_Bauchtuecher_Beginn.setText(opRecord.getAnzahlBauchtuecherBeginn() == null ? "nicht angegeben": String.valueOf(opRecord.getAnzahlBauchtuecherBeginn()));
+                Anzahl_Bauchtuecher_Ende.setText(opRecord.getAnzahlBauchtuecherEnde() == null ? "nicht angegeben": String.valueOf(opRecord.getAnzahlBauchtuecherEnde()));
                 Datum.setValue(opRecord.getDatum());
                 Vorbereitungsbeginn.setLocalDateTime(opRecord.getVorbereitungsbeginn());
                 Schnittzeitbeginn.setLocalDateTime(opRecord.getSchnittzeitbeginn());

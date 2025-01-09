@@ -9,6 +9,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -19,6 +20,7 @@ import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import org.jooq.DSLContext;
+import org.jooq.meta.derby.sys.Sys;
 import util.ControllerInjection;
 
 import javax.swing.*;
@@ -29,6 +31,11 @@ import java.util.Map;
 
 @SuppressWarnings("unused")
 public class OPOverviewController implements Refreshable {
+    @FXML
+    public Button op_cancel;
+    @FXML
+    public Button btnProc;
+
     private DSLContext context;
     private int selectedFallID;
     private OperationRecord selectedOperation;
@@ -42,6 +49,7 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> vorbereitungsbeginn;
     @FXML
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
+
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
@@ -153,6 +161,7 @@ public class OPOverviewController implements Refreshable {
         try {
             OperationRecord selectedOpTable = opTable.getSelectionModel().getSelectedItem();
             int opId = selectedOpTable.getOpId();
+            System.out.println("opId: " + opId);
             List<OperationRecord> operations = context
                     .selectFrom(Operation.OPERATION)
                     .where(Operation.OPERATION.OP_ID.eq(opId))

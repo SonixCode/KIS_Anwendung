@@ -9,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
+import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 import org.jooq.SQLDialect;
@@ -29,12 +30,13 @@ import java.util.Map;
 @SuppressWarnings({"Convert2MethodRef", "FieldCanBeLocal"})
 public class AdmissionController {
     private DSLContext context;
+    private PatientRecord patient;
 
 
     private Parent root;
 
     @FXML
-    private DBComboBox<PatExample> selectPatient;
+    private DBComboBox<PatientRecord> selectPatient;
 
     /**
      * For KIS System
@@ -60,23 +62,20 @@ public class AdmissionController {
     public AdmissionController(OverviewController overviewController, DSLContext context) {
         this.overviewController = overviewController;
         this.context = context;
+        patient = new PatientRecord();
     }
 
     public void loadPatients() {
 		try {
-            selectPatient.setText(patExample -> patExample.id()+ ": " +  patExample.vorname() + " " + patExample.nachname());
+            selectPatient.setText(patient -> patient.getPatientenId()+ ": " +  patient.getVorname() + " " + patient.getNachname());
 
 			// Fetch patients from the database
 			List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
 
 			// Create an ObservableList to store full names
-			ObservableList<PatExample> patientNames = FXCollections.observableArrayList();
+			ObservableList<PatientRecord> patientNames = FXCollections.observableArrayList(patients);
 
-			for (PatientRecord patient : patients) {
-				patientNames.add(new PatExample(patient.getPatientenId(),patient.getVorname(), patient.getNachname()));
-			}
-
-			// Set the items in the ComboBox
+			//Set the items in the ComboBox
 			selectPatient.setItems(patientNames);
 			System.out.println("Patients loaded into ComboBox.");
 		} catch (Exception e) {
@@ -97,15 +96,15 @@ public class AdmissionController {
 
         try {
             // Get the selected patient from the ComboBox
-            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
-            if (selectedPatient == null) {
+            patient = selectPatient.getSelectionModel().getSelectedItem();
+            if (patient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(selectedPatient.id(),context))); // Pass the patient ID to the CaseController
+                    Map.of(CaseController.class, () -> new CaseController(patient.getPatientenId(),context))); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));
@@ -121,10 +120,10 @@ public class AdmissionController {
     @FXML
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
-        PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
-                    DiagnosisController.class, () -> new DiagnosisController(selectedPatient.id(),context));
+                    DiagnosisController.class, () -> new DiagnosisController(patient.getPatientenId(),context));
             Stage stage = new Stage();
             stage.setTitle("Diagnose");
             stage.setScene(new Scene(root));
@@ -137,10 +136,9 @@ public class AdmissionController {
     @FXML
     void createOP() {
         System.out.println("Editing operation...");
-
+          patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
-            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
-            if (selectedPatient == null) {
+            if (patient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
@@ -165,11 +163,10 @@ public class AdmissionController {
     @FXML
     void createProcedure() {
         System.out.println("Create Procedure...");
-
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             // Get the selected patient from the ComboBox
-            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
-            if (selectedPatient == null) {
+           if (patient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
@@ -177,7 +174,7 @@ public class AdmissionController {
             // Use ControllerInjection to load the FXML and pass the appropriate constructor
             root = ControllerInjection.load("/fxml/PaneProzedurTemp.fxml",
                     Map.of(ProcedureController.class,
-                            () -> new ProcedureController(selectedPatient.id(), context))
+                            () -> new ProcedureController(patient.getPatientenId(), context))
             );
 
             // Create and display the stage for the procedure
@@ -197,18 +194,17 @@ public class AdmissionController {
     @FXML
     private void editPatient() {
         System.out.println("Editing patient...");
-
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             // Get the selected patient from the ComboBox
-            PatExample selectedPatient = selectPatient.getSelectionModel().getSelectedItem();
-            if (selectedPatient == null) {
+            if (patient == null) {
                 System.out.println("No patient selected!");
                 return;
             }
 
             root = ControllerInjection.load("/fxml/PanePatient.fxml",
 
-                    PatientController.class, () -> new PatientController(selectedPatient.id(), this, context )); // Pass Patient_ID to PatientController
+                    PatientController.class, () -> new PatientController(patient.getPatientenId(), this, context )); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();

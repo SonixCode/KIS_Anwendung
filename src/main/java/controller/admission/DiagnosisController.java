@@ -7,9 +7,12 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.GridPane;
 import model.db.jooq.tables.*;
+import javafx.stage.Stage;
+import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
@@ -51,7 +54,7 @@ public class DiagnosisController {
     private ComboBox<Integer> diagnosisIssuerIdComboBox;
 
     @FXML
-    private TextField freeText;
+    private TextArea freeText;
 
     @FXML
     private ComboBox<String> icd10CodeComboBox;
@@ -63,6 +66,8 @@ public class DiagnosisController {
     private final DSLContext context;
     private Integer patientId;
     private Integer fallID;
+    private Integer diagnosis_Id;
+    private controller.overview.cases.DiagnosisController diagnosisController_Overview;
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -86,10 +91,26 @@ public class DiagnosisController {
     }
 
     /**
+     * this one for editing in the overview table
+     * @param context context
+     * @param diagnosis_Id the ID of the row clicked in the table
+     */
+    public DiagnosisController(DSLContext context, Integer diagnosis_Id, controller.overview.cases.DiagnosisController diagnosisController_Overview ) {
+        this.context = context;
+        this.diagnosis_Id = diagnosis_Id;
+        this.diagnosisController_Overview = diagnosisController_Overview;
+    }
+
+    /**
      * Initializes the controller and loads relevant data into ComboBoxes.
      */
     @FXML
     private void initialize() {
+        // this one is to load the data of diagnosis once one wants to edite
+        if (diagnosis_Id != null){
+            loadDiagnosisDetails(diagnosis_Id);
+        }
+
         if (patientId != null) {
             if(fallID != null){
             loadAenderung();
@@ -104,7 +125,9 @@ public class DiagnosisController {
             loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
             loadErstellung();
 
-        } else {
+        }
+
+        else {
             removeRow(8);
             removeRow(8);
             loadNextDiagnosisID();
@@ -129,6 +152,40 @@ public class DiagnosisController {
             if (currentRow != null && currentRow > rowIndex) {
                 GridPane.setRowIndex(child, currentRow - 1);
             }
+        }
+    }
+
+    /**
+     * Loads diagnosis details for the given Diagnose ID and populates the UI fields.
+     *
+     * @param diagnoseId The ID of the diagnosis to load.
+     */
+    private void loadDiagnosisDetails(int diagnoseId) {
+        try {
+            DiagnoseRecord diagnosisRecord = context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseId))
+                    .fetchOne();
+
+            if (diagnosisRecord != null) {
+                diagnosisId.setText(String.valueOf(diagnosisRecord.getDiagnoseId()));
+                caseIDComboBox.setValue(diagnosisRecord.getFallId());
+                opIDComboBox.setValue(diagnosisRecord.getOpId());
+                diagnosisDate.setLocalDateTime(diagnosisRecord.getDiagnoseDatum());
+                diagnosisIssuerIdComboBox.setValue(diagnosisRecord.getDiagnoseStellerId());
+                icd10CodeComboBox.setValue(diagnosisRecord.getIcd10Code());
+                freeText.setText(diagnosisRecord.getFreitext());
+                creationDate.setText(diagnosisRecord.getErstellungsdatum().toString());
+                creatorNameLabel.setText(String.valueOf(diagnosisRecord.getErstellername()));
+                changeUser.setText(String.valueOf(diagnosisRecord.getNutzer()));
+                changeDate.setText(diagnosisRecord.getAenderungsdatum().toString());
+
+                System.out.println("Diagnosis details loaded successfully for Diagnose ID: " + diagnoseId);
+            } else {
+                System.out.println("No diagnosis record found for Diagnose ID: " + diagnoseId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading diagnosis details for Diagnose ID: " + diagnoseId);
         }
     }
     private void loadNextDiagnosisID () {
@@ -342,45 +399,111 @@ public class DiagnosisController {
     @FXML
     void saveDiagnosis() {
         try {
+            Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
+            Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
-            //String selectedStatusType = String.valueOf(statusTypeComboBox.getValue().charAt(0)); // take the first letter
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            // Check if we are editing an existing diagnosis record
+            if (diagnosis_Id != null) {
+                updateExistingDiagnosis(formatter); // Call the update method
+                return; // Exit after updating
+            }
+
+            // Check if we are editing an existing record
+            if (selectedCaseID != null) {
+                // Fetch the existing DiagnoseRecord using the selected Case ID and OP ID (if applicable)
+                DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
+                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(selectedCaseID)
+                                .and(Diagnose.DIAGNOSE.OP_ID.eq(selectedOpID)))
+                        .fetchOne();
+
+                if (existingDiagnosis != null) {
+                    // Update the existing record with new values
+                    existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+                    existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+                    existingDiagnosis.setFreitext(freeText.getText());
+                    existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+                    existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
+                    existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+                    existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
+                    existingDiagnosis.setNutzer(userID);
+
+                    // Store the updated record
+                    existingDiagnosis.store();
+
+                    System.out.println("Diagnosis updated successfully.");
+                } else {
+                    System.out.println("No existing diagnosis found for editing. Creating a new one.");
+                }
+            }
+
+            // If no existing record is found, create a new one
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
-
-            newDiagnosis.setErstellername(userID);
-            newDiagnosis.setNutzer(userID); //TODO: weg
-            //newDiagnosis.setStatustyp(selectedStatusType);
-            Integer diagnosisIssuerId = diagnosisIssuerIdComboBox.getValue();
-            Integer selectedCaseID = caseIDComboBox.getValue();
-            Integer selectedOpID = opIDComboBox.getValue();
-            LocalDateTime diagnosisDateValue = diagnosisDate.getLocalDateTime();
-            String selectedICD10Code = icd10CodeComboBox.getValue();
-            String freeTextValue = freeText.getText();
-            LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
-            Integer erstellerId = Integer.parseInt(creatorNameLabel.getText());
-            LocalDateTime aenderungsdatum = LocalDateTime.now();
-
-
 
             newDiagnosis.setFallId(selectedCaseID);
             newDiagnosis.setOpId(selectedOpID);
-            newDiagnosis.setDiagnoseDatum(diagnosisDateValue);
-            newDiagnosis.setIcd10Code(selectedICD10Code);
-            newDiagnosis.setFreitext(freeTextValue);
-            newDiagnosis.setDiagnoseStellerId(diagnosisIssuerId);
-            newDiagnosis.setErstellungsdatum(erstellungsdatum);
-            newDiagnosis.setErstellungsdatum(erstellungsdatum);
-            newDiagnosis.setErstellername(erstellerId);
-            newDiagnosis.setAenderungsdatum(aenderungsdatum);
+            newDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+            newDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+            newDiagnosis.setFreitext(freeText.getText());
+            newDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+            newDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
+            newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+            newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
-
+            newDiagnosis.setStatustyp("Def");
 
             newDiagnosis.store();
-
             System.out.println("Diagnosis saved successfully.");
+            Stage stage = (Stage) freeText.getScene().getWindow();
+            stage.close();
+
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to save diagnosis.");
+            System.out.println("Failed to save or update diagnosis.");
         }
     }
+    /**
+     * Updates an existing diagnosis record based on the provided diagnosis_Id.
+     */
+    private void updateExistingDiagnosis(DateTimeFormatter formatter) {
+        try {
+            // Fetch the existing DiagnoseRecord using the diagnosis_Id
+            DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnosis_Id))
+                    .fetchOne();
+
+            if (existingDiagnosis != null) {
+                // Update the existing record with new values
+                existingDiagnosis.setFallId(caseIDComboBox.getValue());
+                existingDiagnosis.setOpId(opIDComboBox.getValue());
+                existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
+                existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+                existingDiagnosis.setFreitext(freeText.getText());
+                existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+                existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
+                existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+                existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
+                existingDiagnosis.setNutzer(userID);
+                existingDiagnosis.setStatustyp("Def");
+
+                // Store the updated record
+                existingDiagnosis.store();
+                System.out.println("Diagnosis updated successfully.");
+
+                // Close the stage after updating
+                Stage stage = (Stage) freeText.getScene().getWindow();
+                stage.close();
+                //TODO: update the table
+                diagnosisController_Overview.fetchAndPopulateTable(existingDiagnosis.getFallId());
+
+            } else {
+                System.out.println("No existing diagnosis found for editing.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to update the existing diagnosis.");
+        }
+    }
+
 
 }

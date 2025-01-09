@@ -19,8 +19,8 @@
         </TableView>
         <HBox alignment="CENTER" layoutY="370.0" prefWidth="275.0" spacing="45.0">
             <children>
-                <Button fx:id="case_editing" minWidth="100" mnemonicParsing="false" onAction="#EditeCase" text="Fall bearbeiten" VBox.vgrow="NEVER" />
-                <Button fx:id="btnDiag" minWidth="100" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen anzeigen" HBox.hgrow="ALWAYS" />
+                <Button fx:id="case_editing" minWidth="100" mnemonicParsing="false" onAction="#EditeCase" text="Bearbeiten" VBox.vgrow="NEVER" />
+                <Button fx:id="listDiagnosis" minWidth="100" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen" HBox.hgrow="ALWAYS" />
             </children>
         </HBox>
     </VBox>

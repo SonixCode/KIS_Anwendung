@@ -81,14 +81,14 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Setter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
     public void setOpSaal(String value) {
-        set(4, value);
+        set(4, value == null || value.trim().isEmpty() ? "0" : value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
     public Integer getOpSaal() {
-        return (Integer) get(4);
+        return (Integer) get(4); // Adjust the index to match the correct field position in your schema
     }
 
     /**
@@ -109,7 +109,7 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Setter for
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public void setAnzahlBauchtuecherBeginn(Integer value) {
+    public void setAnzahlBauchtuecherBeginn(String value) {
         set(6, value);
     }
 
@@ -117,22 +117,22 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Getter for
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public Integer getAnzahlBauchtuecherBeginn() {
-        return (Integer) get(6);
+    public String getAnzahlBauchtuecherBeginn() {
+        return (String) get(6);
     }
 
     /**
      * Setter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public void setAnzahlBauchtuecherEnde(Integer value) {
+    public void setAnzahlBauchtuecherEnde(String value) {
         set(7, value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public Integer getAnzahlBauchtuecherEnde() {
-        return (Integer) get(7);
+    public String getAnzahlBauchtuecherEnde() {
+        return (String) get(7);
     }
 
     /**
@@ -346,7 +346,8 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
         setOpId(opId);
         setFallId(fallId);
         setStation(station);
-        setOpSaal(opSaal);
+        setStatustyp(statustyp);
+        setOpSaal(opSaal == null || opSaal.trim().isEmpty() ? "0" : opSaal);
         setHinweise(hinweise);
         setAnzahlBauchtuecherBeginn(anzahlBauchtuecherBeginn);
         setAnzahlBauchtuecherEnde(anzahlBauchtuecherEnde);

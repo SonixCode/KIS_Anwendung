@@ -23,7 +23,6 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
-    public static final Index OPERATION_FK_OPERATION_OP_SAAL = Internal.createIndex(DSL.name("fk_operation_op_saal"), Operation.OPERATION, new OrderField[] { Operation.OPERATION.OP_SAAL }, false);
     public static final Index DIAGNOSE_OP_ID = Internal.createIndex(DSL.name("OP_ID"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.OP_ID }, false);
     public static final Index DIAGNOSE_STATUSTYP = Internal.createIndex(DSL.name("Statustyp"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.STATUSTYP }, false);
     public static final Index OPERATION_STATUSTYP = Internal.createIndex(DSL.name("Statustyp"), Operation.OPERATION, new OrderField[] { Operation.OPERATION.STATUSTYP }, false);

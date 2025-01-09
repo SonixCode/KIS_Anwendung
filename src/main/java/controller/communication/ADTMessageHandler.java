@@ -4,6 +4,7 @@ import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
+import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 
@@ -19,17 +20,20 @@ import java.util.Map;
 public class ADTMessageHandler implements ReceivingApplication<Message> {
 
     private final DSLContext db;
+    private CommunicationsController controller;
 
     /**
      * Constructor for ADTMessageHandler.
      * @param db DSLContext for database interaction.
      */
-    public ADTMessageHandler(DSLContext db) {
+    public ADTMessageHandler(DSLContext db, CommunicationsController controller) {
         this.db = db;
+        this.controller = controller;
     }
 
     @Override
     public boolean canProcess(Message message) {
+        System.out.println("canProcess");
         return message instanceof ADT_A01;
     }
 
@@ -41,28 +45,47 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
         ADT_A01 adtMessage = (ADT_A01) message;
 
+
+
         try {
             // Extract patient and admission details
             PatientRecord patient = processPatient(adtMessage);
             FallRecord fall = processFall(adtMessage, patient);
 
-            // Retrieve or create a ProzedurRecord for storing procedure data
-            ProzedurRecord prozedurRecord = db.fetchOne(model.db.jooq.tables.Prozedur.PROZEDUR,
-                    model.db.jooq.tables.Prozedur.PROZEDUR.OP_ID.eq(fall.getFallId()));
+            /**
+             * Check if procedures are included in the message
+             */
+            if (adtMessage.getPROCEDUREReps() > 0) {
 
-            if (prozedurRecord == null) {
-                // Create a new ProzedurRecord if it doesn't exist
-                prozedurRecord = db.newRecord(model.db.jooq.tables.Prozedur.PROZEDUR);
-                prozedurRecord.setOpId(fall.getFallId());
-                prozedurRecord.store();
+                // Retrieve or create a ProzedurRecord for storing procedure data
+                ProzedurRecord prozedurRecord = db.fetchOne(model.db.jooq.tables.Prozedur.PROZEDUR,
+                        model.db.jooq.tables.Prozedur.PROZEDUR.OP_ID.eq(fall.getFallId()));
+
+                if (prozedurRecord == null) {
+                    // Create a new ProzedurRecord if it doesn't exist
+                    prozedurRecord = db.newRecord(model.db.jooq.tables.Prozedur.PROZEDUR);
+                    prozedurRecord.setOpId(fall.getFallId());
+                    prozedurRecord.store();
+                }
+
+                // Handle procedures from the message
+                handleProcedures(adtMessage, prozedurRecord);
+
+            } else {
+                // Optionally, log that no procedures were found
+                System.out.println("No procedures found in the message. Skipping procedure handling.");
             }
 
             // Process diagnoses and procedures
             handleDiagnoses(adtMessage, fall);
-            handleProcedures(adtMessage, prozedurRecord);
+            //handleProcedures(adtMessage, prozedurRecord);
 
             // Log the processed message
             logMessage(message.toString());
+
+            //show ADT-Message in Table
+            String messagecontent = message.encode();
+            controller.addAdtMessageToTable(messagecontent);
 
             // Return an acknowledgment message
             return message.generateACK();
@@ -78,10 +101,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-        String patientId = adt.getPID().getPatientIdentifierList(0).getIDNumber().getValue();
-        PatientRecord patient = db.fetchOne(model.db.jooq.tables.Patient.PATIENT,
-                model.db.jooq.tables.Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientId)));
+        //extract name and birthdate from the message to check if the patient already exists in our database
+        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue();
+        String lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
+        String birthDate = adt.getPID().getDateTimeOfBirth().getValue();
 
+        PatientRecord patient = db.fetchOne(
+                model.db.jooq.tables.Patient.PATIENT,
+                Patient.PATIENT.VORNAME.eq(firstName)
+                        .and(Patient.PATIENT.NACHNAME.eq(lastName))
+                        .and(Patient.PATIENT.GEBURTSDATUM.eq(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd"))))
+        );
         if (patient == null) {
             // Create a new patient record if it doesn't exist
             patient = db.newRecord(model.db.jooq.tables.Patient.PATIENT);
@@ -110,6 +140,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         patient.setPlz(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue());
         patient.setStadt(adt.getPID().getPatientAddress(0).getCity().getValue());
         patient.setStrasse(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetName().getValue());
+        patient.setErstellername(111111);
     }
 
     /**
@@ -147,11 +178,36 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         // Map admission and discharge details
         fall.setFallId(Integer.valueOf(adt.getPV1().getVisitNumber().getIDNumber().getValue()));
         fall.setPatientenId(patient.getPatientenId());
-        fall.setAufnahmedatum(LocalDateTime.parse(adt.getPV1().getAdmitDateTime().getValue()));
-        if (adt.getPV1().getDischargeDateTime().getValue() != null) {
-            fall.setEntlassungsdatum(LocalDateTime.parse(adt.getPV1().getDischargeDateTime().getValue()));
+        // Define the custom formatter for the date format yyyyMMddHHmmss
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+        // Parse the admit date
+        String admitDateTime = adt.getPV1().getAdmitDateTime().getValue();
+        fall.setAufnahmedatum(LocalDateTime.parse(admitDateTime, formatter));
+
+        // Parse the discharge date if it's not null
+        String dischargeDateTime = adt.getPV1().getDischargeDateTime().getValue();
+        if (dischargeDateTime != null) {
+            fall.setEntlassungsdatum(LocalDateTime.parse(dischargeDateTime, formatter));
         }
+
+        // Get station value from the message
+        String stationValue = adt.getPV1().getAssignedPatientLocation().getFacility().getNamespaceID().getValue();
+
+        // Check if the station already exists in the database
+        model.db.jooq.tables.records.StammdatenStationRecord station = db.fetchOne(model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION,
+                model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION.STATION.eq(stationValue));
+
+        if (station == null) {
+            // If the station doesn't exist, create a new station
+            station = db.newRecord(model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION);
+            station.setStation(stationValue);
+            station.setBezeichnung("vom KIS übernommen");
+            station.store();  // Store the new station
+        }
+
         fall.setStation(adt.getPV1().getAssignedPatientLocation().getFacility().getNamespaceID().getValue());
+        fall.setErstellername(111111);
     }
 
     /**
@@ -195,7 +251,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         diagnosis.setFreitext(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue());
         diagnosis.setDiagnoseDatum(LocalDateTime.now());
         diagnosis.setStatustyp("Aktiv");
-        diagnosis.setDiagnoseStellerId(1);
+        diagnosis.setDiagnoseStellerId(111111);
+        diagnosis.setErstellername(111111);
     }
 
     /**
@@ -221,6 +278,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             mapProcedureData(adt, procedure, op, i);
 
             if (procedure.changed()) {
+                System.out.println("OPS_Code: " + procedure.getOpsCode());
                 procedure.store();
             }
         }
@@ -236,7 +294,19 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      */
     private void mapProcedureData(ADT_A01 adt, ProzedurRecord procedure, ProzedurRecord op, int index) throws HL7Exception {
         // Extract procedure details
-        procedure.setOpsCode(adt.getPROCEDURE(index).getPR1().getPr13_ProcedureCode().getIdentifier().getValue());
+        /**
+        String procedureOPSCode = adt.getPROCEDURE(index).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
+        System.out.println("Extracted OPS_Code: " + procedureOPSCode);
+        if (procedureOPSCode != null && !procedureOPSCode.isEmpty()) {
+            procedure.setOpsCode(procedureOPSCode);
+        }
+        else {
+            procedure.setOpsCode("0-000");
+        }
+         */
+
+        procedure.setOpsCode("0-000");
+
 
         // Map procedure date and time
         String procedureDateValue = adt.getPROCEDURE(index).getPR1().getProcedureDateTime().getValue();
@@ -244,14 +314,14 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             procedure.setProzedurDatum(LocalDateTime.parse(procedureDateValue, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
         }
 
-        procedure.setDurchgefuehrtVon(1);
+        procedure.setDurchgefuehrtVon(111111);
 
         String procedureDescription = adt.getPROCEDURE(index).getPR1().getProcedureDescription().getValue();
         if (procedureDescription != null) {
             procedure.setFreitext(procedureDescription);
         }
 
-        procedure.setErstellername(1);
+        procedure.setErstellername(111111);
         procedure.setOpId(op.getOpId());
     }
 
