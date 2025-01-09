@@ -340,7 +340,7 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Create a detached, initialised OperationRecord
      */
-    public OperationRecord(Integer opId, Integer fallId, String station, String statustyp, String opSaal, String hinweise, String anzahlBauchtuecherBeginn, String anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
+    public OperationRecord(Integer opId, Integer fallId, String station, String opSaal, String hinweise, Integer anzahlBauchtuecherBeginn, Integer anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
         super(Operation.OPERATION);
 
         setOpId(opId);

@@ -32,6 +32,7 @@ public class Main extends Application {
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
     private static final String DB_USER = "pmiw24ops";
     private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
+    private static Main main;
 
 
     public static void main(String[] args) {
@@ -41,6 +42,7 @@ public class Main extends Application {
 
     @Override
     public void init() throws Exception {
+        main = this;
         try {
             context = DatabaseConnection.getInstance().getContext();
         } catch (SQLException e) {
@@ -55,6 +57,12 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+        root = ControllerInjection.load("/fxml/LoginForm.fxml",
+                Map.of(
+                        LoginController.class, () -> new LoginController(context)
+
+                )
+        );
         // All the predefined themes
 //        Theme theme = new PrimerLight();
 //        Theme theme = new PrimerDark();
@@ -86,6 +94,12 @@ public class Main extends Application {
 
     @Override
     public void stop() {
+        System.out.println("stage: " + LoginController.getInstance().getStage());
+        LoginController.getInstance().getStage().close();
+    }
+
+    public static Main getInstance() {
+        return main;
         System.out.println("Closing app");
 
         // Остановка HL7 сервера перед закрытием приложения

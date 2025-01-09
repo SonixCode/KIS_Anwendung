@@ -7,6 +7,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import model.db.jooq.tables.*;
+import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
@@ -26,7 +27,7 @@ public class OverviewController implements Refreshable {
         this.context = context;
     }
 
-    private DSLContext context;
+    private final DSLContext context;
     private List<PatientRecord> patients;
     private StammdatenStationRecord selectedStation;
     private String station;
@@ -54,7 +55,8 @@ public class OverviewController implements Refreshable {
 
     @FXML
     private void clearSelection() {
-        station = "all";
+        selectStation.setValue(null);
+        //stationSelection();
         filterPostOpD.setSelected(false);
         filterPraeOpD.setSelected(false);
         patientOverviewController.fetchForPatient(null);
@@ -63,13 +65,13 @@ public class OverviewController implements Refreshable {
     }
 
     private void stationSelection(){
-        selectStation.setOnAction(event -> {
+        selectStation.setOnAction(event -> { //TODO: Fehlermeldung bei selectedSTation = null nach Filterzurücksetzen beheben
             patientOverviewController.clearTable();
             selectedStation = selectStation.getValue();
             station = selectedStation.getStation();
             patientOverviewController.fetchForPatient(station);
 
-            if ("all".equals(selectedStation)) {
+            if (station == null) {
                 System.out.println("Keine Einschränkung: Alle Stationen werden berücksichtigt.");
             } else {
                 System.out.println("Ausgewählte Station: " + selectedStation);
@@ -77,10 +79,10 @@ public class OverviewController implements Refreshable {
         });
     }
 
-
     private void filterOptions(){
         List<Integer> patientIds = patientOverviewController.getPatientIDs();
         LocalDateTime now = LocalDateTime.now();
+
         filterPostOpD.setOnAction(event -> {
             if (filterPostOpD.isSelected() && !filterPraeOpD.isSelected()){
                 patients = context.selectDistinct(Patient.PATIENT.fields())
@@ -106,6 +108,8 @@ public class OverviewController implements Refreshable {
             }
             if (filterPraeOpD.isSelected() && filterPostOpD.isSelected()) {
                 JOptionPane.showMessageDialog(null, "Bitte wähle nur einen Filter aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                filterPostOpD.setSelected(false);
+                filterPraeOpD.setSelected(false);
             }
 
         });
@@ -137,6 +141,8 @@ public class OverviewController implements Refreshable {
             }
             if (filterPraeOpD.isSelected() && filterPostOpD.isSelected()) {
                 JOptionPane.showMessageDialog(null, "Bitte wähle nur einen Filter aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                filterPostOpD.setSelected(false);
+                filterPraeOpD.setSelected(false);
             }
         });
 
@@ -144,7 +150,6 @@ public class OverviewController implements Refreshable {
 
 
     }
-
 
     private void loadStations() {
         try {
@@ -164,12 +169,8 @@ public class OverviewController implements Refreshable {
         }
     }
 
-
-
     @Override
     public void fetchAndSetAll() {
-        //patientOverviewController.fetchAndSetAll();
-        //caseOverviewController.fetchAndSetAll();
-        //OPOverviewController.fetchAndSetAll();
+        patientOverviewController.fetchForPatient(null);
     }
 }

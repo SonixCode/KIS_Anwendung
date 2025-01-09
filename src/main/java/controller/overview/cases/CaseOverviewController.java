@@ -18,7 +18,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.OperationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
@@ -60,6 +62,8 @@ public class CaseOverviewController implements Refreshable {
 
 
     }
+
+    //TODO: Statustypenspalte füllen
 
     @FXML
     private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
@@ -126,6 +130,12 @@ public class CaseOverviewController implements Refreshable {
         });
     }
 
+    @FXML
+    public void updateCaseTable(Integer patID){ //TODO: in caseController hinzufügen
+        caseOPTable.getItems().clear();
+        fetchForPatient(patID);
+    }
+
     public void clearTable(){
         opOverviewController.fetchForFall(0);
     }
@@ -157,7 +167,7 @@ public class CaseOverviewController implements Refreshable {
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
-                    Map.of(CaseController.class, () -> new CaseController(selectedCase.getPatientenId(), selectedCase.getFallId(), context))); // Pass the patient ID to the CaseController
+                    Map.of(CaseController.class, () -> new CaseController(this, selectedCase.getPatientenId(), selectedCase.getFallId(), context))); // Pass the patient ID to the CaseController
             Stage stage = new Stage();
             stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));

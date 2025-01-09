@@ -154,10 +154,10 @@ public class PatientController {
 
 
             patId.setText(String.valueOf(nextPatientId));
-            System.out.println("Next Prozedur_ID: " + nextPatientId);
+            System.out.println("Next Patient_ID: " + nextPatientId);
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to load next Prozedur_ID.");
+            System.out.println("Failed to load next Patient_ID.");
         }
     }
 
@@ -323,7 +323,7 @@ public class PatientController {
                 patientRecord.store();
                 //update the GUI
                 admissionController.loadPatients();
-                // TODO:update the gui with the loadpatient method from the AdmissionController
+                admissionController.updateOverview();
                 // Close the stage
                 Stage stage = (Stage) patientFirstname.getScene().getWindow();
                 stage.close();

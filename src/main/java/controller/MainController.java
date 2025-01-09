@@ -8,11 +8,15 @@ import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.stage.Stage;
 import org.jooq.DSLContext;
+import main.Main;
 
+import static controller.LoginController.getInstance;
 import static controller.LoginController.userID;
 
 @SuppressWarnings("unused")
@@ -40,8 +44,6 @@ public class MainController {
 		this.context = context;
 	}
 
-	//TODO: log out button
-
 	@FXML
 	private void initialize() {
 		setUser();
@@ -49,5 +51,11 @@ public class MainController {
 
 	public void setUser() {
 		employeeId.setText(Integer.toString(userID));
+	}
+
+	@FXML
+	private void logOut() throws Exception {
+		Main.getInstance().stop();
+		Main.getInstance().start(LoginController.getInstance().getStage());
 	}
 }

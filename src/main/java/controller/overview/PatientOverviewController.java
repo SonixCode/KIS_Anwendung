@@ -52,7 +52,7 @@ public class PatientOverviewController {
 
     }
 
-    private void handleRowSelection(PatientRecord clickedPatient) {
+    public void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
 
@@ -62,6 +62,7 @@ public class PatientOverviewController {
 
     public void fetchForPatient(String station) {
         List<PatientRecord> patients;
+        opListPatients.getItems().clear();
         caseOverviewController.fetchForPatient(0);
         opListPatients.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
@@ -124,6 +125,11 @@ public class PatientOverviewController {
             e.printStackTrace();
             System.out.println("Error loading patients into Table.");
         }
+    }
+    @FXML
+    public void updatePatientTable(Integer patID){ //TODO: in patientController hinzufügen
+        clearTable();
+        fetchForPatient(null);
     }
 }
 

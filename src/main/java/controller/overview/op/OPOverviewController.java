@@ -1,8 +1,6 @@
 package controller.overview.op;
 
-import controller.DatabaseConnection;
 import controller.Refreshable;
-import controller.admission.CaseController;
 import controller.admission.OPController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -19,17 +17,14 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
-import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
 import org.jooq.meta.derby.sys.Sys;
 import util.ControllerInjection;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +39,7 @@ public class OPOverviewController implements Refreshable {
     private DSLContext context;
     private int selectedFallID;
     private OperationRecord selectedOperation;
+    public int selectedPatId;
 
     @FXML
     private TableView<OperationRecord> opTable;
@@ -63,15 +59,16 @@ public class OPOverviewController implements Refreshable {
 
     @FXML
     private void initialize() {
+        opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         System.out.println("Initialize OpOverviewController!");
     }
 
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
-        System.out.println("New op Window!");
+        System.out.println("New Procedure Window!");
         try {
-            Parent root = ControllerInjection.load("/fxml/PaneProcedure.fxml",
-                    ProcedureController.class, ProcedureController::new);
+            Parent root = ControllerInjection.load("/fxml/PaneProzedurOverview.fxml",
+                    ProcedureOverviewController.class, () -> new ProcedureOverviewController(selectedOperation.getOpId(), context));
             Stage stage = new Stage();
             stage.setTitle("Prozeduren");
             stage.setScene(new Scene(root));
@@ -80,7 +77,7 @@ public class OPOverviewController implements Refreshable {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+
     }
 
     @FXML
@@ -95,12 +92,19 @@ public class OPOverviewController implements Refreshable {
                 selectedOperation.store();
                 System.out.println("storniert: " + selectedOperation.getStorniert());
                 System.out.println("Cancel Operation!");
+                updateOperationTable(selectedOperation.getFallId());
             }
             else{
                 JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
             };
 
         };
+    }
+
+    @FXML
+    public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also patient und case und das dann in den save button einfügen
+        opTable.getItems().clear();
+        fetchForFall(fallID);
     }
 
     private void handleRowSelection(OperationRecord clickedOperation) {
@@ -121,11 +125,11 @@ public class OPOverviewController implements Refreshable {
         });
         try {
             List<OperationRecord> op = context
-                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STATUSTYP, Operation.OPERATION.STORNIERT)
+                    .select(Operation.OPERATION.OP_ID, Operation.OPERATION.FALL_ID, Operation.OPERATION.VORBEREITUNGSBEGINN, Operation.OPERATION.OP_ENDE, Operation.OPERATION.STORNIERT)
                     .from(Operation.OPERATION)
                     .where(Operation.OPERATION.FALL_ID.eq(fallID))
                     .fetchInto(OperationRecord.class);
-            // Create an ObservableList to store PatientRecord objects
+
             ObservableList<OperationRecord> opList = FXCollections.observableArrayList(op);
             System.out.println(opList);
 
@@ -134,9 +138,10 @@ public class OPOverviewController implements Refreshable {
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
             planung.setCellValueFactory(cellData -> {
-                int wert = cellData.getValue().getStorniert(); // Annahme: getStorniert() liefert 0 oder 1
-                String anzeigeWert = (wert == 0) ? "planmäßig" : "storniert";
-                return new SimpleStringProperty(anzeigeWert);
+                int value = cellData.getValue().getStorniert();
+                System.out.println("Storniert: " + value);
+                String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+                return new SimpleStringProperty(displayedValue);
             });
 
             opTable.setItems(opList);
@@ -145,7 +150,7 @@ public class OPOverviewController implements Refreshable {
 
         } catch (Exception e) {
             e.printStackTrace();
-
+            System.out.println("Daten nicht erfolgreich in die Übersichtstabelle (ops) geladen.");
         }
     }
 
@@ -162,16 +167,25 @@ public class OPOverviewController implements Refreshable {
                     .where(Operation.OPERATION.OP_ID.eq(opId))
                     .fetchInto(OperationRecord.class);
 
+            Integer fallID = operations.get(0).getFallId();
+            List<FallRecord> cases = context
+                    .selectFrom(Fall.FALL)
+                    .where(Fall.FALL.FALL_ID.eq(fallID))
+                    .fetchInto(FallRecord.class);
+            Integer patID = cases.get(0).getPatientenId();
+
+            if (selectedOpTable == null) {
+                System.out.println("No op selected!");
+                return;
+            }
             OperationRecord selectedOp = operations.get(0);
             System.out.println("Clicked op to edit: " + selectedOp);
-            //openEditCaseWindow(selectedCase.getFallId());
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
-
-            Map.of(OPController.class, () -> new OPController(selectedOp.getOpId(), context)));
+                    Map.of(OPController.class, () -> new OPController(this, selectedOp.getOpId(), patID, context)));
             Stage stage = new Stage();
-            stage.setTitle("OP anlegen");
+            stage.setTitle("OP bearbeiten");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {

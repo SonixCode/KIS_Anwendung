@@ -7,25 +7,20 @@ import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
+import controller.overview.op.ProcedureOverviewController;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.StammdatenPersonal;
-import model.db.jooq.tables.records.PatientRecord;
 import model.db.jooq.tables.records.StammdatenPersonalRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +41,7 @@ public class LoginController {
     public static LoginController loginController;
     public static Integer userID;          //TODO: globale Variable ggf ändern
     public boolean loginSuccess;
+    public Stage stage;
 
 
     public LoginController(DSLContext context, HL7Server hl7Server) {
@@ -59,6 +55,7 @@ public class LoginController {
         System.out.println("Initialize Login-Tab!");
         getPersonalData();
         loginButton.setDefaultButton(true);
+        loginController = this;
     }
 
 
@@ -81,24 +78,26 @@ public class LoginController {
                 OPOverviewController opOverviewController = new OPOverviewController(context);
                 CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
                 PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
+                OverviewController overviewController = new OverviewController(patientOverviewController, context);
                 Map<Class<?>, Supplier<Object>> map = new HashMap<>();
                 map.put(MainController.class, () -> new MainController(context));
-                map.put(AdmissionController.class, () -> new AdmissionController(context));
                 map.put(CaseController.class, () -> new CaseController(context));
-                map.put(OPController.class, () -> new OPController(context));
+                map.put(OPController.class, () -> new OPController(opOverviewController, context));
                 map.put(PatientController.class, () -> new PatientController(context));
-                map.put(OverviewController.class, () -> new OverviewController(patientOverviewController, context));
+                map.put(OverviewController.class, () -> overviewController);
+                map.put(AdmissionController.class, () -> new AdmissionController(overviewController, context));
                 map.put(PatientOverviewController.class, () -> patientOverviewController);
                 map.put(CaseOverviewController.class, () -> caseOverviewController);
                 map.put(OPOverviewController.class, () -> opOverviewController);
                 map.put(CommunicationsController.class, () -> new CommunicationsController(context, hl7Server.getServerAddress(), hl7Server.getServerPort()));
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
+                map.put(ProcedureOverviewController.class, () -> new ProcedureOverviewController(context));
 
                 Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
                         map
                 );
-                Stage stage = (Stage) usernameField.getScene().getWindow();
+                stage = (Stage) usernameField.getScene().getWindow();
                 stage.setScene(new Scene(root));
                 stage.setTitle("OPS");
                 break;
@@ -113,5 +112,9 @@ public class LoginController {
     public String getUser(){
         String username = usernameField.getText();
         return username;
+    }
+
+    public Stage getStage() {
+        return stage;
     }
 }

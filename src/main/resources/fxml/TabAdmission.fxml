@@ -12,9 +12,9 @@
          <children>
           <AnchorPane minWidth="-Infinity" prefHeight="110.0" prefWidth="876.0">
                <children>
-            		<Text layoutX="234.0" layoutY="48.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient auswählen" />
+            		<Text layoutX="152.0" layoutY="50.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Bitte wähle einen Patient aus: " />
                   <DBComboBox fx:id="selectPatient" layoutX="346.0" layoutY="31.0" prefWidth="150.0" />
-                  <Button layoutX="540.0" layoutY="26.0" mnemonicParsing="false" onAction="#editPatient" prefHeight="34.0" prefWidth="114.0" text="Pat_Bearbeiten" />
+                  <Button layoutX="540.0" layoutY="30.0" mnemonicParsing="false" onAction="#editPatient" prefHeight="34.0" minWidth="150.0" text="Patienten bearbeiten" />
                </children>
             </AnchorPane>
          </children>
@@ -22,7 +22,7 @@
       <Pane layoutY="286.0" prefHeight="65.0" prefWidth="876.0" />
       <Button layoutX="93.0" layoutY="124.0" mnemonicParsing="false" onAction="#createCase" prefHeight="34.0" prefWidth="150.0" text="Fall anlegen" />
       <Button layoutX="93.0" layoutY="221.0" mnemonicParsing="false" onAction="#createDiagnosis" prefHeight="34.0" prefWidth="150.0" text="Diagnose anlegen" />
-      <Button layoutX="595.0" layoutY="221.0" mnemonicParsing="false" onAction="#createOP" prefHeight="34.0" prefWidth="150.0" text="OP anlegen" />
-      <Button layoutX="595.0" layoutY="124.0" mnemonicParsing="false" onAction="#createProcedure" prefHeight="34.0" prefWidth="150.0" text="Prozedur anlegen" />
+      <Button layoutX="595.0"  layoutY="124.0" mnemonicParsing="false" onAction="#createOP" prefHeight="34.0" prefWidth="150.0" text="OP anlegen" />
+      <Button layoutX="595.0" layoutY="221.0" mnemonicParsing="false" onAction="#createProcedure" prefHeight="34.0" prefWidth="150.0" text="Prozedur anlegen" />
 	</children>
 </AnchorPane>

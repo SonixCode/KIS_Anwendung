@@ -1,6 +1,7 @@
 package controller.admission;
 
 import controller.DatabaseConnection;
+import controller.overview.OverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -49,6 +50,8 @@ public class AdmissionController {
     @FXML
     private OPController opController; //line 26-27 in TabAdmission.fxml
 
+    private OverviewController overviewController;
+
     // Database connection details
     //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01"; //TODO: soll rausgelöscht werden
     //private static final String DB_USER = "pmiw24ops";
@@ -56,7 +59,8 @@ public class AdmissionController {
 
 
 
-    public AdmissionController(DSLContext context) {
+    public AdmissionController(OverviewController overviewController, DSLContext context) {
+        this.overviewController = overviewController;
         this.context = context;
         patient = new PatientRecord();
     }
@@ -97,9 +101,6 @@ public class AdmissionController {
                 System.out.println("No patient selected!");
                 return;
             }
-
-            // Extract the patient ID from the selected item (format: "ID: Lastname,Firstname")
-           // int patientId = Integer.parseInt(selectedPatient.split(":")[0].trim());
 
             // Load the new window for creating a case
             root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",
@@ -144,11 +145,11 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(patient.getPatientenId(), context, "neu für Patient")); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(selectedPatient.id(), context)); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();
-            stage.setTitle("Op anlegen");
+            stage.setTitle("OP anlegen");
             stage.setScene(new Scene(root));
             stage.show();
         } catch (IOException e) {
@@ -217,5 +218,10 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
+
+    public void updateOverview(){
+        overviewController.fetchAndSetAll();
+    }
+
 
 }

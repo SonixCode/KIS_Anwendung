@@ -14,6 +14,7 @@
                 <TableColumn fx:id="fallId" prefWidth="75.0" text="Fall-ID" />
                 <TableColumn fx:id="aufnahme" prefWidth="150.0" text="Aufnahme" />
                 <TableColumn fx:id="entlassung" prefWidth="150.0" text="Entlassung" />
+                <TableColumn fx:id="statustyp" prefWidth="75.0" text="Status" />
             </columns>
         </TableView>
         <HBox alignment="CENTER" layoutY="370.0" prefWidth="275.0" spacing="45.0">

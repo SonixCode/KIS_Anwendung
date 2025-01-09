@@ -2,18 +2,21 @@ package controller.admission;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
+import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
+import org.jooq.Record1;
+import org.jooq.SelectConditionStep;
 
+import javax.swing.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -34,7 +37,7 @@ public class ProcedureController {
     private ComboBox<Integer> durchgefuehrtVon;
 
     @FXML
-    private TextField freitext;
+    private TextArea freitext;
 
     @FXML
     private GridPane gridPane;
@@ -60,6 +63,7 @@ public class ProcedureController {
     private final DSLContext context;
     private Integer patID;
     private Integer opID;
+    private Integer procedureID;
 
     /**
      Open connection to the Database
@@ -67,9 +71,14 @@ public class ProcedureController {
     public ProcedureController(DSLContext context){
          this.context = context;
      }
+
     public ProcedureController(Integer patID, DSLContext context){
         this.context = context;
         this.patID = patID;
+    }
+    public ProcedureController(DSLContext context, Integer procedureID){
+        this.context = context;
+        this.procedureID = procedureID;
     }
     public ProcedureController(int opID, Integer patID, DSLContext context){
         this.context = context;
@@ -79,14 +88,15 @@ public class ProcedureController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        if (patID != null){
-
-            if(opID != null){
-                loadAenderung();
-                //TODO: editing Modus ermöglichen
-
-            }
-            else{
+        if(procedureID != null){
+            prozedurId.setText(String.valueOf(procedureID));
+            loadDataForEditing();
+            loadOpsCodes();
+            loadDurchgefuehrtVon();
+            loadErstellung();
+            loadAenderung();
+        }
+        else if (patID != null){
                 removeRow(8);
                 removeRow(8);
                 loadNextProzedurID();
@@ -94,7 +104,6 @@ public class ProcedureController {
                 loadOpsCodes();
                 loadDurchgefuehrtVon();
                 loadErstellung();
-            }
         }
         else{
             removeRow(8);
@@ -107,6 +116,9 @@ public class ProcedureController {
         }
 
     }
+
+
+
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -140,15 +152,35 @@ public class ProcedureController {
         }
     }
 
+    private void loadDataForEditing(){
+        List<ProzedurRecord> procedures = context.selectFrom(Prozedur.PROZEDUR)
+                .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
+                .fetchInto(ProzedurRecord.class);
+        System.out.println(procedures);
+
+        int opID = procedures.get(0).getOpId();
+
+        List<OperationRecord> operation = context.selectFrom(Operation.OPERATION)
+                .where(Operation.OPERATION.OP_ID.eq(opID))
+                .fetchInto(OperationRecord.class);
+
+        int caseID = operation.get(0).getFallId();
+
+        List<FallRecord> cases = context.selectFrom(model.db.jooq.tables.Fall.FALL)
+                .where(model.db.jooq.tables.Fall.FALL.FALL_ID.eq(caseID))
+                .fetchInto(FallRecord.class);
+
+        patID = cases.get(0).getPatientenId();
+        loadPatCaseAndOpIDs(patID);
+    }
+
     private void loadCaseAndOpIDs() {
         try {
-
             caseIdComboBox.getItems().clear();
             opId.getItems().clear();
 
             List<Integer> caseIDs = context.select(model.db.jooq.tables.Fall.FALL.FALL_ID)
                     .from(model.db.jooq.tables.Fall.FALL)
-                    //.where(model.db.jooq.tables.Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .fetchInto(Integer.class);
 
 
@@ -156,8 +188,12 @@ public class ProcedureController {
 
 
             caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-                if (newValue != null) {
+                if (!caseIDs.isEmpty()) {
                     loadOpIDsForCase(newValue);
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Keine Fälle für diesen Patienten vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                    caseIdComboBox.getSelectionModel().clearSelection();
                 }
             });
 
@@ -168,7 +204,6 @@ public class ProcedureController {
 
     private void loadPatCaseAndOpIDs(int patID) {
         try {
-
             caseIdComboBox.getItems().clear();
             opId.getItems().clear();
 
@@ -182,8 +217,11 @@ public class ProcedureController {
 
 
             caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-                if (newValue != null) {
+                if (!caseIDs.isEmpty()) {
                     loadOpIDsForCase(newValue);
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Keine Fälle für diesen Patienten vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
                 }
             });
 
@@ -207,9 +245,13 @@ public class ProcedureController {
                     .where(Operation.OPERATION.FALL_ID.eq(caseID))
                     .fetchInto(Integer.class);
 
-
-            opId.getItems().addAll(opIDs);
-
+            if (!opIDs.isEmpty()) {
+                opId.getItems().addAll(opIDs);
+            }
+            else{
+                JOptionPane.showMessageDialog(null, "Keine OPs für diesen Fall vorhanden.", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                caseIdComboBox.getSelectionModel().clearSelection();
+            }
             System.out.println("OP IDs loaded successfully for Case ID: " + caseID);
         } catch (Exception e) {
             e.printStackTrace();
@@ -226,6 +268,7 @@ public class ProcedureController {
         try {
             List<String> opsCodes = context.select(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG.OPS_CODE)
                     .from(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG)
+                    .where(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG.ENDSTAENDIG.eq((byte) 1))
                     .fetchInto(String.class);
             opsCode.getItems().addAll(opsCodes);
             System.out.println("OPS Codes loaded successfully.");
@@ -277,18 +320,30 @@ public class ProcedureController {
         try {
             ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
             newProcedure.setProzedurId(Integer.parseInt(prozedurId.getText()));
-            newProcedure.setOpId(opId.getValue());
-            newProcedure.setOpsCode(opsCode.getValue());
-            newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
-            newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
-            newProcedure.setFreitext(freitext.getText());
-            newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
-            newProcedure.setErstellungsdatum(prozedurErstellungsdatum.getText() != null && !prozedurErstellungsdatum.getText().isEmpty() ? LocalDateTime.parse(prozedurErstellungsdatum.getText()) : null);
-            newProcedure.setNutzer(userID);
-            newProcedure.setAenderungsdatum(LocalDateTime.now());
-            newProcedure.store();
+            if (opId.getValue() != null) {
+                newProcedure.setOpId(opId.getValue()); //TODO: theoretisch müsste man hier bei jedem Wert ein Alert schalten, damit die Speicherung eines leeren Wertes unterbunden wird, aber laut Handels reicht es so?
+                newProcedure.setOpsCode(opsCode.getValue());
+                newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
+                newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
+                newProcedure.setFreitext(freitext.getText());
+                newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+                String inputErstellungsdatum= prozedurErstellungsdatum.getText().replace ( " " , "T" );
+                newProcedure.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
+                newProcedure.setNutzer(userID);
+                newProcedure.setAenderungsdatum(LocalDateTime.now());
+                newProcedure.store();
 
-            System.out.println("Procedure created successfully.");
+                System.out.println("Procedure created successfully.");;
+                Stage stage = (Stage) opId.getScene().getWindow();
+                //TODO: den zugehörigen Fall für opId.getValue() herausfinden für die updatefunktion
+                //opOverviewController.updateOperationTable(fall_ID);
+                stage.close();
+            }
+            else{
+                JOptionPane.showMessageDialog(null, "Es ist keine OP-ID ausgewählt! Wenn keine vorhanden ist, muss eine Operation angelegt werden!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+
+            }
+
 
         } catch (Exception e) {
             e.printStackTrace();

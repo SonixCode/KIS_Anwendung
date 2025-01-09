@@ -9,6 +9,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.GridPane;
+import model.db.jooq.tables.*;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Operation;
@@ -365,6 +366,7 @@ public class DiagnosisController {
 
             List<String> icd10Codes = context.select(model.db.jooq.tables.StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG.ICD10_CODE)
                     .from(model.db.jooq.tables.StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG)
+                    .where(StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG.ENDSTAENDIG.eq((byte) 1))
                     .fetchInto(String.class);
 
             icd10CodeComboBox.getItems().addAll(icd10Codes);
