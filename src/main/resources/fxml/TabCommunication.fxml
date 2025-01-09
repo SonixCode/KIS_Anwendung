@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Text?>
 
+<?import javafx.scene.control.Label?>
 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.communication.CommunicationsController">
     <children>
         <Text layoutX="40.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Zieladresse" />
@@ -15,6 +16,9 @@
         <ComboBox fx:id="communicationsObject" layoutX="556.0" layoutY="84.0" prefHeight="25.0" prefWidth="195.0" />
         <TextField fx:id="communicationsIpAddress" layoutX="110.0" layoutY="84.0" prefHeight="25.0" prefWidth="142.0" />
         <TextField fx:id="communicationsPort" layoutX="302.0" layoutY="84.0" prefHeight="25.0" prefWidth="75.0" />
+
+        <Text layoutX="770.0" layoutY="94.0" text="Aktuelle Server-Details:" />
+        <Label fx:id="serverDetailsLabel" layoutX="770.0" layoutY="100.0" text="Server Details" />
 
         <!-- Table for displaying HL7 messages -->
         <TableView fx:id="ts" layoutX="26.0" layoutY="128.0" prefHeight="800.0" prefWidth="1000.0">

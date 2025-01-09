@@ -10,10 +10,7 @@ import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Patient;
@@ -32,6 +29,8 @@ import java.util.List;
 public class CommunicationsController {
 
     private DSLContext context;
+    private String serverIpAddress;
+    private int serverPort;
 
     @FXML
     private TextField communicationsIpAddress; // Field for target address
@@ -49,13 +48,16 @@ public class CommunicationsController {
     private TableColumn<MessageLog, String> adtColumn;
     @FXML
     private TableColumn<MessageLog, String> barColumn;
+    @FXML
+    private Label serverDetailsLabel;
 
 
-
-
-    public CommunicationsController(DSLContext context) {
+    public CommunicationsController(DSLContext context, String serverIpAddress, int serverPort) {
         this.context = context;
+        this.serverIpAddress = serverIpAddress;
+        this.serverPort = serverPort;
     }
+
 
     @FXML
 	private void initialize() {
@@ -71,6 +73,17 @@ public class CommunicationsController {
 
         System.out.println("Initialize Communications-Tab!");
         loadPatients();
+        displayServerDetails();
+
+    }
+    public void displayServerDetails() {
+        if (serverDetailsLabel != null) {
+            serverDetailsLabel.setText("IP-Adresse: " + serverIpAddress + " | Port: " + serverPort);
+        } else {
+            System.out.println("Server details label not initialized.");
+        }
+        System.out.println("Server IP Address: " + serverIpAddress);
+        System.out.println("Server Port: " + serverPort);
     }
 
 
