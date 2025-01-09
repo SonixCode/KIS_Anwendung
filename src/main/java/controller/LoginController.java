@@ -2,6 +2,7 @@ package controller;
 
 import controller.admission.*;
 import controller.communication.CommunicationsController;
+import controller.communication.HL7Server;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
@@ -32,6 +33,7 @@ import java.util.function.Supplier;
 
 public class LoginController {
     private DSLContext context;
+    private HL7Server hl7Server;
     private List<StammdatenPersonalRecord> personalIDs;
 
     @FXML
@@ -46,8 +48,10 @@ public class LoginController {
     public boolean loginSuccess;
 
 
-    public LoginController(DSLContext context) {
+    public LoginController(DSLContext context, HL7Server hl7Server) {
+
         this.context = context;
+        this.hl7Server = hl7Server;
     }
 
     public void initialize() {
@@ -87,7 +91,7 @@ public class LoginController {
                 map.put(PatientOverviewController.class, () -> patientOverviewController);
                 map.put(CaseOverviewController.class, () -> caseOverviewController);
                 map.put(OPOverviewController.class, () -> opOverviewController);
-                map.put(CommunicationsController.class, () -> new CommunicationsController(context));
+                map.put(CommunicationsController.class, () -> new CommunicationsController(context, hl7Server.getServerAddress(), hl7Server.getServerPort()));
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
 

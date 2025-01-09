@@ -50,6 +50,7 @@ public class Main extends Application {
 
         hl7Server = new HL7Server();
         hl7Server.startServer();
+
     }
 
     @Override
@@ -64,9 +65,16 @@ public class Main extends Application {
 //        Theme theme = new CupertinoDark();
         Application.setUserAgentStylesheet(theme.getUserAgentStylesheet());
 
+        CommunicationsController communicationsController = new CommunicationsController(
+                context,
+                hl7Server.getServerAddress(),
+                hl7Server.getServerPort()
+        );
+
         root = ControllerInjection.load("/fxml/LoginForm.fxml",
                 Map.of(
-                        LoginController.class, () -> new LoginController(context)
+                        LoginController.class, () -> new LoginController(context, hl7Server),
+                        CommunicationsController.class, () -> communicationsController
                 )
         );
 

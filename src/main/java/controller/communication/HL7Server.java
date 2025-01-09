@@ -5,10 +5,25 @@ import ca.uhn.hl7v2.HapiContext;
 import ca.uhn.hl7v2.app.HL7Service;
 import org.jooq.DSLContext;
 import controller.DatabaseConnection;
+import java.net.InetAddress;
 
 public class HL7Server {
 
     private HL7Service server = null;
+    private int port = 1010;
+
+    public String getServerAddress() {
+        try {
+            return InetAddress.getLocalHost().getHostAddress();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Unknown";
+        }
+    }
+
+    public int getServerPort() {
+        return port;
+    }
     public void stopServer() {
         if (this.server != null) {
             server.stop();
@@ -27,7 +42,11 @@ public class HL7Server {
             DSLContext dslContext = DatabaseConnection.getInstance().getContext();
 
             // Register the handler for ADT A01 messages
-            CommunicationsController controller = new CommunicationsController(dslContext);
+            CommunicationsController controller = new CommunicationsController(
+                    dslContext,
+                    getServerAddress(),
+                    getServerPort()
+            );
             server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext, controller));
 
             // Register the handler for BAR P05 messages
