@@ -117,8 +117,8 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
      * Getter for
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public Integer getAnzahlBauchtuecherBeginn() {
-        return (Integer) get(6);
+    public String getAnzahlBauchtuecherBeginn() {
+        return (String) get(6);
     }
 
     /**
@@ -131,8 +131,8 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Getter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public Integer getAnzahlBauchtuecherEnde() {
-        return (Integer) get(7);
+    public String getAnzahlBauchtuecherEnde() {
+        return (String) get(7);
     }
 
     /**

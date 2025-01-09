@@ -332,6 +332,23 @@ public class OPController /*implements EditController<POJO>*/ {
         System.out.println("Saving operation details!");
         Integer fall_ID = Fall_ID.getValue();
 
+         if (fall_ID != null) { // only if a case id is selected
+             try {
+                 String station = Station.getValue();
+                 String statustyp = Statustyp.getValue();
+                 String oP_Saal = OP_Saal.getText();
+                 String hinweise = Hinweise.getText();
+                 String anzahl_Bauchtuecher_Beginn = Anzahl_Bauchtuecher_Beginn.getText();
+                 String anzahl_Bauchtuecher_Ende = Anzahl_Bauchtuecher_Ende.getText();
+                 LocalDate datum = Datum.getValue();
+                 LocalDateTime vorbereitungsbeginn = Vorbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime schnittzeitbeginn = Schnittzeitbeginn.getLocalDateTime();
+                 LocalDateTime nahtzeitbeginn = Nahtzeitbeginn.getLocalDateTime();
+                 LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
+                 LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
+                 Integer erstellername = Integer.parseInt(creationName.getText());
+                 LocalDateTime erstellungsdatum = LocalDateTime.parse(creationDate.getText());
+
         if (fall_ID != null) { // Ensure a case ID is selected
             try {
                 String station = Station.getValue();

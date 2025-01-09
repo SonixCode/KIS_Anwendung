@@ -89,7 +89,7 @@ public class Operation extends TableImpl<OperationRecord> {
     /**
      * The column <code>pmiw24ops_v01.Operation.OP_Saal</code>.
      */
-    public final TableField<OperationRecord, Integer> OP_SAAL = createField(DSL.name("OP_Saal"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
+    public final TableField<OperationRecord, String> OP_SAAL = createField(DSL.name("OP_Saal"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
      * The column <code>pmiw24ops_v01.Operation.Hinweise</code>.
@@ -100,12 +100,12 @@ public class Operation extends TableImpl<OperationRecord> {
      * The column
      * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
-    public final TableField<OperationRecord, Integer> ANZAHL_BAUCHTUECHER_BEGINN = createField(DSL.name("Anzahl_Bauchtuecher_Beginn"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
+    public final TableField<OperationRecord, String> ANZAHL_BAUCHTUECHER_BEGINN = createField(DSL.name("Anzahl_Bauchtuecher_Beginn"), SQLDataType.VARCHAR(11).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
      */
-    public final TableField<OperationRecord, Integer> ANZAHL_BAUCHTUECHER_ENDE = createField(DSL.name("Anzahl_Bauchtuecher_Ende"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
+    public final TableField<OperationRecord, String> ANZAHL_BAUCHTUECHER_ENDE = createField(DSL.name("Anzahl_Bauchtuecher_Ende"), SQLDataType.VARCHAR(11).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v01.Operation.Datum</code>.
@@ -241,7 +241,7 @@ public class Operation extends TableImpl<OperationRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.OPERATION_FK_OPERATION_OP_SAAL, Indexes.OPERATION_STATUSTYP);
+        return Arrays.asList(Indexes.OPERATION_STATUSTYP);
     }
 
     @Override

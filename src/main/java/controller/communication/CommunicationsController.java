@@ -10,16 +10,9 @@ import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import model.db.jooq.tables.Diagnose;
-import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Patient;
-import model.db.jooq.tables.records.DiagnoseRecord;
-import model.db.jooq.tables.records.FallRecord;
-import model.db.jooq.tables.records.PatientRecord;
+import javafx.scene.control.*;
+import model.db.jooq.tables.*;
+import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
@@ -32,6 +25,8 @@ import java.util.List;
 public class CommunicationsController {
 
     private DSLContext context;
+    private String serverIpAddress;
+    private int serverPort;
 
     @FXML
     private TextField communicationsIpAddress; // Field for target address
@@ -49,13 +44,16 @@ public class CommunicationsController {
     private TableColumn<MessageLog, String> adtColumn;
     @FXML
     private TableColumn<MessageLog, String> barColumn;
+    @FXML
+    private Label serverDetailsLabel;
 
 
-
-
-    public CommunicationsController(DSLContext context) {
+    public CommunicationsController(DSLContext context, String serverIpAddress, int serverPort) {
         this.context = context;
+        this.serverIpAddress = serverIpAddress;
+        this.serverPort = serverPort;
     }
+
 
     @FXML
 	private void initialize() {
@@ -63,11 +61,25 @@ public class CommunicationsController {
         barColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getBarMessage()));
         dateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
 
+        //fixed height for all columns
+        ts.setFixedCellSize(200);
+
         // Example for testing (delete later)
-        ts.getItems().add(new MessageLog("Test ADT Message", "Test BAR", "2024-12-09 12:00:00"));
+        //ts.getItems().add(new MessageLog("Test ADT Message", "Test Bar Message", "2024-12-09 12:00:00"));
 
         System.out.println("Initialize Communications-Tab!");
         loadPatients();
+        displayServerDetails();
+
+    }
+    public void displayServerDetails() {
+        if (serverDetailsLabel != null) {
+            serverDetailsLabel.setText("IP-Adresse: " + serverIpAddress + " | Port: " + serverPort);
+        } else {
+            System.out.println("Server details label not initialized.");
+        }
+        System.out.println("Server IP Address: " + serverIpAddress);
+        System.out.println("Server Port: " + serverPort);
     }
 
 
@@ -141,7 +153,7 @@ public class CommunicationsController {
     private FallRecord getFallDataFromDatabase(int patientID) {
         try {
             //retrieve the case for the given patientID with the latest admit date
-            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchOne();
+            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchAny();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error fetching fall data.");
@@ -154,7 +166,7 @@ public class CommunicationsController {
             FallRecord fall = context.selectFrom(Fall.FALL)
                     .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
                     .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchOne(); //fetch the latest case
+                    .fetchAny(); //fetch the latest case
 
             if (fall != null) {
                 // fetch all diagnosises for this case
@@ -170,6 +182,49 @@ public class CommunicationsController {
             System.out.println("Error fetching diagnose data.");
             return null;
         }
+    }
+    private List<ProzedurRecord> getProceduresFromDatabase(int patientId) {
+        try {
+            //get the latest case for the patient ID
+            FallRecord fall = context.selectFrom(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
+                    .fetchAny();
+
+            // get the latest OP from the latest case
+            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.OP_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
+
+            // get a list with procedures with this op-id
+            if (op != null) {
+                return context.selectFrom(Prozedur.PROZEDUR).where(Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())).fetch();
+            } else {
+                System.out.println("Found no operation for the patient.");
+                return null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching procedur data.");
+            return null;
+        }
+    }
+
+    private StammdatenPersonalRecord getDiagnosingClinicianFromDatabase(int diagnoseID) {
+        try {
+            DiagnoseRecord diagnose = context.selectFrom(Diagnose.DIAGNOSE).where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseID)).fetchAny();
+            StammdatenPersonalRecord diagnoseSteller = context
+                    .selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .where(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID.eq(diagnose.getDiagnoseStellerId()))
+                    .fetchOne();
+
+            if (diagnoseSteller != null) {
+                return diagnoseSteller;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching diagnosing Clinician.");
+            return null;
+        }
+        return null;
     }
 
 
@@ -239,12 +294,6 @@ public class CommunicationsController {
             pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
         }
 
-        /**   I put the phone number as a comment because it causes errors
-
-        if (patient.getTelefon() != null) {
-            bar.getPID().getPhoneNumberHome(0).getTelephoneNumber().setValue(patient.getTelefon());
-        }
-         */
 
         //EVN
         EVN evn = bar.getEVN();
@@ -257,6 +306,7 @@ public class CommunicationsController {
         PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
         pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
         //PV1.44/PV1.45 for Admit date and Discharge Date
+        //if there are several cases for one patient: send the latest case
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
         if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
             String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
@@ -268,12 +318,36 @@ public class CommunicationsController {
         }
         //DG1 for diagnoses
         List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
-        for(int i=0; i<diagnosen.size(); i++) {
-            //create a new DG1-Segment for every diagnosis
-            DG1 dg1 = bar.getVISIT().insertDG1(i);
-            DiagnoseRecord diagnose = diagnosen.get(i);
-            dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+        if(diagnosen != null) {
+            for (int i = 0; i < diagnosen.size(); i++) {
+                //create a new DG1-Segment for every diagnosis
+                DG1 dg1 = bar.getVISIT().insertDG1(i);
+                dg1.getSetIDDG1().setValue(String.valueOf(i));
+                DiagnoseRecord diagnose = diagnosen.get(i);
+                dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+                String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+                dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
+                StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
+                if(diagnosingClinician != null) {
+                    dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
+                    dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
+                }
+            }
         }
+
+        //PR1 for procedures
+        PR1 pr1 = bar.getVISIT().getPROCEDURE().getPR1();
+        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
+        if(prozeduren != null) {
+            for (int j = 0; j < prozeduren.size(); j++) {
+                pr1.getSetIDPR1().setValue(String.valueOf(j)); //set Procedure-ID
+                ProzedurRecord prozedur = prozeduren.get(j);
+                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode()); //set Procedure-Code (OPS-Code)
+                String prozedurDatum = prozedur.getProzedurDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+                pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
+            }
+        }
+
 
         return bar;
     }
@@ -282,10 +356,20 @@ public class CommunicationsController {
      * Add ADT and BAR messages to the TableView (ts).
      */
     public void addAdtMessageToTable(String adtMessageContent) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String formattedDate = LocalDateTime.now().format(formatter);
-        MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
-        ts.getItems().add(log);
+        if (ts != null) {
+            // Formatieren des aktuellen Zeitstempels
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            String formattedDate = LocalDateTime.now().format(formatter);
+
+            // Erstellen eines neuen MessageLog Objekts mit der ADT-Nachricht und Zeitstempel
+            MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
+
+            // Hinzufügen des log-Objekts zur TableView
+            ts.getItems().add(log);
+        }
+        else {
+            System.out.println("Error adding to table");
+        }
     }
 
 
@@ -299,6 +383,7 @@ public class CommunicationsController {
     }
 
     public void addBarMessageToTable(String barMessageContent) {
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedDate = LocalDateTime.now().format(formatter);
         MessageLog log = new MessageLog(null, barMessageContent, formattedDate);

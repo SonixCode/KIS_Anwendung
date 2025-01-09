@@ -8,6 +8,7 @@ import controller.admission.AdmissionController;
 import controller.admission.CaseController;
 import controller.admission.OPController;
 import controller.communication.CommunicationsController;
+import controller.communication.HL7Server;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.op.OPOverviewController;
@@ -26,6 +27,7 @@ import java.util.Map;
 @SuppressWarnings("Convert2MethodRef")
 public class Main extends Application {
     public DSLContext context;
+    private HL7Server hl7Server;
     private Parent root;
     private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01";
     private static final String DB_USER = "pmiw24ops";
@@ -33,6 +35,7 @@ public class Main extends Application {
 
 
     public static void main(String[] args) {
+
         Application.launch(Main.class, args);
     }
 
@@ -45,13 +48,8 @@ public class Main extends Application {
             System.out.println("Failed to connect to database");
         }
 
-
-        root = ControllerInjection.load("/fxml/LoginForm.fxml",
-                Map.of(
-                        LoginController.class, () -> new LoginController(context)
-
-                )
-        );
+        hl7Server = new HL7Server();
+        hl7Server.startServer();
 
     }
 
@@ -67,15 +65,32 @@ public class Main extends Application {
 //        Theme theme = new CupertinoDark();
         Application.setUserAgentStylesheet(theme.getUserAgentStylesheet());
 
+        CommunicationsController communicationsController = new CommunicationsController(
+                context,
+                hl7Server.getServerAddress(),
+                hl7Server.getServerPort()
+        );
+
+        root = ControllerInjection.load("/fxml/LoginForm.fxml",
+                Map.of(
+                        LoginController.class, () -> new LoginController(context, hl7Server),
+                        CommunicationsController.class, () -> communicationsController
+                )
+        );
+
         primaryStage.setTitle("eHealth Praktikum GUI");
         primaryStage.setScene(new Scene(root));
         primaryStage.show();
 
     }
 
-
     @Override
     public void stop() {
-    }
+        System.out.println("Closing app");
 
+        // Остановка HL7 сервера перед закрытием приложения
+        if (hl7Server != null) {
+            hl7Server.stopServer();
+        }
+    }
 }
