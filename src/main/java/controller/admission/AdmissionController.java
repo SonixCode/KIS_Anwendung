@@ -2,6 +2,7 @@ package controller.admission;
 
 import controller.DatabaseConnection;
 import controller.overview.OverviewController;
+import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -51,13 +52,6 @@ public class AdmissionController {
     private OPController opController; //line 26-27 in TabAdmission.fxml
 
     private OverviewController overviewController;
-
-    // Database connection details
-    //private static final String DB_URL = "jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01"; //TODO: soll rausgelöscht werden
-    //private static final String DB_USER = "pmiw24ops";
-    //private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
-
-
 
     public AdmissionController(OverviewController overviewController, DSLContext context) {
         this.overviewController = overviewController;
@@ -145,7 +139,7 @@ public class AdmissionController {
 
             root = ControllerInjection.load("/fxml/PaneOpTemp.fxml",
 
-                    OPController.class, () -> new OPController(patient.getPatientenId(), context)); // Pass Patient_ID to PatientController
+                    OPController.class, () -> new OPController(this, patient.getPatientenId(), context)); // Pass Patient_ID to PatientController
 
 
             Stage stage = new Stage();
@@ -219,8 +213,8 @@ public class AdmissionController {
         }
     }
 
-    public void updateOverview(){
-        overviewController.fetchAndSetAll();
+    public void updateOverview(int fallID){
+        overviewController.fetchAndSetAll(fallID);
     }
 
 

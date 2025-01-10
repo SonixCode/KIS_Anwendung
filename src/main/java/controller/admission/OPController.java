@@ -91,6 +91,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private Integer operationID;
     private Integer patID;
     private OPOverviewController opOverviewController;
+    private AdmissionController admissionController;
 
     public OPController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
@@ -103,7 +104,8 @@ public class OPController /*implements EditController<POJO>*/ {
         this.operationID = operationID;
         this.patID = patID;
     }
-    public OPController(Integer patID, DSLContext context) {
+    public OPController(AdmissionController admissionController, Integer patID, DSLContext context) {
+        this.admissionController = admissionController;
         this.context = context;
         this.patID = patID;
     }
@@ -346,8 +348,12 @@ public class OPController /*implements EditController<POJO>*/ {
         Integer fall_ID = Fall_ID.getValue();
         String station = Station.getValue();
         Integer oP_Saal = OP_Saal.getValue();
-        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
-        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
+        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText())
+                ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText())
+                : null);
+        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText())
+                ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText())
+                : null);
         LocalDate datum = Datum.getValue();
         LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
         LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
@@ -381,7 +387,13 @@ public class OPController /*implements EditController<POJO>*/ {
 
         operationRecord.store();
         Stage stage = (Stage) Fall_ID.getScene().getWindow();
-        opOverviewController.updateOperationTable(fall_ID);
+
+        if (opOverviewController != null) {
+            opOverviewController.updateOperationTable(fall_ID);
+        }
+        else{
+            admissionController.updateOverview(fall_ID);
+        }
         stage.close();
         System.out.println("OP saved successfully.");
 
