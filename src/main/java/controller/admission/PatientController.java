@@ -323,7 +323,7 @@ public class PatientController {
                 patientRecord.store();
                 //update the GUI
                 admissionController.loadPatients();
-                admissionController.updateOverview();
+                admissionController.updateOverview(0);
                 // Close the stage
                 Stage stage = (Stage) patientFirstname.getScene().getWindow();
                 stage.close();

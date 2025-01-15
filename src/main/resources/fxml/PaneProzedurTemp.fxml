@@ -13,6 +13,8 @@
 
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.TextArea?>
+<?import util.DateTimeSelector?>
+<?import util.DBComboBox?>
 <AnchorPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.ProcedureController">
     <children>
 
@@ -51,10 +53,10 @@
                 <ComboBox fx:id="opsCode" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-Datum" GridPane.rowIndex="4" />
-                <DatePicker fx:id="prozedurDatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <DateTimeSelector fx:id="prozedurDatum" prefWidth="400.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt von" GridPane.rowIndex="5" />
-                <ComboBox fx:id="durchgefuehrtVon" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <DBComboBox fx:id="durchgefuehrtVon" prefWidth="300.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="6" />
                 <Label fx:id="prozedurErstellername" prefHeight="30.0" prefWidth="98.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />

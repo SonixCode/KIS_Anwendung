@@ -17,7 +17,7 @@ import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.Patient.PatientPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.StammdatenStation.StammdatenStationPath;
-import model.db.jooq.tables.StammtabelleTypFall.StammtabelleTypFallPath;
+import model.db.jooq.tables.StammdatenTypFall.StammdatenTypFallPath;
 import model.db.jooq.tables.records.FallRecord;
 
 import org.jooq.Condition;
@@ -279,17 +279,17 @@ public class Fall extends TableImpl<FallRecord> {
         return _stammdatenStation;
     }
 
-    private transient StammtabelleTypFallPath _stammtabelleTypFall;
+    private transient StammdatenTypFallPath _stammdatenTypFall;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammtabelle_Typ_Fall</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_Typ_Fall</code> table.
      */
-    public StammtabelleTypFallPath stammtabelleTypFall() {
-        if (_stammtabelleTypFall == null)
-            _stammtabelleTypFall = new StammtabelleTypFallPath(this, Keys.FK_FALL_STATUS, null);
+    public StammdatenTypFallPath stammdatenTypFall() {
+        if (_stammdatenTypFall == null)
+            _stammdatenTypFall = new StammdatenTypFallPath(this, Keys.FK_FALL_STATUS, null);
 
-        return _stammtabelleTypFall;
+        return _stammdatenTypFall;
     }
 
     private transient DiagnosePath _diagnoseIbfk_1;

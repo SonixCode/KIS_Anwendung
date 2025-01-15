@@ -91,6 +91,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private Integer operationID;
     private Integer patID;
     private OPOverviewController opOverviewController;
+    private AdmissionController admissionController;
 
     public OPController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
@@ -103,7 +104,8 @@ public class OPController /*implements EditController<POJO>*/ {
         this.operationID = operationID;
         this.patID = patID;
     }
-    public OPController(Integer patID, DSLContext context) {
+    public OPController(AdmissionController admissionController, Integer patID, DSLContext context) {
+        this.admissionController = admissionController;
         this.context = context;
         this.patID = patID;
     }
@@ -278,10 +280,10 @@ public class OPController /*implements EditController<POJO>*/ {
 
     private void loadOpSaal() {
         try {
-            List<String> opSaalList = context.select(StammdatenStation.STAMMDATEN_STATION.STATION).from(StammdatenStation.STAMMDATEN_STATION).fetchInto(String.class);
+            List<Integer> opSaalList = context.select(StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID).from(StammdatenOpSaal.STAMMDATEN_OP_SAAL).fetchInto(Integer.class);
 
-            for (String opSaal : opSaalList) {
-                //OP_Saal.getItems().add(opSaal); TODO: nach Einfügen von DB Version 2 aktivieren
+            for (Integer opSaal : opSaalList) {
+                OP_Saal.getItems().add(opSaal);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -306,27 +308,6 @@ public class OPController /*implements EditController<POJO>*/ {
     }
 
     /**
-     * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
-     *
-     * @param comboBox The ComboBox to populate with PERSONAL_IDs.
-     */
-    private void loadPersonalIDsForComboBox(ComboBox<Integer> comboBox) {
-        try {
-            List<Integer> personalIDs = context
-                    .select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-
-            ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
-            comboBox.setItems(observablePersonalIDs);
-            comboBox.setItems(observablePersonalIDs);
-            System.out.println("PERSONAL_IDs loaded into ComboBox.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
-        }
-    }
-    /**
     Method to create a new OP
      */
     @FXML
@@ -344,9 +325,13 @@ public class OPController /*implements EditController<POJO>*/ {
         Integer opId = Integer.parseInt(opID.getText());
         Integer fall_ID = Fall_ID.getValue();
         String station = Station.getValue();
-        String oP_Saal = OP_Saal.getValue().toString();
-        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null);
-        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null);
+        Integer oP_Saal = OP_Saal.getValue();
+        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText())
+                ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText())
+                : null);
+        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText())
+                ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText())
+                : null);
         LocalDate datum = Datum.getValue();
         LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
         LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
@@ -380,7 +365,13 @@ public class OPController /*implements EditController<POJO>*/ {
 
         operationRecord.store();
         Stage stage = (Stage) Fall_ID.getScene().getWindow();
-        opOverviewController.updateOperationTable(fall_ID);
+
+        if (opOverviewController != null) {
+            opOverviewController.updateOperationTable(fall_ID);
+        }
+        else{
+            admissionController.updateOverview(fall_ID);
+        }
         stage.close();
         System.out.println("OP saved successfully.");
 

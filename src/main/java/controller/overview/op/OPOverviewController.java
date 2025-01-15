@@ -37,7 +37,7 @@ public class OPOverviewController implements Refreshable {
     public Button btnProc;
 
     private DSLContext context;
-    private int selectedFallID;
+    private int selectedFallID = 0;
     private OperationRecord selectedOperation;
     public int selectedPatId;
 
@@ -102,9 +102,10 @@ public class OPOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also patient und case und das dann in den save button einfügen
+    public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also case und das dann in den save button einfügen
         opTable.getItems().clear();
         fetchForFall(fallID);
+
     }
 
     private void handleRowSelection(OperationRecord clickedOperation) {
