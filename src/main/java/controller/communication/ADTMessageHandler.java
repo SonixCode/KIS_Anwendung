@@ -250,7 +250,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         diagnosis.setIcd10Code(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getIdentifier().getValue());
         diagnosis.setFreitext(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue());
         diagnosis.setDiagnoseDatum(LocalDateTime.now());
-        diagnosis.setStatustyp("Aktiv");
+        diagnosis.setDiagnoseTyp("A"); //TODO: I changed it (Fouad)
         diagnosis.setDiagnoseStellerId(111111);
         diagnosis.setErstellername(111111);
     }

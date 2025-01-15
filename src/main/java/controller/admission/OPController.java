@@ -320,7 +320,6 @@ public class OPController /*implements EditController<POJO>*/ {
             ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
             comboBox.setItems(observablePersonalIDs);
             comboBox.setItems(observablePersonalIDs);
-
             System.out.println("PERSONAL_IDs loaded into ComboBox.");
         } catch (Exception e) {
             e.printStackTrace();
@@ -363,7 +362,7 @@ public class OPController /*implements EditController<POJO>*/ {
         operationRecord.setOpId(opId);
         operationRecord.setFallId(fall_ID);
         operationRecord.setStation(station);
-        operationRecord.setOpSaal(oP_Saal);
+        operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
         operationRecord.setHinweise(hinweise);
         operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
         operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
@@ -378,7 +377,6 @@ public class OPController /*implements EditController<POJO>*/ {
         operationRecord.setOpBericht(oP_Bericht);
         operationRecord.setNutzer(userID);
         operationRecord.setAenderungsdatum(LocalDateTime.now());
-        operationRecord.setStatustyp("Def");
 
         operationRecord.store();
         Stage stage = (Stage) Fall_ID.getScene().getWindow();
