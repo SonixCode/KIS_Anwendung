@@ -3,6 +3,7 @@ import controller.Refreshable;
 import controller.admission.PatExample;
 import controller.admission.PatientController;
 import controller.admission.ProcedureController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -21,6 +22,7 @@ import model.db.jooq.tables.records.StammdatenOpsKatalogRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,6 +45,8 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 	//private TableColumn<StammdatenOpsKatalogRecord, String> columnOpsCodeDesc;
 	@FXML
 	private TableColumn<ProzedurRecord, LocalDateTime> procedureDate;
+	@FXML
+	private TableColumn<ProzedurRecord, String> planung;
 
 
 
@@ -65,7 +69,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 
 	@FXML
 	public void loadData(){
-		List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR.PROZEDUR_ID, Prozedur.PROZEDUR.OP_ID, Prozedur.PROZEDUR.OPS_CODE, Prozedur.PROZEDUR.PROZEDUR_DATUM)
+		List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR.PROZEDUR_ID, Prozedur.PROZEDUR.OP_ID, Prozedur.PROZEDUR.OPS_CODE, Prozedur.PROZEDUR.PROZEDUR_DATUM, Prozedur.PROZEDUR.STORNIERT)
 				.from(model.db.jooq.tables.Prozedur.PROZEDUR)
 				.where(Prozedur.PROZEDUR.OP_ID.eq(opID))
 				.fetchInto(ProzedurRecord.class);
@@ -75,10 +79,14 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 		columnOpId.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		columnOpsCode.setCellValueFactory(new PropertyValueFactory<>("opsCode"));
 		procedureDate.setCellValueFactory(new PropertyValueFactory<>("prozedurDatum"));
+		planung.setCellValueFactory(cellData -> {
+			int value = cellData.getValue().getStorniert();
+			System.out.println("Storniert: " + value);
+			String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+			return new SimpleStringProperty(displayedValue);
+		});
 
 		procedureTable.setItems(procedureList);
-
-		//TODO: ggf noch die OPS ERläuterung?
 
 		System.out.println("Daten erfolgreich in die Tabelle (procedure) geladen.");
 	}
@@ -98,7 +106,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 
 		try {
 			// Get the selected procedure
-			ProzedurRecord selectedProcedure = procedureTable.getSelectionModel().getSelectedItem();
+			selectedProcedure = procedureTable.getSelectionModel().getSelectedItem();
 			if (selectedProcedure == null) {
 				System.out.println("No procedure selected!");
 				return;
@@ -120,9 +128,28 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 			e.printStackTrace();
 		}
 	}
+
 	@FXML
-	private void createProcedure() {
-		System.out.println("Create procedure!");
+	private void cancelProcedure() {
+		selectedProcedure = procedureTable.getSelectionModel().getSelectedItem();
+		if (selectedProcedure == null){
+			JOptionPane.showMessageDialog(null, "Bitte wähle eine Prozedur aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+		}
+		else{
+			if (selectedProcedure.getStorniert() == 0) {
+				System.out.println("Prozedur: " + selectedProcedure.getProzedurId());
+				selectedProcedure.setStorniert((byte) 1);
+				selectedProcedure.store();
+				System.out.println("storniert: " + selectedProcedure.getStorniert());
+				System.out.println("Cancel Operation!");
+				procedureTable.getItems().clear();
+				loadData();
+			}
+			else{
+				JOptionPane.showMessageDialog(null, "Die Prozedur ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+			};
+
+		};
 	}
 
 	@Override
