@@ -307,7 +307,6 @@ public class OPController /*implements EditController<POJO>*/ {
         );
     }
 
-
     /**
     Method to create a new OP
      */
@@ -348,7 +347,7 @@ public class OPController /*implements EditController<POJO>*/ {
         operationRecord.setOpId(opId);
         operationRecord.setFallId(fall_ID);
         operationRecord.setStation(station);
-        operationRecord.setOpSaal(oP_Saal);
+        operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
         operationRecord.setHinweise(hinweise);
         operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
         operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
