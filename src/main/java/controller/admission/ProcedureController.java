@@ -1,21 +1,19 @@
 package controller.admission;
 
 import controller.overview.op.ProcedureOverviewController;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
-import model.db.jooq.tables.Operation;
-import model.db.jooq.tables.Prozedur;
-import model.db.jooq.tables.StammdatenOpsKatalog;
-import model.db.jooq.tables.StammdatenPersonal;
-import model.db.jooq.tables.records.FallRecord;
-import model.db.jooq.tables.records.OperationRecord;
-import model.db.jooq.tables.records.ProzedurRecord;
+import model.db.jooq.tables.*;
+import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import org.jooq.Record1;
 import org.jooq.SelectConditionStep;
+import util.DBComboBox;
 import util.DateTimeSelector;
 
 import javax.swing.*;
@@ -36,7 +34,7 @@ public class ProcedureController {
     private DateTimeSelector prozedurDatum;
 
     @FXML
-    private ComboBox<Integer> durchgefuehrtVon;
+    private DBComboBox<StammdatenPersonalRecord> durchgefuehrtVon;
 
     @FXML
     private TextArea freitext;
@@ -69,6 +67,7 @@ public class ProcedureController {
     private Integer procedureID;
     private List<ProzedurRecord> procedures;
     private ProcedureOverviewController procedureOverviewController;
+    private StammdatenPersonalRecord personal;
 
     /**
      Open connection to the Database
@@ -85,6 +84,7 @@ public class ProcedureController {
         this.context = context;
         this.procedureID = procedureID;
         this.procedureOverviewController = procedureOverviewController;
+
     }
     public ProcedureController(int opID, Integer patID, DSLContext context){
         this.context = context;
@@ -286,12 +286,15 @@ public class ProcedureController {
     /**
      * Loads "Durchgeführt Von" IDs into the ComboBox.
      */
-    private void loadDurchgefuehrtVon() {
+    public void loadDurchgefuehrtVon() {
         try {
-            List<Integer> mitarbeiterIds = context.select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
-            durchgefuehrtVon.getItems().addAll(mitarbeiterIds);
+            durchgefuehrtVon.setText(personal -> personal.getPersonalId()+ ": " +  personal.getVorname() + " " + personal.getNachname());
+            List<StammdatenPersonalRecord> personal  = context
+                    .selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
+                    .fetchInto(StammdatenPersonalRecord.class);
+            ObservableList<StammdatenPersonalRecord> mitarbeiterList = FXCollections.observableArrayList(personal);
+
+            durchgefuehrtVon.setItems(mitarbeiterList);
             System.out.println("Mitarbeiter IDs loaded successfully.");
         } catch (Exception e) {
             e.printStackTrace();
@@ -323,8 +326,20 @@ public class ProcedureController {
         opId.setValue(procedures.get(0).getOpId());
         opsCode.setValue(procedures.get(0).getOpsCode());
         prozedurDatum.setLocalDateTime(procedures.get(0).getProzedurDatum());
-        durchgefuehrtVon.setValue(procedures.get(0).getDurchgefuehrtVon());
+        Integer personalID = procedures.get(0).getDurchgefuehrtVon();
+        setValueDurchgefuehrtVon(personalID);
         freitext.setText(procedures.get(0).getFreitext());
+    }
+
+    private void setValueDurchgefuehrtVon(Integer personalID) {
+        durchgefuehrtVon.setText(personal -> personal.getPersonalId()+ ": " +  personal.getVorname() + " " + personal.getNachname());
+        List<StammdatenPersonalRecord> personal  = context
+                .selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
+                .where(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID.eq(personalID))
+                .fetchInto(StammdatenPersonalRecord.class);
+        ObservableList<StammdatenPersonalRecord> mitarbeiterList = FXCollections.observableArrayList(personal);
+
+        durchgefuehrtVon.setValue(mitarbeiterList.get(0));
     }
 
 
@@ -345,7 +360,8 @@ public class ProcedureController {
                 prozedurRecord.setProzedurId(Integer.parseInt(prozedurId.getText()));
                 prozedurRecord.setOpId(opId.getValue());
                 prozedurRecord.setOpsCode(opsCode.getValue());
-                prozedurRecord.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
+                StammdatenPersonalRecord person = durchgefuehrtVon.getValue();
+                prozedurRecord.setDurchgefuehrtVon(person.getPersonalId());
                 prozedurRecord.setProzedurDatum(prozedurDatum.getLocalDateTime());
                 prozedurRecord.setFreitext(freitext.getText());
                 prozedurRecord.setErstellername(Integer.parseInt(prozedurErstellername.getText()));

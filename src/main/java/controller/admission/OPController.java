@@ -307,27 +307,7 @@ public class OPController /*implements EditController<POJO>*/ {
         );
     }
 
-    /**
-     * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
-     *
-     * @param comboBox The ComboBox to populate with PERSONAL_IDs.
-     */
-    private void loadPersonalIDsForComboBox(ComboBox<Integer> comboBox) {
-        try {
-            List<Integer> personalIDs = context
-                    .select(StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID)
-                    .from(StammdatenPersonal.STAMMDATEN_PERSONAL)
-                    .fetchInto(Integer.class);
 
-            ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
-            comboBox.setItems(observablePersonalIDs);
-
-            System.out.println("PERSONAL_IDs loaded into ComboBox.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
-        }
-    }
     /**
     Method to create a new OP
      */

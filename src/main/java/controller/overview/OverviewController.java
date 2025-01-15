@@ -62,7 +62,6 @@ public class OverviewController{
     @FXML
     private void clearSelection() {
         selectStation.setValue(null);
-        //stationSelection();
         filterPostOpD.setSelected(false);
         filterPraeOpD.setSelected(false);
         patientOverviewController.fetchForPatient(null);
@@ -175,7 +174,7 @@ public class OverviewController{
         }
     }
 
-    //@Override //TODO: ??????????????
+    //@Override
     public void fetchAndSetAll(int fallID) {
         patientOverviewController.fetchForPatient(null);
         opOverviewController.updateOperationTable(fallID);
