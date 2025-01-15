@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.overview.op.ProcedureOverviewController;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -15,6 +16,7 @@ import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import org.jooq.Record1;
 import org.jooq.SelectConditionStep;
+import util.DateTimeSelector;
 
 import javax.swing.*;
 import java.time.LocalDateTime;
@@ -31,7 +33,7 @@ public class ProcedureController {
     private ComboBox<Integer> caseIdComboBox;
 
     @FXML
-    private DatePicker prozedurDatum;
+    private DateTimeSelector prozedurDatum;
 
     @FXML
     private ComboBox<Integer> durchgefuehrtVon;
@@ -63,7 +65,10 @@ public class ProcedureController {
     private final DSLContext context;
     private Integer patID;
     private Integer opID;
+    private Integer caseID;
     private Integer procedureID;
+    private List<ProzedurRecord> procedures;
+    private ProcedureOverviewController procedureOverviewController;
 
     /**
      Open connection to the Database
@@ -76,9 +81,10 @@ public class ProcedureController {
         this.context = context;
         this.patID = patID;
     }
-    public ProcedureController(DSLContext context, Integer procedureID){
+    public ProcedureController(ProcedureOverviewController procedureOverviewController, DSLContext context, Integer procedureID){
         this.context = context;
         this.procedureID = procedureID;
+        this.procedureOverviewController = procedureOverviewController;
     }
     public ProcedureController(int opID, Integer patID, DSLContext context){
         this.context = context;
@@ -88,15 +94,15 @@ public class ProcedureController {
     @FXML
     public void initialize() {
         System.out.println("Initialize Procedure Tab!");
-        if(procedureID != null){
-            prozedurId.setText(String.valueOf(procedureID));
+        if(procedureID != null){                              //editing mode
             loadDataForEditing();
             loadOpsCodes();
             loadDurchgefuehrtVon();
             loadErstellung();
             loadAenderung();
+            setValues();
         }
-        else if (patID != null){
+        else if (patID != null){                              //new for patient X
                 removeRow(8);
                 removeRow(8);
                 loadNextProzedurID();
@@ -106,7 +112,7 @@ public class ProcedureController {
                 loadErstellung();
         }
         else{
-            removeRow(8);
+            removeRow(8);                           //new TODO:needed?
             removeRow(8);
             loadNextProzedurID();
             loadCaseAndOpIDs();
@@ -153,7 +159,7 @@ public class ProcedureController {
     }
 
     private void loadDataForEditing(){
-        List<ProzedurRecord> procedures = context.selectFrom(Prozedur.PROZEDUR)
+        procedures = context.selectFrom(Prozedur.PROZEDUR)
                 .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
                 .fetchInto(ProzedurRecord.class);
         System.out.println(procedures);
@@ -164,7 +170,7 @@ public class ProcedureController {
                 .where(Operation.OPERATION.OP_ID.eq(opID))
                 .fetchInto(OperationRecord.class);
 
-        int caseID = operation.get(0).getFallId();
+        caseID = operation.get(0).getFallId();
 
         List<FallRecord> cases = context.selectFrom(model.db.jooq.tables.Fall.FALL)
                 .where(model.db.jooq.tables.Fall.FALL.FALL_ID.eq(caseID))
@@ -185,7 +191,6 @@ public class ProcedureController {
 
 
             caseIdComboBox.getItems().addAll(caseIDs);
-
 
             caseIdComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
                 if (!caseIDs.isEmpty()) {
@@ -312,31 +317,49 @@ public class ProcedureController {
         );
     }
 
+    private void setValues(){
+        prozedurId.setText(String.valueOf(procedureID));
+        caseIdComboBox.setValue(caseID);
+        opId.setValue(procedures.get(0).getOpId());
+        opsCode.setValue(procedures.get(0).getOpsCode());
+        prozedurDatum.setLocalDateTime(procedures.get(0).getProzedurDatum());
+        durchgefuehrtVon.setValue(procedures.get(0).getDurchgefuehrtVon());
+        freitext.setText(procedures.get(0).getFreitext());
+    }
+
 
 
     @FXML
     public void saveProcedureDetails() {
         System.out.println("Creating procedure...");
+        ProzedurRecord prozedurRecord;
+        if (procedureID != null) {
+            prozedurRecord = context.selectFrom(Prozedur.PROZEDUR)
+                    .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
+                    .fetchOne();
+        } else {
+            prozedurRecord = context.newRecord(Prozedur.PROZEDUR);
+        }
         try {
-            ProzedurRecord newProcedure = context.newRecord(Prozedur.PROZEDUR);
-            newProcedure.setProzedurId(Integer.parseInt(prozedurId.getText()));
             if (opId.getValue() != null) {
-                newProcedure.setOpId(opId.getValue()); //TODO: theoretisch müsste man hier bei jedem Wert ein Alert schalten, damit die Speicherung eines leeren Wertes unterbunden wird, aber laut Handels reicht es so?
-                newProcedure.setOpsCode(opsCode.getValue());
-                newProcedure.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
-                newProcedure.setProzedurDatum(prozedurDatum.getValue().atStartOfDay());
-                newProcedure.setFreitext(freitext.getText());
-                newProcedure.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+                prozedurRecord.setProzedurId(Integer.parseInt(prozedurId.getText()));
+                prozedurRecord.setOpId(opId.getValue());
+                prozedurRecord.setOpsCode(opsCode.getValue());
+                prozedurRecord.setDurchgefuehrtVon(durchgefuehrtVon.getValue());
+                prozedurRecord.setProzedurDatum(prozedurDatum.getLocalDateTime());
+                prozedurRecord.setFreitext(freitext.getText());
+                prozedurRecord.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
                 String inputErstellungsdatum= prozedurErstellungsdatum.getText().replace ( " " , "T" );
-                newProcedure.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
-                newProcedure.setNutzer(userID);
-                newProcedure.setAenderungsdatum(LocalDateTime.now());
-                newProcedure.store();
+                prozedurRecord.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
+                prozedurRecord.setNutzer(userID);
+                prozedurRecord.setAenderungsdatum(LocalDateTime.now());
 
-                System.out.println("Procedure created successfully.");;
+                System.out.println("Procedure created successfully.");
+                prozedurRecord.store();
                 Stage stage = (Stage) opId.getScene().getWindow();
-                //TODO: den zugehörigen Fall für opId.getValue() herausfinden für die updatefunktion
-                //opOverviewController.updateOperationTable(fall_ID);
+                if (procedureOverviewController != null) {
+                    procedureOverviewController.loadData();
+                }
                 stage.close();
             }
             else{

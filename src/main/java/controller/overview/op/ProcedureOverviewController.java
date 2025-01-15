@@ -64,7 +64,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
     }
 
 	@FXML
-	private void loadData(){
+	public void loadData(){
 		List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR.PROZEDUR_ID, Prozedur.PROZEDUR.OP_ID, Prozedur.PROZEDUR.OPS_CODE, Prozedur.PROZEDUR.PROZEDUR_DATUM)
 				.from(model.db.jooq.tables.Prozedur.PROZEDUR)
 				.where(Prozedur.PROZEDUR.OP_ID.eq(opID))
@@ -106,7 +106,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 
 			Parent root = ControllerInjection.load("/fxml/PaneProzedurTemp.fxml",
 
-					ProcedureController.class, () -> new ProcedureController(context, selectedProcedure.getProzedurId())); // Pass Patient_ID to PatientController
+					ProcedureController.class, () -> new ProcedureController(this, context, selectedProcedure.getProzedurId()));
 
 
 			Stage stage = new Stage();

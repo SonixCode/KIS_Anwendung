@@ -321,7 +321,6 @@ public class OPController /*implements EditController<POJO>*/ {
 
             ObservableList<Integer> observablePersonalIDs = FXCollections.observableArrayList(personalIDs);
             comboBox.setItems(observablePersonalIDs);
-            comboBox.setItems(observablePersonalIDs);
 
             System.out.println("PERSONAL_IDs loaded into ComboBox.");
         } catch (Exception e) {
