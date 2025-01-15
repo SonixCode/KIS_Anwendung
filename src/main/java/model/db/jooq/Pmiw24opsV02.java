@@ -17,13 +17,13 @@ import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
 import model.db.jooq.tables.StammdatenIcd10Katalog;
+import model.db.jooq.tables.StammdatenOpSaal;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.StammdatenStation;
 import model.db.jooq.tables.StammdatenStatusDiagnose;
-import model.db.jooq.tables.StammtabelleOpSaal;
-import model.db.jooq.tables.StammtabelleTypDiagnose;
-import model.db.jooq.tables.StammtabelleTypFall;
+import model.db.jooq.tables.StammdatenTypDiagnose;
+import model.db.jooq.tables.StammdatenTypFall;
 
 import org.jooq.Catalog;
 import org.jooq.Table;
@@ -94,6 +94,11 @@ public class Pmiw24opsV02 extends SchemaImpl {
     public final StammdatenIcd10Katalog STAMMDATEN_ICD10_KATALOG = StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG;
 
     /**
+     * The table <code>pmiw24ops_v02.Stammdaten_OP_Saal</code>.
+     */
+    public final StammdatenOpSaal STAMMDATEN_OP_SAAL = StammdatenOpSaal.STAMMDATEN_OP_SAAL;
+
+    /**
      * The table <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code>.
      */
     public final StammdatenOpsKatalog STAMMDATEN_OPS_KATALOG = StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG;
@@ -114,19 +119,14 @@ public class Pmiw24opsV02 extends SchemaImpl {
     public final StammdatenStatusDiagnose STAMMDATEN_STATUS_DIAGNOSE = StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE;
 
     /**
-     * The table <code>pmiw24ops_v02.Stammtabelle_OP_Saal</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Typ_Diagnose</code>.
      */
-    public final StammtabelleOpSaal STAMMTABELLE_OP_SAAL = StammtabelleOpSaal.STAMMTABELLE_OP_SAAL;
+    public final StammdatenTypDiagnose STAMMDATEN_TYP_DIAGNOSE = StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE;
 
     /**
-     * The table <code>pmiw24ops_v02.Stammtabelle_Typ_Diagnose</code>.
+     * The table <code>pmiw24ops_v02.Stammdaten_Typ_Fall</code>.
      */
-    public final StammtabelleTypDiagnose STAMMTABELLE_TYP_DIAGNOSE = StammtabelleTypDiagnose.STAMMTABELLE_TYP_DIAGNOSE;
-
-    /**
-     * The table <code>pmiw24ops_v02.Stammtabelle_Typ_Fall</code>.
-     */
-    public final StammtabelleTypFall STAMMTABELLE_TYP_FALL = StammtabelleTypFall.STAMMTABELLE_TYP_FALL;
+    public final StammdatenTypFall STAMMDATEN_TYP_FALL = StammdatenTypFall.STAMMDATEN_TYP_FALL;
 
     /**
      * No further instances allowed
@@ -154,13 +154,13 @@ public class Pmiw24opsV02 extends SchemaImpl {
             StammdatenFachrichtungStation.STAMMDATEN_FACHRICHTUNG_STATION,
             StammdatenGeschlecht.STAMMDATEN_GESCHLECHT,
             StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG,
+            StammdatenOpSaal.STAMMDATEN_OP_SAAL,
             StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG,
             StammdatenPersonal.STAMMDATEN_PERSONAL,
             StammdatenStation.STAMMDATEN_STATION,
             StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE,
-            StammtabelleOpSaal.STAMMTABELLE_OP_SAAL,
-            StammtabelleTypDiagnose.STAMMTABELLE_TYP_DIAGNOSE,
-            StammtabelleTypFall.STAMMTABELLE_TYP_FALL
+            StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE,
+            StammdatenTypFall.STAMMDATEN_TYP_FALL
         );
     }
 }

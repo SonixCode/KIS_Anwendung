@@ -12,6 +12,7 @@ import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
+import model.db.jooq.tables.records.StammtabelleOpSaalRecord;
 import org.jooq.DSLContext;
 import util.DateTimeSelector;
 
@@ -280,7 +281,7 @@ public class OPController /*implements EditController<POJO>*/ {
 
     private void loadOpSaal() {
         try {
-            List<Integer> opSaalList = context.select(StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID).from(StammdatenOpSaal.STAMMDATEN_OP_SAAL).fetchInto(Integer.class);
+            List<Integer> opSaalList = context.select(StammtabelleOpSaal.STAMMTABELLE_OP_SAAL.OP_SAAL_ID).from(StammtabelleOpSaal.STAMMTABELLE_OP_SAAL).fetchInto(Integer.class);
 
             for (Integer opSaal : opSaalList) {
                 OP_Saal.getItems().add(opSaal);
