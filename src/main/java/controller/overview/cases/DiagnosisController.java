@@ -2,6 +2,7 @@ package controller.overview.cases;
 import controller.Refreshable;
 import controller.admission.CaseController;
 import controller.admission.ProcedureController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -19,6 +20,7 @@ import model.db.jooq.tables.records.DiagnoseRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +47,9 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 
 	@FXML
 	private TableColumn<DiagnoseRecord, String> statusTy_col;
+	@FXML
+	private TableColumn<DiagnoseRecord, String> planung;
+
 	private  DSLContext context;
 	private Integer fall_Id;
 
@@ -57,6 +62,18 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	public DiagnosisController(DSLContext context, Integer fall_Id){
 		this.context = context;
 		this.fall_Id = fall_Id;
+	}
+
+	@FXML
+	private void initialize() {
+		System.out.println("Initialize Diagnosis-Tab!");
+
+		if (fall_Id != null) {
+			configureTableColumns();
+			fetchAndPopulateTable(fall_Id);
+		} else {
+			System.out.println("No Fall ID provided; cannot load diagnoses.");
+		}
 	}
 
 	@FXML
@@ -76,22 +93,6 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		}
 	}
 
-	@Override
-	public void fetchAndSetAll() {
-		// TODO: fetch contents from db and set in UI
-	}
-	@FXML
-	private void initialize() {
-		System.out.println("Initialize Diagnosis-Tab!");
-
-		if (fall_Id != null) {
-			configureTableColumns();
-			fetchAndPopulateTable(fall_Id);
-		} else {
-			System.out.println("No Fall ID provided; cannot load diagnoses.");
-		}
-	}
-
 	/**
 	 * Configures the table columns to map properties from the DiagnoseRecord class.
 	 */
@@ -102,6 +103,35 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		op_id_col.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		ops_cod_col.setCellValueFactory(new PropertyValueFactory<>("icd10Code"));
 		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
+		planung.setCellValueFactory(cellData -> {
+			int value = cellData.getValue().getStorniert();
+			System.out.println("Storniert: " + value);
+			String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+			return new SimpleStringProperty(displayedValue);
+		});
+	}
+
+	@FXML
+	private void cancelDiagnosis() {
+		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
+		if (diagnoseRecord == null){
+			JOptionPane.showMessageDialog(null, "Bitte wähle eine Diagnose aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+		}
+		else{
+			if (diagnoseRecord.getStorniert() == 0) {
+				System.out.println("Prozedur: " + diagnoseRecord.getDiagnoseId());
+				diagnoseRecord.setStorniert((byte) 1);
+				diagnoseRecord.store();
+				System.out.println("storniert: " + diagnoseRecord.getStorniert());
+				System.out.println("Cancel Operation!");
+				diagnosisTable.getItems().clear();
+				fetchAndPopulateTable(fall_Id);
+			}
+			else{
+				JOptionPane.showMessageDialog(null, "Die Prozedur ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+			};
+
+		};
 	}
 
 	/**
@@ -125,5 +155,10 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 			e.printStackTrace();
 			System.out.println("Error loading diagnoses for Fall ID: " + caseId);
 		}
+	}
+
+	@Override
+	public void fetchAndSetAll() {
+		// TODO: fetch contents from db and set in UI
 	}
 }

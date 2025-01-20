@@ -17,8 +17,10 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
+import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
+import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import org.jooq.meta.derby.sys.Sys;
 import util.ControllerInjection;
@@ -49,7 +51,6 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> vorbereitungsbeginn;
     @FXML
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
-
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
@@ -83,20 +84,41 @@ public class OPOverviewController implements Refreshable {
     @FXML
     private void cancelOperation() {
         if (selectedOperation == null){
-            JOptionPane.showMessageDialog(null, "Bitte wähle einen Fall aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(null, "Bitte wähle eine OP aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
         }
         else{
-            if (selectedOperation.getStorniert() == 0) {
-                System.out.println("OP: " + selectedOperation.getOpId());
-                selectedOperation.setStorniert((byte) 1);
-                selectedOperation.store();
-                System.out.println("storniert: " + selectedOperation.getStorniert());
-                System.out.println("Cancel Operation!");
-                updateOperationTable(selectedOperation.getFallId());
+            int result = JOptionPane.showConfirmDialog(
+                    null,
+                    "Beim Stornieren dieser OP werden auch alle Prozeduren dieser OP storniert.\nFortfahren?",
+                    "Bestätigung",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (result == JOptionPane.YES_OPTION) {
+                if (selectedOperation.getStorniert() == 0) {
+                    System.out.println("OP: " + selectedOperation.getOpId());
+                    selectedOperation.setStorniert((byte) 1);
+                    selectedOperation.store();
+
+                    List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR)
+                            .from(model.db.jooq.tables.Prozedur.PROZEDUR)
+                            .where(Prozedur.PROZEDUR.OP_ID.eq(selectedOperation.getOpId()))
+                            .fetchInto(ProzedurRecord.class);
+                    //cancel all procedures related to the to be canceled operation
+                    ObservableList<ProzedurRecord> procedureList = FXCollections.observableArrayList(procedures);
+                    for (ProzedurRecord prozedurRecord : procedureList) {
+                        prozedurRecord.setStorniert((byte) 1);
+                        prozedurRecord.store();
+                    }
+                    System.out.println("storniert: " + selectedOperation.getStorniert());
+                    System.out.println("Cancel Operation!");
+                    updateOperationTable(selectedOperation.getFallId());
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Die OP ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                };
             }
-            else{
-                JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
-            };
+
 
         };
     }
@@ -105,7 +127,6 @@ public class OPOverviewController implements Refreshable {
     public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also case und das dann in den save button einfügen
         opTable.getItems().clear();
         fetchForFall(fallID);
-
     }
 
     private void handleRowSelection(OperationRecord clickedOperation) {

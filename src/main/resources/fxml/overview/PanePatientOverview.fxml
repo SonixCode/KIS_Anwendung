@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.Button?>
 <Pane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.PatientOverviewController">
     <VBox alignment="CENTER" spacing="15.0">
         <TableView fx:id="opListPatients" layoutY="25.0" prefHeight="400.0" prefWidth="420.0">
@@ -14,8 +15,12 @@
                 <TableColumn fx:id="nachname" prefWidth="100.0" text="Nachname" />
                 <TableColumn fx:id="vorname" prefWidth="100.0" text="Vorname" />
                 <TableColumn fx:id="geburtsdatum" prefWidth="116.0" text="Geburtsdatum" />
+                <TableColumn fx:id="planung" prefWidth="116.0" text="Status" />
             </columns>
         </TableView>
         <HBox alignment="CENTER" layoutY="370.0" prefWidth=".0" spacing="45.0" />
+        <VBox alignment="CENTER" spacing="15.0">
+            <Button fx:id="cancelPatient" onAction="#cancelPatient" minWidth="100" text="Patient stornieren" HBox.hgrow="ALWAYS" />
+        </VBox>
     </VBox>
 </Pane>

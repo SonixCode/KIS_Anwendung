@@ -29,6 +29,6 @@
 		</TableView>
 
 		<Button layoutX="200.0" layoutY="408.0" onAction="#editProcedure" mnemonicParsing="false" text="Bearbeiten" />
-		<Button layoutX="300.0" layoutY="408.0" onAction="#cancelProcedure" mnemonicParsing="false"  text="Stornieren" />
+		<Button layoutX="300.0" layoutY="408.0" onAction="#cancelProcedure" mnemonicParsing="false" text="Stornieren" />
 	</children>
 </AnchorPane>
