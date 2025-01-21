@@ -23,7 +23,7 @@ public class BARMessageSender implements ReceivingApplication<Message> {
      *
      * @param context the DSLContext object for interacting with the database.
      */
-    public BARMessageSender(DSLContext context) {
+    public BARMessageSender(DSLContext context, CommunicationsController controller) {
         this.context = context;
         this.controller = controller;
     }
