@@ -1,11 +1,11 @@
-package controller.communication;
+package controller.communication.DICOM;
 
 import com.pixelmed.dicom.DicomException;
 import com.pixelmed.network.DicomNetworkException;
 import com.pixelmed.network.VerificationSOPClassSCU;
 import java.io.IOException;
 
-import static controller.communication.DicomConfiguration.*;
+import static controller.communication.DICOM.DicomConfiguration.*;
 
 public class DicomConnectionTest {
     public static void main(String[] args) {

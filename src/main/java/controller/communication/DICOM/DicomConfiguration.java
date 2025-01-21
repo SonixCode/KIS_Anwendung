@@ -1,4 +1,4 @@
-package controller.communication;
+package controller.communication.DICOM;
 
 public class DicomConfiguration {
     public static final String HOST_SERVER = "empolis.imi.uni-luebeck.de";
