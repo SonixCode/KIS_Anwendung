@@ -332,7 +332,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddss")));
 
-        diagnosis.setStatustyp("U"); //TODO change when DB is updated
+        diagnosis.setDiagnoseStatus("U"); //TODO change when DB is updated
 
         diagnosis.setDiagnoseStellerId(111111);
         diagnosis.setErstellername(111111);
@@ -350,8 +350,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         OperationRecord op = db.newRecord(model.db.jooq.tables.Operation.OPERATION);
         op.setFallId(fall.getFallId()); //Fall-ID from given case
         op.setStation(fall.getStation()); //Station from given case
-        op.setStatustyp("U"); //TODO: change later when DB is updated to DB2
-        op.setOpSaal("Unknown"); //Default because OP-room is not known
+        op.setOpSaal(1); //Default because OP-room is not known TODO: check the default value
         op.setDatum(LocalDate.parse("19000101", DateTimeFormatter.ofPattern("yyyyMMdd"))); //Default 01.01.1900
         op.setVorbereitungsbeginn(LocalDateTime.of(1900, 1,1,0,0,0)); //Default 01.01.1900 00:00:00
         op.setNachbereitungsbeginn(LocalDateTime.of(1900, 1,1,0,0,0)); //Default 01.01.1900 00:00:00
