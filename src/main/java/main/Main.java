@@ -34,6 +34,7 @@ public class Main extends Application {
     private static final String DB_PASSWORD = "]LGK)EnlV9vKzd63";
     private static Main main;
 
+    private CommunicationsController communicationsController;
 
     public static void main(String[] args) {
 
@@ -45,12 +46,17 @@ public class Main extends Application {
         main = this;
         try {
             context = DatabaseConnection.getInstance().getContext();
+            communicationsController = new CommunicationsController(
+                    context,
+                    HL7Server.getServerAddress(),
+                    HL7Server.getServerPort()
+            );
         } catch (SQLException e) {
             e.printStackTrace();
             System.out.println("Failed to connect to database");
         }
 
-        hl7Server = new HL7Server();
+        hl7Server = new HL7Server(communicationsController);
         hl7Server.startServer();
 
     }
@@ -59,7 +65,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) throws Exception {
         root = ControllerInjection.load("/fxml/LoginForm.fxml",
                 Map.of(
-                        LoginController.class, () -> new LoginController(context, hl7Server)
+                        LoginController.class, () -> new LoginController(context, hl7Server, communicationsController)
 
                 )
         );
@@ -73,15 +79,9 @@ public class Main extends Application {
 //        Theme theme = new CupertinoDark();
         Application.setUserAgentStylesheet(theme.getUserAgentStylesheet());
 
-        CommunicationsController communicationsController = new CommunicationsController(
-                context,
-                hl7Server.getServerAddress(),
-                hl7Server.getServerPort()
-        );
-
         root = ControllerInjection.load("/fxml/LoginForm.fxml",
                 Map.of(
-                        LoginController.class, () -> new LoginController(context, hl7Server),
+                        LoginController.class, () -> new LoginController(context, hl7Server, communicationsController),
                         CommunicationsController.class, () -> communicationsController
                 )
         );
@@ -96,6 +96,7 @@ public class Main extends Application {
     public void stop() {
         System.out.println("stage: " + LoginController.getInstance().getStage());
         LoginController.getInstance().getStage().close();
+        hl7Server.stopServer();
     }
 
     public static Main getInstance() {
