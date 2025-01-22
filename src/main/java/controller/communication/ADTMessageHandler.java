@@ -30,6 +30,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     public ADTMessageHandler(DSLContext db, CommunicationsController controller) {
         this.db = db;
         this.controller = controller;
+
     }
 
     @Override
