@@ -8,6 +8,7 @@ import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.Prozedur;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
+import org.jooq.exception.IOException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,6 +32,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     public ADTMessageHandler(DSLContext db, CommunicationsController controller) {
         this.db = db;
         this.controller = controller;
+
     }
 
     @Override
@@ -50,7 +52,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     @Override
     public Message processMessage(Message message, Map<String, Object> metadata) throws HL7Exception {
         if (!(message instanceof ADT_A01)) {
-            throw new HL7Exception("Message is not of type ADT_A01");
+            return createErrorACK(message, "AR", "Unsupported message type. Expected ADT_A01.");
         }
         ADT_A01 adtMessage = (ADT_A01) message;
 
@@ -58,6 +60,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Extract patient and admission details
             PatientRecord patient = processPatient(adtMessage);
             FallRecord fall = processFall(adtMessage, patient);
+            handleDiagnoses(adtMessage, fall);
 
             //Check if procedures are included in the message
             if (adtMessage.getPROCEDUREReps() > 0) {
@@ -65,28 +68,78 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             } else {
                 System.out.println("No procedures found in the message");
             }
+            //else {
+                // Optionally, log that no procedures were found
+                //System.out.println("No procedures found in the message. Skipping procedure handling.");
+            //}
 
+<<<<<<< src/main/java/controller/communication/ADTMessageHandler.java
+            // Process diagnoses and procedures
+            //handleDiagnoses(adtMessage, fall);
+            //handleProcedures(adtMessage, prozedurRecord);
+=======
             // Process diagnoses
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
             } else {
                 System.out.println("No diagnoses found in the message");
             }
+>>>>>>> src/main/java/controller/communication/ADTMessageHandler.java
 
             // Log the processed message
             logMessage(message.toString());
 
             //show ADT-Message in Table
-            String messagecontent = message.encode();
-            controller.addAdtMessageToTable(messagecontent);
+            String messageContent = message.encode();
+            controller.addAdtMessageToTable(messageContent);
 
             // Return an acknowledgment message
             return message.generateACK();
         } catch (Exception e) {
             e.printStackTrace();
-            throw new HL7Exception("Error processing ADT A01 message", e);
+            // Log the error
+            logErrorMessage(e.getMessage());
+            // Return an error ACK
+            return createErrorACK(message, "AE", "Error processing message: " + e.getMessage());
         }
     }
+
+    /**
+     * Creates an ACK message with an error status and error description.
+     *
+     * @param originalMessage The original HL7 message.
+     * @param acknowledgmentCode The acknowledgment code ("AE" for error, "AR" for rejection).
+     * @param errorMessage The error message to include in the ACK.
+     * @return A Message object representing the ACK with the error.
+     * @throws HL7Exception If there is an issue generating the ACK.
+     */
+    private Message createErrorACK(Message originalMessage, String acknowledgmentCode, String errorMessage) throws HL7Exception {
+        try {
+            // Generate the base ACK message
+            Message ack = originalMessage.generateACK();
+
+            // Access the MSA segment
+            ca.uhn.hl7v2.model.v26.segment.MSA msa = (ca.uhn.hl7v2.model.v26.segment.MSA) ack.get("MSA");
+            msa.getAcknowledgmentCode().setValue(acknowledgmentCode); // Set acknowledgment code (e.g., "AA", "AE", "AR")
+            msa.getTextMessage().setValue(errorMessage); // Set the error message
+
+            return ack;
+        } catch (IOException e) {
+            throw new HL7Exception("Failed to generate ACK: " + e.getMessage(), e);
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Logs an error message to the console or database.
+     *
+     * @param errorMessage The error message to log.
+     */
+    private void logErrorMessage(String errorMessage) {
+        System.err.println("Error: " + errorMessage);
+    }
+
 
     /**
      * Processes patient information from the HL7 ADT message.

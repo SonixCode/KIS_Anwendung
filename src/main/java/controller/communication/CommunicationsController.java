@@ -26,6 +26,8 @@ public class CommunicationsController {
     private DSLContext context;
     private String serverIpAddress;
     private int serverPort;
+    private static final int MAX_RETRIES = 5; //Max retry attempts
+    private static final int RETRY_INTERVAL_MS = 2000; // Interval betweeen retries in milliseconds
 
     @FXML
     private TextField communicationsIpAddress; // Field for target address
@@ -52,6 +54,8 @@ public class CommunicationsController {
     @FXML
     private Label serverDetailsLabel;
 
+<<<<<<< src/main/java/controller/communication/CommunicationsController.java
+=======
     /**
      * Constructor for the CommunicationsController.
      *
@@ -59,15 +63,17 @@ public class CommunicationsController {
      * @param serverIpAddress The IP address of the HL7 server.
      * @param serverPort The port of the HL7 server.
      */
+
     public CommunicationsController(DSLContext context, String serverIpAddress, int serverPort) {
         this.context = context;
         this.serverIpAddress = serverIpAddress;
         this.serverPort = serverPort;
     }
-
+=======
     /**
      * Initializes the GUI components and binds table columns.
      */
+>>>>>>> src/main/java/controller/communication/CommunicationsController.java
     @FXML
 	private void initialize() {
         adtColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAdtMessage()));
@@ -117,7 +123,6 @@ public class CommunicationsController {
         }
     }
 
-
     /**
      * Handle the sending of a BAR P05 message.
      */
@@ -142,8 +147,12 @@ public class CommunicationsController {
                 return;
             }
 
+<<<<<<< src/main/java/controller/communication/CommunicationsController.java
+            attemptMessageWithRetries(targetAddress, port, patientData);
+=======
             sendBARMessage(targetAddress, port, patientData);
 
+>>>>>>> src/main/java/controller/communication/CommunicationsController.java
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during message sending.");
@@ -151,10 +160,72 @@ public class CommunicationsController {
     }
 
     /**
+<<<<<<< src/main/java/controller/communication/CommunicationsController.java
+     * Attempts to send a BAR message with retries in case of failure.
+     *
+     * The method will retry sending the message up to the maximum number of attempts (MAX_RETRIES).
+     * If all attempts fail, the error is logged using the logRetryFailure method.
+     *
+     * @param targetAddress The IP address of the target server.
+     * @param port The port of the target server.
+     * @param patientData The patient data to include in the message.
+     */
+    private void attemptMessageWithRetries(String targetAddress, int port, PatientRecord patientData) {
+        int attempts = 0;
+        boolean success = false;
+
+        while (attempts < MAX_RETRIES && !success) {
+            try {
+                attempts++;
+                System.out.println("Attempt " + attempts + " to send the message...");
+                sendBARMessage(targetAddress, port, patientData);
+                success = true;
+            } catch (Exception e) {
+                System.err.println("Attempt " + attempts + " failed: " + e.getMessage());
+
+                if (attempts < MAX_RETRIES) {
+                    try {
+                        Thread.sleep(RETRY_INTERVAL_MS);
+                    } catch (InterruptedException interruptedException) {
+                        Thread.currentThread().interrupt();
+                        System.err.println("Retry sleep interrupted.");
+                    }
+                } else {
+                    System.err.println("Maximum retry attempts reached. Message sending failed.");
+                    logRetryFailure(e.getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * Logs a message indicating that retries failed.
+     *
+     * This method records the failure in the console and updates the TableView (ts) with a log entry
+     * indicating that the message transmission failed after all retries. It includes the error message
+     * and the timestamp of the failure.
+     *
+     * @param errorMessage The error message to log.
+     */
+    private void logRetryFailure(String errorMessage) {
+        System.err.println("Message transmission failed after retries: " + errorMessage);
+
+        if (ts != null) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            String formattedDate = LocalDateTime.now().format(formatter);
+            MessageLog log = new MessageLog("Retry failed", errorMessage, formattedDate);
+            ts.getItems().add(log);
+        }
+    }
+
+    /**
+     * Retrieve patient data from the database.
+=======
      * Retrieves patient data from the database by patient ID.
      *
      * @param patientId The patient ID.
      * @return The PatientRecord object or null if not found.
+>>>>>>> src/main/java/controller/communication/CommunicationsController.java
      */
     private PatientRecord getPatientDataFromDatabase(int patientId) {
         try {
@@ -257,8 +328,6 @@ public class CommunicationsController {
         return null;
     }
 
-
-
     /**
      * Create and send a BAR P05 message.
      *
@@ -272,12 +341,19 @@ public class CommunicationsController {
             Initiator initiator = connection.getInitiator();
 
             BAR_P05 barMessage = createBARMessage(patientData);
+<<<<<<< src/main/java/controller/communication/CommunicationsController.java
+            System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
+
+            var response = initiator.sendAndReceive(barMessage);
+            System.out.println("Received Response:\n" + replaceNewlines(response.encode()));
+=======
             String barMessageContent = new PipeParser().encode(barMessage);
 
             System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessageContent));
 
             var response = initiator.sendAndReceive(barMessage);
             String ackContent = new PipeParser().encode(response);
+>>>>>>> src/main/java/controller/communication/CommunicationsController.java
 
             System.out.println("Received Response:\n" + ackContent);
 
@@ -306,13 +382,11 @@ public class CommunicationsController {
         msh.getSendingApplication().getNamespaceID().setValue("OPS");
         msh.getReceivingApplication().getNamespaceID().setValue("KIS");
 
-
         //PID
         PID pid = bar.getPID();
         pid.getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
         pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
         pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
-
 
         if (patient.getGeburtsdatum() != null) {
             String birthDate = patient.getGeburtsdatum().toString().replace("-", "");  // Entfernt das "-"
@@ -335,7 +409,6 @@ public class CommunicationsController {
         if (patient.getKrankenversichertennr() != null) {
             pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
         }
-
 
         //EVN
         EVN evn = bar.getEVN();
@@ -389,8 +462,6 @@ public class CommunicationsController {
                 pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
             }
         }
-
-
         return bar;
     }
 
@@ -412,8 +483,6 @@ public class CommunicationsController {
             System.out.println("Error adding to table");
         }
     }
-
-
     /**
      * Helper-Method so that the created message is shown correctly in the console
      * @param input the message
