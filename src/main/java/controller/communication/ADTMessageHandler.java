@@ -73,18 +73,15 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 //System.out.println("No procedures found in the message. Skipping procedure handling.");
             //}
 
-<<<<<<< src/main/java/controller/communication/ADTMessageHandler.java
             // Process diagnoses and procedures
             //handleDiagnoses(adtMessage, fall);
             //handleProcedures(adtMessage, prozedurRecord);
-=======
             // Process diagnoses
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
             } else {
                 System.out.println("No diagnoses found in the message");
             }
->>>>>>> src/main/java/controller/communication/ADTMessageHandler.java
 
             // Log the processed message
             logMessage(message.toString());

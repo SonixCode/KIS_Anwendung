@@ -54,8 +54,6 @@ public class CommunicationsController {
     @FXML
     private Label serverDetailsLabel;
 
-<<<<<<< src/main/java/controller/communication/CommunicationsController.java
-=======
     /**
      * Constructor for the CommunicationsController.
      *
@@ -69,11 +67,10 @@ public class CommunicationsController {
         this.serverIpAddress = serverIpAddress;
         this.serverPort = serverPort;
     }
-=======
     /**
      * Initializes the GUI components and binds table columns.
      */
->>>>>>> src/main/java/controller/communication/CommunicationsController.java
+
     @FXML
 	private void initialize() {
         adtColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAdtMessage()));
@@ -147,12 +144,9 @@ public class CommunicationsController {
                 return;
             }
 
-<<<<<<< src/main/java/controller/communication/CommunicationsController.java
             attemptMessageWithRetries(targetAddress, port, patientData);
-=======
             sendBARMessage(targetAddress, port, patientData);
 
->>>>>>> src/main/java/controller/communication/CommunicationsController.java
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during message sending.");
@@ -213,7 +207,7 @@ public class CommunicationsController {
         if (ts != null) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             String formattedDate = LocalDateTime.now().format(formatter);
-            MessageLog log = new MessageLog("Retry failed", errorMessage, formattedDate);
+            MessageLog log = new MessageLog("Retry failed", errorMessage,null, formattedDate);
             ts.getItems().add(log);
         }
     }
@@ -341,21 +335,20 @@ public class CommunicationsController {
             Initiator initiator = connection.getInitiator();
 
             BAR_P05 barMessage = createBARMessage(patientData);
-<<<<<<< src/main/java/controller/communication/CommunicationsController.java
             System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
 
             var response = initiator.sendAndReceive(barMessage);
             System.out.println("Received Response:\n" + replaceNewlines(response.encode()));
-=======
+
             String barMessageContent = new PipeParser().encode(barMessage);
 
             System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessageContent));
 
-            var response = initiator.sendAndReceive(barMessage);
+            //var response = initiator.sendAndReceive(barMessage);
             String ackContent = new PipeParser().encode(response);
->>>>>>> src/main/java/controller/communication/CommunicationsController.java
 
             System.out.println("Received Response:\n" + ackContent);
+
 
             addBarMessageToTable(barMessageContent, extractMsaSegment(ackContent));
             connection.close();
