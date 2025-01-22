@@ -145,7 +145,7 @@ public class CommunicationsController {
             }
 
             attemptMessageWithRetries(targetAddress, port, patientData);
-            sendBARMessage(targetAddress, port, patientData);
+            //sendBARMessage(targetAddress, port, patientData);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -154,7 +154,6 @@ public class CommunicationsController {
     }
 
     /**
-<<<<<<< src/main/java/controller/communication/CommunicationsController.java
      * Attempts to send a BAR message with retries in case of failure.
      *
      * The method will retry sending the message up to the maximum number of attempts (MAX_RETRIES).
@@ -213,13 +212,10 @@ public class CommunicationsController {
     }
 
     /**
-     * Retrieve patient data from the database.
-=======
      * Retrieves patient data from the database by patient ID.
      *
      * @param patientId The patient ID.
      * @return The PatientRecord object or null if not found.
->>>>>>> src/main/java/controller/communication/CommunicationsController.java
      */
     private PatientRecord getPatientDataFromDatabase(int patientId) {
         try {
@@ -335,10 +331,10 @@ public class CommunicationsController {
             Initiator initiator = connection.getInitiator();
 
             BAR_P05 barMessage = createBARMessage(patientData);
-            System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
+            //System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
 
             var response = initiator.sendAndReceive(barMessage);
-            System.out.println("Received Response:\n" + replaceNewlines(response.encode()));
+            //System.out.println("Received Response:\n" + replaceNewlines(response.encode()));
 
             String barMessageContent = new PipeParser().encode(barMessage);
 
