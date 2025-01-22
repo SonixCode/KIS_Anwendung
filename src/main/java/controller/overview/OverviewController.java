@@ -2,6 +2,8 @@ package controller.overview;
 
 import controller.DatabaseConnection;
 import controller.Refreshable;
+import controller.overview.cases.CaseOverviewController;
+import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -19,11 +21,15 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @SuppressWarnings("unused")
-public class OverviewController implements Refreshable {
+public class OverviewController{
     private final PatientOverviewController patientOverviewController;
+    private final CaseOverviewController caseOverviewController;
+    private final OPOverviewController opOverviewController;
 
-    public OverviewController(PatientOverviewController patientOverviewController, DSLContext context) {
+    public OverviewController(PatientOverviewController patientOverviewController, CaseOverviewController caseOverviewController, OPOverviewController opOverviewController, DSLContext context) {
         this.patientOverviewController = patientOverviewController;
+        this.caseOverviewController = caseOverviewController;
+        this.opOverviewController = opOverviewController;
         this.context = context;
     }
 
@@ -56,7 +62,6 @@ public class OverviewController implements Refreshable {
     @FXML
     private void clearSelection() {
         selectStation.setValue(null);
-        //stationSelection();
         filterPostOpD.setSelected(false);
         filterPraeOpD.setSelected(false);
         patientOverviewController.fetchForPatient(null);
@@ -169,8 +174,9 @@ public class OverviewController implements Refreshable {
         }
     }
 
-    @Override
-    public void fetchAndSetAll() {
+    //@Override
+    public void fetchAndSetAll(int fallID) {
         patientOverviewController.fetchForPatient(null);
+        opOverviewController.updateOperationTable(fallID);
     }
 }

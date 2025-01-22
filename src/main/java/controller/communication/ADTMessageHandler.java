@@ -333,6 +333,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddss")));
 
         diagnosis.setStatustyp("U"); //TODO change when DB is updated
+
         diagnosis.setDiagnoseStellerId(111111);
         diagnosis.setErstellername(111111);
     }

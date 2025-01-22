@@ -79,7 +79,7 @@ public class LoginController {
                 OPOverviewController opOverviewController = new OPOverviewController(context);
                 CaseOverviewController caseOverviewController = new CaseOverviewController(opOverviewController, context);
                 PatientOverviewController patientOverviewController = new PatientOverviewController(caseOverviewController, context);
-                OverviewController overviewController = new OverviewController(patientOverviewController, context);
+                OverviewController overviewController = new OverviewController(patientOverviewController, caseOverviewController, opOverviewController, context);
                 Map<Class<?>, Supplier<Object>> map = new HashMap<>();
                 map.put(MainController.class, () -> new MainController(context));
                 map.put(CaseController.class, () -> new CaseController(context));

@@ -18,14 +18,14 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilung</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilung</code>.
      */
     public void setAbteilung(String value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilung</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilung</code>.
      */
     public String getAbteilung() {
         return (String) get(0);
@@ -33,7 +33,7 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung</code>.
      */
     public void setBezeichnung(String value) {
         set(1, value);
@@ -41,14 +41,14 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung</code>.
      */
     public String getBezeichnung() {
         return (String) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang1</code>.
      */
     public void setBezeichnungLang1(String value) {
@@ -56,7 +56,7 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang1</code>.
      */
     public String getBezeichnungLang1() {
@@ -65,7 +65,7 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilungstyp</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilungstyp</code>.
      */
     public void setAbteilungstyp(String value) {
         set(3, value);
@@ -73,14 +73,14 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilungstyp</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilungstyp</code>.
      */
     public String getAbteilungstyp() {
         return (String) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang2</code>.
      */
     public void setBezeichnungLang2(String value) {
@@ -88,7 +88,7 @@ public class StammdatenFachrichtungRecord extends TableRecordImpl<StammdatenFach
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang2</code>.
      */
     public String getBezeichnungLang2() {

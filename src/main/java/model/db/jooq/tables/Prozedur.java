@@ -10,7 +10,7 @@ import java.util.Collection;
 import java.util.List;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.StammdatenOpsKatalog.StammdatenOpsKatalogPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
@@ -48,7 +48,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Prozedur</code>
+     * The reference instance of <code>pmiw24ops_v02.Prozedur</code>
      */
     public static final Prozedur PROZEDUR = new Prozedur();
 
@@ -61,62 +61,62 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Prozedur_ID</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Prozedur_ID</code>.
      */
     public final TableField<ProzedurRecord, Integer> PROZEDUR_ID = createField(DSL.name("Prozedur_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.OP_ID</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.OP_ID</code>.
      */
     public final TableField<ProzedurRecord, Integer> OP_ID = createField(DSL.name("OP_ID"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.OPS_Code</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.OPS_Code</code>.
      */
     public final TableField<ProzedurRecord, String> OPS_CODE = createField(DSL.name("OPS_Code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Prozedur_Datum</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Prozedur_Datum</code>.
      */
     public final TableField<ProzedurRecord, LocalDateTime> PROZEDUR_DATUM = createField(DSL.name("Prozedur_Datum"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Durchgefuehrt_Von</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Durchgefuehrt_Von</code>.
      */
     public final TableField<ProzedurRecord, Integer> DURCHGEFUEHRT_VON = createField(DSL.name("Durchgefuehrt_Von"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Erstellername</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Erstellername</code>.
      */
     public final TableField<ProzedurRecord, Integer> ERSTELLERNAME = createField(DSL.name("Erstellername"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Erstellungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Erstellungsdatum</code>.
      */
     public final TableField<ProzedurRecord, LocalDateTime> ERSTELLUNGSDATUM = createField(DSL.name("Erstellungsdatum"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Nutzer</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Nutzer</code>.
      */
     public final TableField<ProzedurRecord, Integer> NUTZER = createField(DSL.name("Nutzer"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Aenderungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Aenderungsdatum</code>.
      */
     public final TableField<ProzedurRecord, LocalDateTime> AENDERUNGSDATUM = createField(DSL.name("Aenderungsdatum"), SQLDataType.LOCALDATETIME(0).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Geaendert</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Geaendert</code>.
      */
     public final TableField<ProzedurRecord, Byte> GEAENDERT = createField(DSL.name("Geaendert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Storniert</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Storniert</code>.
      */
     public final TableField<ProzedurRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Prozedur.Freitext</code>.
+     * The column <code>pmiw24ops_v02.Prozedur.Freitext</code>.
      */
     public final TableField<ProzedurRecord, String> FREITEXT = createField(DSL.name("Freitext"), SQLDataType.CLOB.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.CLOB)), this, "");
 
@@ -129,21 +129,21 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Prozedur</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Prozedur</code> table reference
      */
     public Prozedur(String alias) {
         this(DSL.name(alias), PROZEDUR);
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Prozedur</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Prozedur</code> table reference
      */
     public Prozedur(Name alias) {
         this(alias, PROZEDUR);
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Prozedur</code> table reference
+     * Create a <code>pmiw24ops_v02.Prozedur</code> table reference
      */
     public Prozedur() {
         this(DSL.name("Prozedur"), null);
@@ -184,7 +184,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -206,7 +206,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_prozedur_durchgefuehrt_von</code> key.
      */
     public StammdatenPersonalPath fkProzedurDurchgefuehrtVon() {
@@ -220,7 +220,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_prozedur_ersteller</code> key.
      */
     public StammdatenPersonalPath fkProzedurErsteller() {
@@ -234,7 +234,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_prozedur_nutzer</code> key.
      */
     public StammdatenPersonalPath fkProzedurNutzer() {
@@ -247,7 +247,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
     private transient OperationPath _operation;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Operation</code>
+     * Get the implicit join path to the <code>pmiw24ops_v02.Operation</code>
      * table.
      */
     public OperationPath operation() {
@@ -261,7 +261,7 @@ public class Prozedur extends TableImpl<ProzedurRecord> {
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code> table.
+     * <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code> table.
      */
     public StammdatenOpsKatalogPath stammdatenOpsKatalog() {
         if (_stammdatenOpsKatalog == null)

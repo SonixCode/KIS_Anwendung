@@ -18,56 +18,56 @@ public class IdsRecord extends TableRecordImpl<IdsRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.IDs.OPS_PAT_ID</code>.
+     * Setter for <code>pmiw24ops_v02.IDs.OPS_PAT_ID</code>.
      */
     public void setOpsPatId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.IDs.OPS_PAT_ID</code>.
+     * Getter for <code>pmiw24ops_v02.IDs.OPS_PAT_ID</code>.
      */
     public Integer getOpsPatId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.IDs.KIS_PAT_ID</code>.
+     * Setter for <code>pmiw24ops_v02.IDs.KIS_PAT_ID</code>.
      */
     public void setKisPatId(Integer value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.IDs.KIS_PAT_ID</code>.
+     * Getter for <code>pmiw24ops_v02.IDs.KIS_PAT_ID</code>.
      */
     public Integer getKisPatId() {
         return (Integer) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.IDs.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.IDs.Geaendert</code>.
      */
     public void setGeaendert(Byte value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.IDs.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.IDs.Geaendert</code>.
      */
     public Byte getGeaendert() {
         return (Byte) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.IDs.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.IDs.Storniert</code>.
      */
     public void setStorniert(Byte value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.IDs.Storniert</code>.
+     * Getter for <code>pmiw24ops_v02.IDs.Storniert</code>.
      */
     public Byte getStorniert() {
         return (Byte) get(3);

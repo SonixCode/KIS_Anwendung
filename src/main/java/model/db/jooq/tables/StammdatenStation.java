@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Operation.OperationPath;
 import model.db.jooq.tables.StammdatenFachrichtungStation.StammdatenFachrichtungStationPath;
@@ -46,7 +46,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Stammdaten_Station</code>
+     * The reference instance of <code>pmiw24ops_v02.Stammdaten_Station</code>
      */
     public static final StammdatenStation STAMMDATEN_STATION = new StammdatenStation();
 
@@ -59,23 +59,23 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Station.Station</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Station.Station</code>.
      */
     public final TableField<StammdatenStationRecord, String> STATION = createField(DSL.name("Station"), SQLDataType.VARCHAR(50).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung</code>.
      */
     public final TableField<StammdatenStationRecord, String> BEZEICHNUNG = createField(DSL.name("Bezeichnung"), SQLDataType.CLOB.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.CLOB)), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung_Lang</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung_Lang</code>.
      */
     public final TableField<StammdatenStationRecord, String> BEZEICHNUNG_LANG = createField(DSL.name("Bezeichnung_Lang"), SQLDataType.CLOB.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.CLOB)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Station.Stationstyp</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Station.Stationstyp</code>.
      */
     public final TableField<StammdatenStationRecord, String> STATIONSTYP = createField(DSL.name("Stationstyp"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
@@ -88,7 +88,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Station</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Station</code> table
      * reference
      */
     public StammdatenStation(String alias) {
@@ -96,7 +96,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Station</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Station</code> table
      * reference
      */
     public StammdatenStation(Name alias) {
@@ -104,7 +104,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_Station</code> table reference
+     * Create a <code>pmiw24ops_v02.Stammdaten_Station</code> table reference
      */
     public StammdatenStation() {
         this(DSL.name("Stammdaten_Station"), null);
@@ -145,7 +145,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -161,7 +161,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
     private transient FallPath _fall;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.Fall</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.Fall</code>
      * table
      */
     public FallPath fall() {
@@ -175,7 +175,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Operation</code> table
+     * <code>pmiw24ops_v02.Operation</code> table
      */
     public OperationPath operation() {
         if (_operation == null)
@@ -188,7 +188,7 @@ public class StammdatenStation extends TableImpl<StammdatenStationRecord> {
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code> table
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code> table
      */
     public StammdatenFachrichtungStationPath stammdatenFachrichtungStation() {
         if (_stammdatenFachrichtungStation == null)

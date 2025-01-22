@@ -19,7 +19,7 @@ public class StammdatenFachrichtungStationRecord extends TableRecordImpl<Stammda
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Abteilung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Abteilung</code>.
      */
     public void setAbteilung(String value) {
         set(0, value);
@@ -27,7 +27,7 @@ public class StammdatenFachrichtungStationRecord extends TableRecordImpl<Stammda
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Abteilung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Abteilung</code>.
      */
     public String getAbteilung() {
         return (String) get(0);
@@ -35,7 +35,7 @@ public class StammdatenFachrichtungStationRecord extends TableRecordImpl<Stammda
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Station</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Station</code>.
      */
     public void setStation(String value) {
         set(1, value);
@@ -43,7 +43,7 @@ public class StammdatenFachrichtungStationRecord extends TableRecordImpl<Stammda
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station.Station</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station.Station</code>.
      */
     public String getStation() {
         return (String) get(1);

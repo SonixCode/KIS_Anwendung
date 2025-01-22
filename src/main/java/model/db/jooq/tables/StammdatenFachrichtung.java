@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.StammdatenFachrichtungStation.StammdatenFachrichtungStationPath;
 import model.db.jooq.tables.records.StammdatenFachrichtungRecord;
 
@@ -45,7 +45,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
 
     /**
      * The reference instance of
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code>
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>
      */
     public static final StammdatenFachrichtung STAMMDATEN_FACHRICHTUNG = new StammdatenFachrichtung();
 
@@ -58,30 +58,30 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilung</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilung</code>.
      */
     public final TableField<StammdatenFachrichtungRecord, String> ABTEILUNG = createField(DSL.name("Abteilung"), SQLDataType.VARCHAR(55).nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung</code>.
      */
     public final TableField<StammdatenFachrichtungRecord, String> BEZEICHNUNG = createField(DSL.name("Bezeichnung"), SQLDataType.CLOB.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * The column <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang1</code>.
      */
     public final TableField<StammdatenFachrichtungRecord, String> BEZEICHNUNG_LANG1 = createField(DSL.name("Bezeichnung Lang1"), SQLDataType.CLOB.nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Abteilungstyp</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Abteilungstyp</code>.
      */
     public final TableField<StammdatenFachrichtungRecord, String> ABTEILUNGSTYP = createField(DSL.name("Abteilungstyp"), SQLDataType.CLOB.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Fachrichtung.Bezeichnung
+     * The column <code>pmiw24ops_v02.Stammdaten_Fachrichtung.Bezeichnung
      * Lang2</code>.
      */
     public final TableField<StammdatenFachrichtungRecord, String> BEZEICHNUNG_LANG2 = createField(DSL.name("Bezeichnung Lang2"), SQLDataType.CLOB.nullable(false), this, "");
@@ -95,7 +95,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code>
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>
      * table reference
      */
     public StammdatenFachrichtung(String alias) {
@@ -103,7 +103,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code>
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>
      * table reference
      */
     public StammdatenFachrichtung(Name alias) {
@@ -111,7 +111,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_Fachrichtung</code> table
+     * Create a <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code> table
      * reference
      */
     public StammdatenFachrichtung() {
@@ -153,7 +153,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -165,7 +165,7 @@ public class StammdatenFachrichtung extends TableImpl<StammdatenFachrichtungReco
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Fachrichtung_Station</code> table
+     * <code>pmiw24ops_v02.Stammdaten_Fachrichtung_Station</code> table
      */
     public StammdatenFachrichtungStationPath stammdatenFachrichtungStation() {
         if (_stammdatenFachrichtungStation == null)

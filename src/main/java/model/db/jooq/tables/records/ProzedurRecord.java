@@ -21,168 +21,168 @@ public class ProzedurRecord extends UpdatableRecordImpl<ProzedurRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Prozedur_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Prozedur_ID</code>.
      */
     public void setProzedurId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Prozedur_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Prozedur_ID</code>.
      */
     public Integer getProzedurId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.OP_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.OP_ID</code>.
      */
     public void setOpId(Integer value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.OP_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.OP_ID</code>.
      */
     public Integer getOpId() {
         return (Integer) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.OPS_Code</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.OPS_Code</code>.
      */
     public void setOpsCode(String value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.OPS_Code</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.OPS_Code</code>.
      */
     public String getOpsCode() {
         return (String) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Prozedur_Datum</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Prozedur_Datum</code>.
      */
     public void setProzedurDatum(LocalDateTime value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Prozedur_Datum</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Prozedur_Datum</code>.
      */
     public LocalDateTime getProzedurDatum() {
         return (LocalDateTime) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Durchgefuehrt_Von</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Durchgefuehrt_Von</code>.
      */
     public void setDurchgefuehrtVon(Integer value) {
         set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Durchgefuehrt_Von</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Durchgefuehrt_Von</code>.
      */
     public Integer getDurchgefuehrtVon() {
         return (Integer) get(4);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Erstellername</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Erstellername</code>.
      */
     public void setErstellername(Integer value) {
         set(5, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Erstellername</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Erstellername</code>.
      */
     public Integer getErstellername() {
         return (Integer) get(5);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Erstellungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Erstellungsdatum</code>.
      */
     public void setErstellungsdatum(LocalDateTime value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Erstellungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Erstellungsdatum</code>.
      */
     public LocalDateTime getErstellungsdatum() {
         return (LocalDateTime) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Nutzer</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Nutzer</code>.
      */
     public void setNutzer(Integer value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Nutzer</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Nutzer</code>.
      */
     public Integer getNutzer() {
         return (Integer) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Aenderungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Aenderungsdatum</code>.
      */
     public void setAenderungsdatum(LocalDateTime value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Aenderungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Aenderungsdatum</code>.
      */
     public LocalDateTime getAenderungsdatum() {
         return (LocalDateTime) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Geaendert</code>.
      */
     public void setGeaendert(Byte value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Geaendert</code>.
      */
     public Byte getGeaendert() {
         return (Byte) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Storniert</code>.
      */
     public void setStorniert(Byte value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Storniert</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Storniert</code>.
      */
     public Byte getStorniert() {
         return (Byte) get(10);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Prozedur.Freitext</code>.
+     * Setter for <code>pmiw24ops_v02.Prozedur.Freitext</code>.
      */
     public void setFreitext(String value) {
         set(11, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Prozedur.Freitext</code>.
+     * Getter for <code>pmiw24ops_v02.Prozedur.Freitext</code>.
      */
     public String getFreitext() {
         return (String) get(11);

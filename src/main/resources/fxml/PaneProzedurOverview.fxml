@@ -14,21 +14,21 @@
 
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="457.0" prefWidth="796.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.op.ProcedureOverviewController">
+<AnchorPane minHeight="0.0" minWidth="900.0" prefHeight="457.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/8.0.60" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.op.ProcedureOverviewController">
 	<children>
 		<!-- Table for displaying procedures -->
-		<TableView fx:id="procedureTable" layoutX="21.0" layoutY="14.0" prefHeight="226.0" prefWidth="767.0">
+		<TableView fx:id="procedureTable" layoutX="21.0" layoutY="14.0" prefHeight="226.0" prefWidth="850.0">
 			<columns>
 				<TableColumn fx:id="columnProzedurId" prefWidth="159.0" text="Prozedur-ID" />
 				<TableColumn fx:id="columnOpId" prefWidth="159.0" text="OP-ID" />
-				<TableColumn fx:id="columnOpsCode" prefWidth="284.0" text="OPS-Code" />
+				<TableColumn fx:id="columnOpsCode" prefWidth="100.0" text="OPS-Code" />
 				<!--<TableColumn fx:id="columnOpsCodeDesc" prefWidth="284.0" text="OPS-Beschreibung" />-->
 				<TableColumn fx:id="procedureDate" prefWidth="284.0" text="Prozedur-Datum" />
+				<TableColumn fx:id="planung" prefWidth="100.0" text="Planung" />
 			</columns>
 		</TableView>
 
 		<Button layoutX="200.0" layoutY="408.0" onAction="#editProcedure" mnemonicParsing="false" text="Bearbeiten" />
-		<Button layoutX="300.0" layoutY="408.0" mnemonicParsing="false"  text="Stornieren" />
-		<Button layoutX="400.0" layoutY="408.0" mnemonicParsing="false"  text="Löschen" />
+		<Button layoutX="300.0" layoutY="408.0" onAction="#cancelProcedure" mnemonicParsing="false"  text="Stornieren" />
 	</children>
 </AnchorPane>

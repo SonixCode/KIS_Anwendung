@@ -22,299 +22,285 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.OP_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.OP_ID</code>.
      */
     public void setOpId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.OP_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.OP_ID</code>.
      */
     public Integer getOpId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Fall_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Fall_ID</code>.
      */
     public void setFallId(Integer value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Fall_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Fall_ID</code>.
      */
     public Integer getFallId() {
         return (Integer) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Station</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Station</code>.
      */
     public void setStation(String value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Station</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Station</code>.
      */
     public String getStation() {
         return (String) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Statustyp</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.OP_Saal</code>.
      */
-    public void setStatustyp(String value) {
+    public void setOpSaal(Integer value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Statustyp</code>.
-     */
-    public String getStatustyp() {
-        return (String) get(3);
-    }
-
-    /**
-     * Setter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
-     */
-    public void setOpSaal(String value) {
-        set(4, value == null || value.trim().isEmpty() ? "0" : value);
-    }
-
-    /**
-     * Getter for <code>pmiw24ops_v01.Operation.OP_Saal</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.OP_Saal</code>.
      */
     public Integer getOpSaal() {
-        return (Integer) get(4); // Adjust the index to match the correct field position in your schema
+        return (Integer) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Hinweise</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Hinweise</code>.
      */
     public void setHinweise(String value) {
-        set(5, value);
+        set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Hinweise</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Hinweise</code>.
      */
     public String getHinweise() {
-        return (String) get(5);
+        return (String) get(4);
     }
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
+     * <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
     public void setAnzahlBauchtuecherBeginn(String value) {
-        set(6, value);
+        set(5, value);
     }
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Beginn</code>.
+     * <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Beginn</code>.
      */
     public String getAnzahlBauchtuecherBeginn() {
+        return (String) get(5);
+    }
+
+    /**
+     * Setter for <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Ende</code>.
+     */
+    public void setAnzahlBauchtuecherEnde(String value) {
+        set(6, value);
+    }
+
+    /**
+     * Getter for <code>pmiw24ops_v02.Operation.Anzahl_Bauchtuecher_Ende</code>.
+     */
+    public String getAnzahlBauchtuecherEnde() {
         return (String) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Datum</code>.
      */
-    public void setAnzahlBauchtuecherEnde(String value) {
+    public void setDatum(LocalDate value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Anzahl_Bauchtuecher_Ende</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Datum</code>.
      */
-    public String getAnzahlBauchtuecherEnde() {
-        return (String) get(7);
+    public LocalDate getDatum() {
+        return (LocalDate) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Datum</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Vorbereitungsbeginn</code>.
      */
-    public void setDatum(LocalDate value) {
+    public void setVorbereitungsbeginn(LocalDateTime value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Datum</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Vorbereitungsbeginn</code>.
      */
-    public LocalDate getDatum() {
-        return (LocalDate) get(8);
+    public LocalDateTime getVorbereitungsbeginn() {
+        return (LocalDateTime) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Vorbereitungsbeginn</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Schnittzeitbeginn</code>.
      */
-    public void setVorbereitungsbeginn(LocalDateTime value) {
+    public void setSchnittzeitbeginn(LocalDateTime value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Vorbereitungsbeginn</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Schnittzeitbeginn</code>.
      */
-    public LocalDateTime getVorbereitungsbeginn() {
+    public LocalDateTime getSchnittzeitbeginn() {
         return (LocalDateTime) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Schnittzeitbeginn</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Nahtzeitbeginn</code>.
      */
-    public void setSchnittzeitbeginn(LocalDateTime value) {
+    public void setNahtzeitbeginn(LocalDateTime value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Schnittzeitbeginn</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Nahtzeitbeginn</code>.
      */
-    public LocalDateTime getSchnittzeitbeginn() {
+    public LocalDateTime getNahtzeitbeginn() {
         return (LocalDateTime) get(10);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Nahtzeitbeginn</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Nachbereitungsbeginn</code>.
      */
-    public void setNahtzeitbeginn(LocalDateTime value) {
+    public void setNachbereitungsbeginn(LocalDateTime value) {
         set(11, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Nahtzeitbeginn</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Nachbereitungsbeginn</code>.
      */
-    public LocalDateTime getNahtzeitbeginn() {
+    public LocalDateTime getNachbereitungsbeginn() {
         return (LocalDateTime) get(11);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Nachbereitungsbeginn</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.OP_Ende</code>.
      */
-    public void setNachbereitungsbeginn(LocalDateTime value) {
+    public void setOpEnde(LocalDateTime value) {
         set(12, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Nachbereitungsbeginn</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.OP_Ende</code>.
      */
-    public LocalDateTime getNachbereitungsbeginn() {
+    public LocalDateTime getOpEnde() {
         return (LocalDateTime) get(12);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.OP_Ende</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Erstellername</code>.
      */
-    public void setOpEnde(LocalDateTime value) {
+    public void setErstellername(Integer value) {
         set(13, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.OP_Ende</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Erstellername</code>.
      */
-    public LocalDateTime getOpEnde() {
-        return (LocalDateTime) get(13);
+    public Integer getErstellername() {
+        return (Integer) get(13);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Erstellername</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Erstellungsdatum</code>.
      */
-    public void setErstellername(Integer value) {
+    public void setErstellungsdatum(LocalDateTime value) {
         set(14, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Erstellername</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Erstellungsdatum</code>.
      */
-    public Integer getErstellername() {
-        return (Integer) get(14);
+    public LocalDateTime getErstellungsdatum() {
+        return (LocalDateTime) get(14);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Erstellungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Nutzer</code>.
      */
-    public void setErstellungsdatum(LocalDateTime value) {
+    public void setNutzer(Integer value) {
         set(15, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Erstellungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Nutzer</code>.
      */
-    public LocalDateTime getErstellungsdatum() {
-        return (LocalDateTime) get(15);
+    public Integer getNutzer() {
+        return (Integer) get(15);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Nutzer</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Aenderungsdatum</code>.
      */
-    public void setNutzer(Integer value) {
+    public void setAenderungsdatum(LocalDateTime value) {
         set(16, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Nutzer</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Aenderungsdatum</code>.
      */
-    public Integer getNutzer() {
-        return (Integer) get(16);
+    public LocalDateTime getAenderungsdatum() {
+        return (LocalDateTime) get(16);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Aenderungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Geaendert</code>.
      */
-    public void setAenderungsdatum(LocalDateTime value) {
+    public void setGeaendert(Byte value) {
         set(17, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Aenderungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Geaendert</code>.
      */
-    public LocalDateTime getAenderungsdatum() {
-        return (LocalDateTime) get(17);
+    public Byte getGeaendert() {
+        return (Byte) get(17);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.Storniert</code>.
      */
-    public void setGeaendert(Byte value) {
+    public void setStorniert(Byte value) {
         set(18, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.Storniert</code>.
      */
-    public Byte getGeaendert() {
+    public Byte getStorniert() {
         return (Byte) get(18);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Operation.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.Operation.OP_Bericht</code>.
      */
-    public void setStorniert(Byte value) {
+    public void setOpBericht(String value) {
         set(19, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Operation.Storniert</code>.
-     */
-    public Byte getStorniert() {
-        return (Byte) get(19);
-    }
-
-    /**
-     * Setter for <code>pmiw24ops_v01.Operation.OP_Bericht</code>.
-     */
-    public void setOpBericht(String value) {
-        set(20, value);
-    }
-
-    /**
-     * Getter for <code>pmiw24ops_v01.Operation.OP_Bericht</code>.
+     * Getter for <code>pmiw24ops_v02.Operation.OP_Bericht</code>.
      */
     public String getOpBericht() {
-        return (String) get(20);
+        return (String) get(19);
     }
 
     // -------------------------------------------------------------------------
@@ -340,17 +326,16 @@ public class OperationRecord extends UpdatableRecordImpl<OperationRecord> {
     /**
      * Create a detached, initialised OperationRecord
      */
-    public OperationRecord(Integer opId, Integer fallId, String station, String opSaal, String hinweise, Integer anzahlBauchtuecherBeginn, Integer anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
+    public OperationRecord(Integer opId, Integer fallId, String station, Integer opSaal, String hinweise, String anzahlBauchtuecherBeginn, String anzahlBauchtuecherEnde, LocalDate datum, LocalDateTime vorbereitungsbeginn, LocalDateTime schnittzeitbeginn, LocalDateTime nahtzeitbeginn, LocalDateTime nachbereitungsbeginn, LocalDateTime opEnde, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String opBericht) {
         super(Operation.OPERATION);
 
         setOpId(opId);
         setFallId(fallId);
         setStation(station);
-        //setStatustyp(statustyp);
-        setOpSaal(opSaal == null || opSaal.trim().isEmpty() ? "0" : opSaal);
+        setOpSaal(opSaal);
         setHinweise(hinweise);
-        setAnzahlBauchtuecherBeginn(String.valueOf(anzahlBauchtuecherBeginn));
-        setAnzahlBauchtuecherEnde(String.valueOf(anzahlBauchtuecherEnde));
+        setAnzahlBauchtuecherBeginn(anzahlBauchtuecherBeginn);
+        setAnzahlBauchtuecherEnde(anzahlBauchtuecherEnde);
         setDatum(datum);
         setVorbereitungsbeginn(vorbereitungsbeginn);
         setSchnittzeitbeginn(schnittzeitbeginn);

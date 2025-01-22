@@ -450,7 +450,7 @@ public class DiagnosisController {
             newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
-            newDiagnosis.setStatustyp("Def");
+            newDiagnosis.setDiagnoseStatus("U"); //TODO: default value
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");
@@ -484,7 +484,8 @@ public class DiagnosisController {
                 existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                 existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                 existingDiagnosis.setNutzer(userID);
-                existingDiagnosis.setStatustyp("Def");
+                existingDiagnosis.setDiagnoseStatus("U"); //TODO: default value
+                //existingDiagnosis.setStatustyp("Def"); //TODO: in GUI anpassen, dass auch Diagnose eingeben
 
                 // Store the updated record
                 existingDiagnosis.store();

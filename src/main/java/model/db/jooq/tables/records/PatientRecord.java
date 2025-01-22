@@ -22,252 +22,252 @@ public class PatientRecord extends UpdatableRecordImpl<PatientRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Patienten_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Patienten_ID</code>.
      */
     public void setPatientenId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Patienten_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Patienten_ID</code>.
      */
     public Integer getPatientenId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Nachname</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Nachname</code>.
      */
     public void setNachname(String value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Nachname</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Nachname</code>.
      */
     public String getNachname() {
         return (String) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Vorname</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Vorname</code>.
      */
     public void setVorname(String value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Vorname</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Vorname</code>.
      */
     public String getVorname() {
         return (String) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Geburtsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Geburtsdatum</code>.
      */
     public void setGeburtsdatum(LocalDate value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Geburtsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Geburtsdatum</code>.
      */
     public LocalDate getGeburtsdatum() {
         return (LocalDate) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Geschlecht</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Geschlecht</code>.
      */
     public void setGeschlecht(String value) {
         set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Geschlecht</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Geschlecht</code>.
      */
     public String getGeschlecht() {
         return (String) get(4);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Hinweise</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Hinweise</code>.
      */
     public void setHinweise(String value) {
         set(5, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Hinweise</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Hinweise</code>.
      */
     public String getHinweise() {
         return (String) get(5);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Erstellername</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Erstellername</code>.
      */
     public void setErstellername(Integer value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Erstellername</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Erstellername</code>.
      */
     public Integer getErstellername() {
         return (Integer) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Erstellungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Erstellungsdatum</code>.
      */
     public void setErstellungsdatum(LocalDateTime value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Erstellungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Erstellungsdatum</code>.
      */
     public LocalDateTime getErstellungsdatum() {
         return (LocalDateTime) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Nutzer</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Nutzer</code>.
      */
     public void setNutzer(Integer value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Nutzer</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Nutzer</code>.
      */
     public Integer getNutzer() {
         return (Integer) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Aenderungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Aenderungsdatum</code>.
      */
     public void setAenderungsdatum(LocalDateTime value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Aenderungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Aenderungsdatum</code>.
      */
     public LocalDateTime getAenderungsdatum() {
         return (LocalDateTime) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Geaendert</code>.
      */
     public void setGeaendert(Byte value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Geaendert</code>.
      */
     public Byte getGeaendert() {
         return (Byte) get(10);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Storniert</code>.
      */
     public void setStorniert(Byte value) {
         set(11, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Storniert</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Storniert</code>.
      */
     public Byte getStorniert() {
         return (Byte) get(11);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.KrankenversichertenNr</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.KrankenversichertenNr</code>.
      */
     public void setKrankenversichertennr(String value) {
         set(12, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.KrankenversichertenNr</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.KrankenversichertenNr</code>.
      */
     public String getKrankenversichertennr() {
         return (String) get(12);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Telefon</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Telefon</code>.
      */
     public void setTelefon(String value) {
         set(13, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Telefon</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Telefon</code>.
      */
     public String getTelefon() {
         return (String) get(13);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Strasse</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Strasse</code>.
      */
     public void setStrasse(String value) {
         set(14, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Strasse</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Strasse</code>.
      */
     public String getStrasse() {
         return (String) get(14);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.PLZ</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.PLZ</code>.
      */
     public void setPlz(String value) {
         set(15, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.PLZ</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.PLZ</code>.
      */
     public String getPlz() {
         return (String) get(15);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Stadt</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Stadt</code>.
      */
     public void setStadt(String value) {
         set(16, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Stadt</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Stadt</code>.
      */
     public String getStadt() {
         return (String) get(16);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Patient.Land</code>.
+     * Setter for <code>pmiw24ops_v02.Patient.Land</code>.
      */
     public void setLand(String value) {
         set(17, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Patient.Land</code>.
+     * Getter for <code>pmiw24ops_v02.Patient.Land</code>.
      */
     public String getLand() {
         return (String) get(17);

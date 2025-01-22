@@ -20,7 +20,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
      */
     public void setIcd10Code(String value) {
         set(0, value);
@@ -28,7 +28,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
      */
     public String getIcd10Code() {
         return (String) get(0);
@@ -36,7 +36,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.Beschreibung</code>.
      */
     public void setBeschreibung(String value) {
         set(1, value);
@@ -44,7 +44,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.Beschreibung</code>.
      */
     public String getBeschreibung() {
         return (String) get(1);
@@ -52,7 +52,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.endstaendig</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.endstaendig</code>.
      */
     public void setEndstaendig(Byte value) {
         set(2, value);
@@ -60,7 +60,7 @@ public class StammdatenIcd10KatalogRecord extends UpdatableRecordImpl<Stammdaten
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.endstaendig</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.endstaendig</code>.
      */
     public Byte getEndstaendig() {
         return (Byte) get(2);
