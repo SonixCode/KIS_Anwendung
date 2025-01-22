@@ -14,10 +14,13 @@ import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
 import model.db.jooq.tables.StammdatenIcd10Katalog;
+import model.db.jooq.tables.StammdatenOpSaal;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.StammdatenStation;
-import model.db.jooq.tables.StammtabelleStatustyp;
+import model.db.jooq.tables.StammdatenStatusDiagnose;
+import model.db.jooq.tables.StammdatenTypDiagnose;
+import model.db.jooq.tables.StammdatenTypFall;
 import model.db.jooq.tables.records.DiagnoseRecord;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.IdsRecord;
@@ -28,10 +31,13 @@ import model.db.jooq.tables.records.StammdatenFachrichtungRecord;
 import model.db.jooq.tables.records.StammdatenFachrichtungStationRecord;
 import model.db.jooq.tables.records.StammdatenGeschlechtRecord;
 import model.db.jooq.tables.records.StammdatenIcd10KatalogRecord;
+import model.db.jooq.tables.records.StammdatenOpSaalRecord;
 import model.db.jooq.tables.records.StammdatenOpsKatalogRecord;
 import model.db.jooq.tables.records.StammdatenPersonalRecord;
 import model.db.jooq.tables.records.StammdatenStationRecord;
-import model.db.jooq.tables.records.StammtabelleStatustypRecord;
+import model.db.jooq.tables.records.StammdatenStatusDiagnoseRecord;
+import model.db.jooq.tables.records.StammdatenTypDiagnoseRecord;
+import model.db.jooq.tables.records.StammdatenTypFallRecord;
 
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -42,7 +48,7 @@ import org.jooq.impl.Internal;
 
 /**
  * A class modelling foreign key relationships and constraints of tables in
- * pmiw24ops_v01.
+ * pmiw24ops_v02.
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Keys {
@@ -59,36 +65,41 @@ public class Keys {
     public static final UniqueKey<StammdatenFachrichtungRecord> KEY_STAMMDATEN_FACHRICHTUNG_ABTEILUNG = Internal.createUniqueKey(StammdatenFachrichtung.STAMMDATEN_FACHRICHTUNG, DSL.name("KEY_Stammdaten_Fachrichtung_Abteilung"), new TableField[] { StammdatenFachrichtung.STAMMDATEN_FACHRICHTUNG.ABTEILUNG }, true);
     public static final UniqueKey<StammdatenGeschlechtRecord> KEY_STAMMDATEN_GESCHLECHT_PRIMARY = Internal.createUniqueKey(StammdatenGeschlecht.STAMMDATEN_GESCHLECHT, DSL.name("KEY_Stammdaten_Geschlecht_PRIMARY"), new TableField[] { StammdatenGeschlecht.STAMMDATEN_GESCHLECHT.GESCHLECHT_ID }, true);
     public static final UniqueKey<StammdatenIcd10KatalogRecord> KEY_STAMMDATEN_ICD10_KATALOG_PRIMARY = Internal.createUniqueKey(StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG, DSL.name("KEY_Stammdaten_ICD10_Katalog_PRIMARY"), new TableField[] { StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG.ICD10_CODE }, true);
+    public static final UniqueKey<StammdatenOpSaalRecord> KEY_STAMMDATEN_OP_SAAL_PRIMARY = Internal.createUniqueKey(StammdatenOpSaal.STAMMDATEN_OP_SAAL, DSL.name("KEY_Stammdaten_OP_Saal_PRIMARY"), new TableField[] { StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID }, true);
     public static final UniqueKey<StammdatenOpsKatalogRecord> KEY_STAMMDATEN_OPS_KATALOG_PRIMARY = Internal.createUniqueKey(StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG, DSL.name("KEY_Stammdaten_OPS_Katalog_PRIMARY"), new TableField[] { StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG.OPS_CODE }, true);
     public static final UniqueKey<StammdatenPersonalRecord> KEY_STAMMDATEN_PERSONAL_PRIMARY = Internal.createUniqueKey(StammdatenPersonal.STAMMDATEN_PERSONAL, DSL.name("KEY_Stammdaten_Personal_PRIMARY"), new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final UniqueKey<StammdatenStationRecord> KEY_STAMMDATEN_STATION_PRIMARY = Internal.createUniqueKey(StammdatenStation.STAMMDATEN_STATION, DSL.name("KEY_Stammdaten_Station_PRIMARY"), new TableField[] { StammdatenStation.STAMMDATEN_STATION.STATION }, true);
     public static final UniqueKey<StammdatenStationRecord> KEY_STAMMDATEN_STATION_STATION = Internal.createUniqueKey(StammdatenStation.STAMMDATEN_STATION, DSL.name("KEY_Stammdaten_Station_Station"), new TableField[] { StammdatenStation.STAMMDATEN_STATION.STATION }, true);
-    public static final UniqueKey<StammtabelleStatustypRecord> KEY_STAMMTABELLE_STATUSTYP_PRIMARY = Internal.createUniqueKey(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP, DSL.name("KEY_Stammtabelle_Statustyp_PRIMARY"), new TableField[] { StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID }, true);
+    public static final UniqueKey<StammdatenStatusDiagnoseRecord> KEY_STAMMDATEN_STATUS_DIAGNOSE_PRIMARY = Internal.createUniqueKey(StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE, DSL.name("KEY_Stammdaten_Status_Diagnose_PRIMARY"), new TableField[] { StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE.STATUS_ID }, true);
+    public static final UniqueKey<StammdatenTypDiagnoseRecord> KEY_STAMMDATEN_TYP_DIAGNOSE_PRIMARY = Internal.createUniqueKey(StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE, DSL.name("KEY_Stammdaten_Typ_Diagnose_PRIMARY"), new TableField[] { StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE.TYP_ID }, true);
+    public static final UniqueKey<StammdatenTypFallRecord> KEY_STAMMDATEN_TYP_FALL_PRIMARY = Internal.createUniqueKey(StammdatenTypFall.STAMMDATEN_TYP_FALL, DSL.name("KEY_Stammdaten_Typ_Fall_PRIMARY"), new TableField[] { StammdatenTypFall.STAMMDATEN_TYP_FALL.STATUSTYP_ID }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
     public static final ForeignKey<DiagnoseRecord, FallRecord> DIAGNOSE_IBFK_1 = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("Diagnose_ibfk_1"), new TableField[] { Diagnose.DIAGNOSE.FALL_ID }, Keys.KEY_FALL_PRIMARY, new TableField[] { Fall.FALL.FALL_ID }, true);
-    public static final ForeignKey<DiagnoseRecord, StammtabelleStatustypRecord> DIAGNOSE_IBFK_2 = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("Diagnose_ibfk_2"), new TableField[] { Diagnose.DIAGNOSE.STATUSTYP }, Keys.KEY_STAMMTABELLE_STATUSTYP_PRIMARY, new TableField[] { StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID }, true);
     public static final ForeignKey<DiagnoseRecord, StammdatenPersonalRecord> FK_DIAGNOSE_ERSTELLER = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_ersteller"), new TableField[] { Diagnose.DIAGNOSE.ERSTELLERNAME }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<DiagnoseRecord, FallRecord> FK_DIAGNOSE_FALL = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_fall"), new TableField[] { Diagnose.DIAGNOSE.FALL_ID }, Keys.KEY_FALL_PRIMARY, new TableField[] { Fall.FALL.FALL_ID }, true);
     public static final ForeignKey<DiagnoseRecord, StammdatenIcd10KatalogRecord> FK_DIAGNOSE_ICD10 = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_icd10"), new TableField[] { Diagnose.DIAGNOSE.ICD10_CODE }, Keys.KEY_STAMMDATEN_ICD10_KATALOG_PRIMARY, new TableField[] { StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG.ICD10_CODE }, true);
     public static final ForeignKey<DiagnoseRecord, StammdatenPersonalRecord> FK_DIAGNOSE_NUTZER = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_nutzer"), new TableField[] { Diagnose.DIAGNOSE.NUTZER }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<DiagnoseRecord, OperationRecord> FK_DIAGNOSE_OP = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_op"), new TableField[] { Diagnose.DIAGNOSE.OP_ID }, Keys.KEY_OPERATION_PRIMARY, new TableField[] { Operation.OPERATION.OP_ID }, true);
+    public static final ForeignKey<DiagnoseRecord, StammdatenStatusDiagnoseRecord> FK_DIAGNOSE_STATUS = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_status"), new TableField[] { Diagnose.DIAGNOSE.DIAGNOSE_STATUS }, Keys.KEY_STAMMDATEN_STATUS_DIAGNOSE_PRIMARY, new TableField[] { StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE.STATUS_ID }, true);
     public static final ForeignKey<DiagnoseRecord, StammdatenPersonalRecord> FK_DIAGNOSE_STELLER = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_steller"), new TableField[] { Diagnose.DIAGNOSE.DIAGNOSE_STELLER_ID }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
+    public static final ForeignKey<DiagnoseRecord, StammdatenTypDiagnoseRecord> FK_DIAGNOSE_TYP = Internal.createForeignKey(Diagnose.DIAGNOSE, DSL.name("fk_diagnose_typ"), new TableField[] { Diagnose.DIAGNOSE.DIAGNOSE_TYP }, Keys.KEY_STAMMDATEN_TYP_DIAGNOSE_PRIMARY, new TableField[] { StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE.TYP_ID }, true);
     public static final ForeignKey<FallRecord, PatientRecord> FALL_IBFK_1 = Internal.createForeignKey(Fall.FALL, DSL.name("Fall_ibfk_1"), new TableField[] { Fall.FALL.PATIENTEN_ID }, Keys.KEY_PATIENT_PRIMARY, new TableField[] { Patient.PATIENT.PATIENTEN_ID }, true);
     public static final ForeignKey<FallRecord, StammdatenPersonalRecord> FK_FALL_ERSTELLER = Internal.createForeignKey(Fall.FALL, DSL.name("fk_fall_ersteller"), new TableField[] { Fall.FALL.ERSTELLERNAME }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<FallRecord, StammdatenPersonalRecord> FK_FALL_NUTZER = Internal.createForeignKey(Fall.FALL, DSL.name("fk_fall_nutzer"), new TableField[] { Fall.FALL.NUTZER }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<FallRecord, PatientRecord> FK_FALL_PATIENT = Internal.createForeignKey(Fall.FALL, DSL.name("fk_fall_patient"), new TableField[] { Fall.FALL.PATIENTEN_ID }, Keys.KEY_PATIENT_PRIMARY, new TableField[] { Patient.PATIENT.PATIENTEN_ID }, true);
     public static final ForeignKey<FallRecord, StammdatenStationRecord> FK_FALL_STATION = Internal.createForeignKey(Fall.FALL, DSL.name("fk_fall_station"), new TableField[] { Fall.FALL.STATION }, Keys.KEY_STAMMDATEN_STATION_PRIMARY, new TableField[] { StammdatenStation.STAMMDATEN_STATION.STATION }, true);
+    public static final ForeignKey<FallRecord, StammdatenTypFallRecord> FK_FALL_STATUS = Internal.createForeignKey(Fall.FALL, DSL.name("fk_fall_status"), new TableField[] { Fall.FALL.STATUSTYP }, Keys.KEY_STAMMDATEN_TYP_FALL_PRIMARY, new TableField[] { StammdatenTypFall.STAMMDATEN_TYP_FALL.STATUSTYP_ID }, true);
     public static final ForeignKey<IdsRecord, PatientRecord> FK_PAT_ID = Internal.createForeignKey(Ids.IDS, DSL.name("fk_pat_id"), new TableField[] { Ids.IDS.OPS_PAT_ID }, Keys.KEY_PATIENT_PRIMARY, new TableField[] { Patient.PATIENT.PATIENTEN_ID }, true);
     public static final ForeignKey<OperationRecord, StammdatenPersonalRecord> FK_OPERATION_ERSTELLER = Internal.createForeignKey(Operation.OPERATION, DSL.name("fk_operation_ersteller"), new TableField[] { Operation.OPERATION.ERSTELLERNAME }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<OperationRecord, FallRecord> FK_OPERATION_FALL = Internal.createForeignKey(Operation.OPERATION, DSL.name("fk_operation_fall"), new TableField[] { Operation.OPERATION.FALL_ID }, Keys.KEY_FALL_PRIMARY, new TableField[] { Fall.FALL.FALL_ID }, true);
     public static final ForeignKey<OperationRecord, StammdatenPersonalRecord> FK_OPERATION_NUTZER = Internal.createForeignKey(Operation.OPERATION, DSL.name("fk_operation_nutzer"), new TableField[] { Operation.OPERATION.NUTZER }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
+    public static final ForeignKey<OperationRecord, StammdatenOpSaalRecord> FK_OPERATION_OP_SAAL = Internal.createForeignKey(Operation.OPERATION, DSL.name("fk_operation_op_saal"), new TableField[] { Operation.OPERATION.OP_SAAL }, Keys.KEY_STAMMDATEN_OP_SAAL_PRIMARY, new TableField[] { StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID }, true);
     public static final ForeignKey<OperationRecord, StammdatenStationRecord> FK_OPERATION_STATION = Internal.createForeignKey(Operation.OPERATION, DSL.name("fk_operation_station"), new TableField[] { Operation.OPERATION.STATION }, Keys.KEY_STAMMDATEN_STATION_PRIMARY, new TableField[] { StammdatenStation.STAMMDATEN_STATION.STATION }, true);
     public static final ForeignKey<OperationRecord, FallRecord> OPERATION_IBFK_1 = Internal.createForeignKey(Operation.OPERATION, DSL.name("Operation_ibfk_1"), new TableField[] { Operation.OPERATION.FALL_ID }, Keys.KEY_FALL_PRIMARY, new TableField[] { Fall.FALL.FALL_ID }, true);
-    public static final ForeignKey<OperationRecord, StammtabelleStatustypRecord> OPERATION_IBFK_2 = Internal.createForeignKey(Operation.OPERATION, DSL.name("Operation_ibfk_2"), new TableField[] { Operation.OPERATION.STATUSTYP }, Keys.KEY_STAMMTABELLE_STATUSTYP_PRIMARY, new TableField[] { StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSTYP_ID }, true);
     public static final ForeignKey<PatientRecord, StammdatenPersonalRecord> FK_PATIENT_ERSTELLER = Internal.createForeignKey(Patient.PATIENT, DSL.name("fk_patient_ersteller"), new TableField[] { Patient.PATIENT.ERSTELLERNAME }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);
     public static final ForeignKey<PatientRecord, StammdatenGeschlechtRecord> FK_PATIENT_GESCHLECHT = Internal.createForeignKey(Patient.PATIENT, DSL.name("fk_patient_geschlecht"), new TableField[] { Patient.PATIENT.GESCHLECHT }, Keys.KEY_STAMMDATEN_GESCHLECHT_PRIMARY, new TableField[] { StammdatenGeschlecht.STAMMDATEN_GESCHLECHT.GESCHLECHT_ID }, true);
     public static final ForeignKey<PatientRecord, StammdatenPersonalRecord> FK_PATIENT_NUTZER = Internal.createForeignKey(Patient.PATIENT, DSL.name("fk_patient_nutzer"), new TableField[] { Patient.PATIENT.NUTZER }, Keys.KEY_STAMMDATEN_PERSONAL_PRIMARY, new TableField[] { StammdatenPersonal.STAMMDATEN_PERSONAL.PERSONAL_ID }, true);

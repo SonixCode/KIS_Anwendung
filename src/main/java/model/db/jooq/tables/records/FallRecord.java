@@ -21,157 +21,171 @@ public class FallRecord extends UpdatableRecordImpl<FallRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Fall_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Fall_ID</code>.
      */
     public void setFallId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Fall_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Fall_ID</code>.
      */
     public Integer getFallId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Patienten_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Patienten_ID</code>.
      */
     public void setPatientenId(Integer value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Patienten_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Patienten_ID</code>.
      */
     public Integer getPatientenId() {
         return (Integer) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Aufnahmedatum</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Aufnahmedatum</code>.
      */
     public void setAufnahmedatum(LocalDateTime value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Aufnahmedatum</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Aufnahmedatum</code>.
      */
     public LocalDateTime getAufnahmedatum() {
         return (LocalDateTime) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Entlassungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Entlassungsdatum</code>.
      */
     public void setEntlassungsdatum(LocalDateTime value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Entlassungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Entlassungsdatum</code>.
      */
     public LocalDateTime getEntlassungsdatum() {
         return (LocalDateTime) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Station</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Station</code>.
      */
     public void setStation(String value) {
         set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Station</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Station</code>.
      */
     public String getStation() {
         return (String) get(4);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Erstellername</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Erstellername</code>.
      */
     public void setErstellername(Integer value) {
         set(5, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Erstellername</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Erstellername</code>.
      */
     public Integer getErstellername() {
         return (Integer) get(5);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Erstellungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Erstellungsdatum</code>.
      */
     public void setErstellungsdatum(LocalDateTime value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Erstellungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Erstellungsdatum</code>.
      */
     public LocalDateTime getErstellungsdatum() {
         return (LocalDateTime) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Nutzer</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Nutzer</code>.
      */
     public void setNutzer(Integer value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Nutzer</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Nutzer</code>.
      */
     public Integer getNutzer() {
         return (Integer) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Aenderungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Aenderungsdatum</code>.
      */
     public void setAenderungsdatum(LocalDateTime value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Aenderungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Aenderungsdatum</code>.
      */
     public LocalDateTime getAenderungsdatum() {
         return (LocalDateTime) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Geaendert</code>.
      */
     public void setGeaendert(Byte value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Geaendert</code>.
      */
     public Byte getGeaendert() {
         return (Byte) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Fall.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.Fall.Storniert</code>.
      */
     public void setStorniert(Byte value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Fall.Storniert</code>.
+     * Getter for <code>pmiw24ops_v02.Fall.Storniert</code>.
      */
     public Byte getStorniert() {
         return (Byte) get(10);
+    }
+
+    /**
+     * Setter for <code>pmiw24ops_v02.Fall.Statustyp</code>.
+     */
+    public void setStatustyp(String value) {
+        set(11, value);
+    }
+
+    /**
+     * Getter for <code>pmiw24ops_v02.Fall.Statustyp</code>.
+     */
+    public String getStatustyp() {
+        return (String) get(11);
     }
 
     // -------------------------------------------------------------------------
@@ -197,7 +211,7 @@ public class FallRecord extends UpdatableRecordImpl<FallRecord> {
     /**
      * Create a detached, initialised FallRecord
      */
-    public FallRecord(Integer fallId, Integer patientenId, LocalDateTime aufnahmedatum, LocalDateTime entlassungsdatum, String station, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert) {
+    public FallRecord(Integer fallId, Integer patientenId, LocalDateTime aufnahmedatum, LocalDateTime entlassungsdatum, String station, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String statustyp) {
         super(Fall.FALL);
 
         setFallId(fallId);
@@ -211,6 +225,7 @@ public class FallRecord extends UpdatableRecordImpl<FallRecord> {
         setAenderungsdatum(aenderungsdatum);
         setGeaendert(geaendert);
         setStorniert(storniert);
+        setStatustyp(statustyp);
         resetChangedOnNotNull();
     }
 }

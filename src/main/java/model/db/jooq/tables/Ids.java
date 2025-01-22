@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Patient.PatientPath;
 import model.db.jooq.tables.records.IdsRecord;
 
@@ -43,7 +43,7 @@ public class Ids extends TableImpl<IdsRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.IDs</code>
+     * The reference instance of <code>pmiw24ops_v02.IDs</code>
      */
     public static final Ids IDS = new Ids();
 
@@ -56,22 +56,22 @@ public class Ids extends TableImpl<IdsRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.IDs.OPS_PAT_ID</code>.
+     * The column <code>pmiw24ops_v02.IDs.OPS_PAT_ID</code>.
      */
     public final TableField<IdsRecord, Integer> OPS_PAT_ID = createField(DSL.name("OPS_PAT_ID"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.IDs.KIS_PAT_ID</code>.
+     * The column <code>pmiw24ops_v02.IDs.KIS_PAT_ID</code>.
      */
     public final TableField<IdsRecord, Integer> KIS_PAT_ID = createField(DSL.name("KIS_PAT_ID"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.IDs.Geaendert</code>.
+     * The column <code>pmiw24ops_v02.IDs.Geaendert</code>.
      */
     public final TableField<IdsRecord, Byte> GEAENDERT = createField(DSL.name("Geaendert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.IDs.Storniert</code>.
+     * The column <code>pmiw24ops_v02.IDs.Storniert</code>.
      */
     public final TableField<IdsRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
@@ -84,21 +84,21 @@ public class Ids extends TableImpl<IdsRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.IDs</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.IDs</code> table reference
      */
     public Ids(String alias) {
         this(DSL.name(alias), IDS);
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.IDs</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.IDs</code> table reference
      */
     public Ids(Name alias) {
         this(alias, IDS);
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.IDs</code> table reference
+     * Create a <code>pmiw24ops_v02.IDs</code> table reference
      */
     public Ids() {
         this(DSL.name("IDs"), null);
@@ -139,7 +139,7 @@ public class Ids extends TableImpl<IdsRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class Ids extends TableImpl<IdsRecord> {
     private transient PatientPath _patient;
 
     /**
-     * Get the implicit join path to the <code>pmiw24ops_v01.Patient</code>
+     * Get the implicit join path to the <code>pmiw24ops_v02.Patient</code>
      * table.
      */
     public PatientPath patient() {

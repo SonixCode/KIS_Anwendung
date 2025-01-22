@@ -20,7 +20,7 @@ public class StammdatenGeschlechtRecord extends UpdatableRecordImpl<StammdatenGe
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Geschlecht.Geschlecht_ID</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht.Geschlecht_ID</code>.
      */
     public void setGeschlechtId(String value) {
         set(0, value);
@@ -28,21 +28,21 @@ public class StammdatenGeschlechtRecord extends UpdatableRecordImpl<StammdatenGe
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Geschlecht.Geschlecht_ID</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht.Geschlecht_ID</code>.
      */
     public String getGeschlechtId() {
         return (String) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Geschlecht.Text</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Geschlecht.Text</code>.
      */
     public void setText(String value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Geschlecht.Text</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Geschlecht.Text</code>.
      */
     public String getText() {
         return (String) get(1);

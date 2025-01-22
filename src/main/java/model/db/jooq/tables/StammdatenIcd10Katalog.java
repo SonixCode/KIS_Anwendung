@@ -7,7 +7,7 @@ package model.db.jooq.tables;
 import java.util.Collection;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Diagnose.DiagnosePath;
 import model.db.jooq.tables.records.StammdatenIcd10KatalogRecord;
 
@@ -43,7 +43,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
 
     /**
      * The reference instance of
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code>
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code>
      */
     public static final StammdatenIcd10Katalog STAMMDATEN_ICD10_KATALOG = new StammdatenIcd10Katalog();
 
@@ -57,19 +57,19 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.ICD10_Code</code>.
      */
     public final TableField<StammdatenIcd10KatalogRecord, String> ICD10_CODE = createField(DSL.name("ICD10_Code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.Beschreibung</code>.
      */
     public final TableField<StammdatenIcd10KatalogRecord, String> BESCHREIBUNG = createField(DSL.name("Beschreibung"), SQLDataType.VARCHAR(255).nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog.endstaendig</code>.
+     * <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog.endstaendig</code>.
      */
     public final TableField<StammdatenIcd10KatalogRecord, Byte> ENDSTAENDIG = createField(DSL.name("endstaendig"), SQLDataType.TINYINT.nullable(false), this, "");
 
@@ -82,7 +82,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code>
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code>
      * table reference
      */
     public StammdatenIcd10Katalog(String alias) {
@@ -90,7 +90,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code>
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code>
      * table reference
      */
     public StammdatenIcd10Katalog(Name alias) {
@@ -98,7 +98,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_ICD10_Katalog</code> table
+     * Create a <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code> table
      * reference
      */
     public StammdatenIcd10Katalog() {
@@ -140,7 +140,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -152,7 +152,7 @@ public class StammdatenIcd10Katalog extends TableImpl<StammdatenIcd10KatalogReco
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Diagnose</code> table
+     * <code>pmiw24ops_v02.Diagnose</code> table
      */
     public DiagnosePath diagnose() {
         if (_diagnose == null)

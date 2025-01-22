@@ -10,9 +10,14 @@ import java.net.InetAddress;
 public class HL7Server {
 
     private HL7Service server = null;
-    private int port = 1010;
 
-    public String getServerAddress() {
+    private final CommunicationsController communicationsController;
+
+    public HL7Server(CommunicationsController controller) {
+        this.communicationsController = controller;
+    }
+
+    public static String getServerAddress() {
         try {
             return InetAddress.getLocalHost().getHostAddress();
         } catch (Exception e) {
@@ -21,9 +26,10 @@ public class HL7Server {
         }
     }
 
-    public int getServerPort() {
-        return port;
+    public static int getServerPort() {
+        return 1010;
     }
+
     public void stopServer() {
         if (this.server != null) {
             server.stop();
@@ -41,16 +47,10 @@ public class HL7Server {
             // Get the database context using JOOQ
             DSLContext dslContext = DatabaseConnection.getInstance().getContext();
 
-            // Register the handler for ADT A01 messages
-            CommunicationsController controller = new CommunicationsController(
-                    dslContext,
-                    getServerAddress(),
-                    getServerPort()
-            );
-            server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext, controller));
+            server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext, communicationsController));
 
             // Register the handler for BAR P05 messages
-            server.registerApplication("BAR", "P05", new BARMessageSender(dslContext));
+            server.registerApplication("BAR", "P05", new BARMessageSender(dslContext, communicationsController));
 
             //Register the ConnectionListener to get notified if Connection comes in or gets lost
             server.registerConnectionListener(new TheConnectionListener());

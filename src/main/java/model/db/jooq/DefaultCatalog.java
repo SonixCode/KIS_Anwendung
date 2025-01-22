@@ -26,9 +26,9 @@ public class DefaultCatalog extends CatalogImpl {
     public static final DefaultCatalog DEFAULT_CATALOG = new DefaultCatalog();
 
     /**
-     * The schema <code>pmiw24ops_v01</code>.
+     * The schema <code>pmiw24ops_v02</code>.
      */
-    public final Pmiw24opsV01 PMIW24OPS_V01 = Pmiw24opsV01.PMIW24OPS_V01;
+    public final Pmiw24opsV02 PMIW24OPS_V02 = Pmiw24opsV02.PMIW24OPS_V02;
 
     /**
      * No further instances allowed
@@ -40,7 +40,7 @@ public class DefaultCatalog extends CatalogImpl {
     @Override
     public final List<Schema> getSchemas() {
         return Arrays.asList(
-            Pmiw24opsV01.PMIW24OPS_V01
+            Pmiw24opsV02.PMIW24OPS_V02
         );
     }
 
