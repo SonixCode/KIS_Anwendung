@@ -289,6 +289,7 @@ public class CommunicationsController {
         }
     }
 
+
     /**
      * Create a BAR P05 message for the selected patient.
      *
