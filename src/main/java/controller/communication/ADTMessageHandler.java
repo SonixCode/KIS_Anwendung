@@ -38,6 +38,14 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         return message instanceof ADT_A01;
     }
 
+    /**
+     * Method for processing the incoming ADT-Message
+     * @param message the incoming message
+     * @param metadata data
+     * @return an ACK
+     * @throws HL7Exception
+     */
+
     @Override
     public Message processMessage(Message message, Map<String, Object> metadata) throws HL7Exception {
         if (!(message instanceof ADT_A01)) {
@@ -86,7 +94,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      */
     private PatientRecord processPatient(ADT_A01 adt) {
         //extract name and birthdate from the message to check if the patient already exists in our database
-        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue();
+        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue(); //TODO what happens when no name or birthdate is sent in message?
         String lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
         String birthDate = adt.getPID().getDateTimeOfBirth().getValue();
 
