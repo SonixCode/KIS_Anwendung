@@ -18,59 +18,77 @@ import static org.junit.jupiter.api.Assertions.*;
 public class DicomQueryTest {
 
     @Test
-    public void testQueryPatients() {
-        // Query for patients
-        List<AttributeList> results = DicomQuery.queryPatients();
+    public void testQueryHierarchy() {
+        // Query patients
+        List<AttributeList> patients = DicomQuery.queryDicom(
+                "1.2.840.10008.5.1.4.1.2.1.1", // Patient Root SOP Class UID
+                "PATIENT",
+                null,
+                null
+        );
 
-        if (results.isEmpty()) {
-            System.out.println("Keine Patienten gefunden.");
+        if (patients.isEmpty()) {
+            System.out.println("No patients found.");
         } else {
-            System.out.println("Gefundene Patienten: ");
-            for (AttributeList result : results) {
-                System.out.println(result.toString());
+            for (AttributeList patient : patients) {
+                String patientID = getAttributeValue(patient, TagFromName.PatientID);
+                String patientName = getAttributeValue(patient, TagFromName.PatientName);
+                System.out.println("PatientID: " + patientID);
+                System.out.println("PatientName: " + patientName);
 
-                // Safely retrieve attributes, defaulting to an empty string if missing
-                String patientID = getAttributeValue(result, TagFromName.PatientID);
-                String studyUID = getAttributeValue(result, TagFromName.StudyInstanceUID);
-                String seriesUID = getAttributeValue(result, TagFromName.SeriesInstanceUID);
+                // Query studies for the patient
+                List<AttributeList> studies = DicomQuery.queryDicom(
+                        "1.2.840.10008.5.1.4.1.2.2.1", // Study Root SOP Class UID
+                        "STUDY",
+                        TagFromName.PatientID,
+                        patientID
+                );
 
-                // Check if patientID and studyUID are valid
-                if (!patientID.isEmpty() && !studyUID.isEmpty()) {
-                    // Define an output directory for downloaded images
-                    String outputDir = "dicom-images/" + patientID;
-                    File outputDirectory = new File(outputDir);
+                if (studies.isEmpty()) {
+                    System.out.println("  No studies found for PatientID: " + patientID);
+                    continue; // Move to the next patient
+                }
 
-                    // Retrieve images
-                    DicomRetrieve.retrieveData(patientID, studyUID, seriesUID, outputDir);
-
-                    // Display the first image if the retrieval was successful
-                    File[] dicomFiles = outputDirectory.listFiles((dir, name) -> name.endsWith(".dcm"));
-                    if (dicomFiles != null && dicomFiles.length > 0) {
-                        File firstImage = dicomFiles[0]; // Use the first file in the directory
-                        try {
-                            DicomViewer.displayFirstFrame(firstImage);
-                        } catch (Exception e) {
-                            System.err.println("Fehler beim Anzeigen des Bildes: " + e.getMessage());
-                        }
-                    } else {
-                        System.out.println("Keine DICOM-Bilder gefunden für PatientID: " + patientID);
+                for (AttributeList study : studies) {
+                    String studyUID = getAttributeValue(study, TagFromName.StudyInstanceUID);
+                    if (studyUID == null || studyUID.isEmpty()) {
+                        System.out.println("  No valid StudyUID for PatientID: " + patientID);
+                        continue; // Skip to the next study
                     }
-                } else {
-                    System.out.println("Ungültige PatientID oder StudyUID für das Ergebnis: " + result);
+                    System.out.println("  StudyUID: " + studyUID);
+
+                    // Query series for the study
+                    List<AttributeList> series = DicomQuery.queryDicom(
+                            "1.2.840.10008.5.1.4.1.2.2.1", // Study Root SOP Class UID (used for series)
+                            "SERIES",
+                            TagFromName.StudyInstanceUID,
+                            studyUID
+                    );
+
+                    if (series.isEmpty()) {
+                        System.out.println("    No series found for StudyUID: " + studyUID);
+                        continue; // Move to the next study
+                    }
+
+                    for (AttributeList serie : series) {
+                        String seriesUID = getAttributeValue(serie, TagFromName.SeriesInstanceUID);
+                        if (seriesUID == null || seriesUID.isEmpty()) {
+                            System.out.println("    No valid SeriesUID found.");
+                            continue; // Skip empty series
+                        }
+                        System.out.println("    SeriesUID: " + seriesUID);
+                    }
                 }
             }
         }
     }
 
-    /**
-     * Retrieves the string value of an attribute, or returns an empty string if the attribute is null.
-     *
-     * @param attributeList The list of attributes.
-     * @param tag           The tag of the attribute to retrieve.
-     * @return The string value of the attribute, or an empty string if not found.
-     */
-    private String getAttributeValue(AttributeList attributeList, AttributeTag tag) {
-        Attribute attribute = attributeList.get(tag);
+    private String getAttributeValue(AttributeList attributes, AttributeTag tag) {
+        Attribute attribute = attributes.get(tag);
         return attribute != null ? attribute.getSingleStringValueOrEmptyString() : "";
     }
+
+    @Test
+    //PatientID: 99002
+
 }
