@@ -49,12 +49,6 @@ public class BARMessageSender implements ReceivingApplication<Message> {
                 // Extract patient data from the BAR P05 message
                 String patientId = barMessage.getPID().getPatientIdentifierList(0).getIDNumber().getValue();
                 System.out.println("Received BAR_P05 message for patient ID: " + patientId);
-
-
-                // Show BAR message in table
-                String messageContent = message.encode();
-                System.out.println("Bar-Message in GUI: " + messageContent);
-                controller.addBarMessageToTable(messageContent);
             }
 
             // Generate and return an acknowledgment (ACK) message

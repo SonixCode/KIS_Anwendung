@@ -4,7 +4,6 @@ import ca.uhn.hl7v2.DefaultHapiContext;
 import ca.uhn.hl7v2.HapiContext;
 import ca.uhn.hl7v2.app.Connection;
 import ca.uhn.hl7v2.app.Initiator;
-import ca.uhn.hl7v2.model.v26.group.BAR_P05_VISIT;
 import ca.uhn.hl7v2.model.v26.message.BAR_P05;
 import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
@@ -37,41 +36,56 @@ public class CommunicationsController {
     @FXML
     private TableView<MessageLog> ts;
     @FXML
-    private TableColumn<MessageLog, String> messageColumn;
+    private TableView<MessageLog> adtTable;
     @FXML
-    private TableColumn<MessageLog, String> dateColumn;
+    private TableView<MessageLog> barTable;
     @FXML
     private TableColumn<MessageLog, String> adtColumn;
     @FXML
+    private TableColumn<MessageLog, String> adtDateColumn;
+    @FXML
     private TableColumn<MessageLog, String> barColumn;
+    @FXML
+    private TableColumn<MessageLog, String> barDateColumn;
+    @FXML
+    private TableColumn<MessageLog, String> barAckColumn;
     @FXML
     private Label serverDetailsLabel;
 
-
+    /**
+     * Constructor for the CommunicationsController.
+     *
+     * @param context The DSLContext for database interaction.
+     * @param serverIpAddress The IP address of the HL7 server.
+     * @param serverPort The port of the HL7 server.
+     */
     public CommunicationsController(DSLContext context, String serverIpAddress, int serverPort) {
         this.context = context;
         this.serverIpAddress = serverIpAddress;
         this.serverPort = serverPort;
     }
 
-
+    /**
+     * Initializes the GUI components and binds table columns.
+     */
     @FXML
 	private void initialize() {
         adtColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAdtMessage()));
+        adtDateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
+
         barColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getBarMessage()));
-        dateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
-
-        //fixed height for all columns
-        ts.setFixedCellSize(200);
-
-        // Example for testing (delete later)
-        //ts.getItems().add(new MessageLog("Test ADT Message", "Test Bar Message", "2024-12-09 12:00:00"));
+        barAckColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAckMessage()));
+        barDateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
 
         System.out.println("Initialize Communications-Tab!");
         loadPatients();
         displayServerDetails();
 
     }
+
+    /**
+     * Displays server details in the GUI.
+     */
     public void displayServerDetails() {
         if (serverDetailsLabel != null) {
             serverDetailsLabel.setText("IP-Adresse: " + serverIpAddress + " | Port: " + serverPort);
@@ -129,6 +143,7 @@ public class CommunicationsController {
             }
 
             sendBARMessage(targetAddress, port, patientData);
+
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during message sending.");
@@ -136,7 +151,10 @@ public class CommunicationsController {
     }
 
     /**
-     * Retrieve patient data from the database.
+     * Retrieves patient data from the database by patient ID.
+     *
+     * @param patientId The patient ID.
+     * @return The PatientRecord object or null if not found.
      */
     private PatientRecord getPatientDataFromDatabase(int patientId) {
         try {
@@ -147,8 +165,9 @@ public class CommunicationsController {
             return null;
         }
     }
+
     /**
-     * Retrieve case-data from the database
+     * Retrieve case-data from the database.
      */
     private FallRecord getFallDataFromDatabase(int patientID) {
         try {
@@ -160,6 +179,10 @@ public class CommunicationsController {
             return null;
         }
     }
+
+    /**
+     * Retrieve diagnose-data from the database.
+     */
     private List<DiagnoseRecord> getDiagnosenFromDatabase(int patientId) {
         try {
             // get the current case
@@ -183,6 +206,10 @@ public class CommunicationsController {
             return null;
         }
     }
+
+    /**
+     * Retrieve procedure-data from the database.
+     */
     private List<ProzedurRecord> getProceduresFromDatabase(int patientId) {
         try {
             //get the latest case for the patient ID
@@ -208,6 +235,9 @@ public class CommunicationsController {
         }
     }
 
+    /**
+     * Retrieve staff-data from the database.
+     */
     private StammdatenPersonalRecord getDiagnosingClinicianFromDatabase(int diagnoseID) {
         try {
             DiagnoseRecord diagnose = context.selectFrom(Diagnose.DIAGNOSE).where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnoseID)).fetchAny();
@@ -231,6 +261,10 @@ public class CommunicationsController {
 
     /**
      * Create and send a BAR P05 message.
+     *
+     * @param targetAddress The server IP address.
+     * @param port The server port.
+     * @param patientData The patient data for the BAR message.
      */
     private void sendBARMessage(String targetAddress, int port, PatientRecord patientData) {
         try (HapiContext hl7Context = new DefaultHapiContext()) {
@@ -238,13 +272,16 @@ public class CommunicationsController {
             Initiator initiator = connection.getInitiator();
 
             BAR_P05 barMessage = createBARMessage(patientData);
-            //System.out.println("Sending BAR_P05 Message:\n" + new PipeParser().encode(barMessage));
-            System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
+            String barMessageContent = new PipeParser().encode(barMessage);
+
+            System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessageContent));
 
             var response = initiator.sendAndReceive(barMessage);
-            System.out.println("Received Response:\n" + new PipeParser().encode(response));
+            String ackContent = new PipeParser().encode(response);
 
-            addBarMessageToTable(barMessage.encode());
+            System.out.println("Received Response:\n" + ackContent);
+
+            addBarMessageToTable(barMessageContent, extractMsaSegment(ackContent));
             connection.close();
         } catch (Exception e) {
             e.printStackTrace();
@@ -252,8 +289,13 @@ public class CommunicationsController {
         }
     }
 
+
     /**
      * Create a BAR P05 message for the selected patient.
+     *
+     * @param patient The patient data.
+     * @return The BAR P05 message.
+     * @throws Exception If message creation fails.
      */
     private BAR_P05 createBARMessage(PatientRecord patient) throws Exception {
         BAR_P05 bar = new BAR_P05();
@@ -353,19 +395,18 @@ public class CommunicationsController {
     }
 
     /**
-     * Add ADT and BAR messages to the TableView (ts).
+     * Adds an ADT message to the ADT table.
+     *
+     * @param adtMessageContent The ADT message content.
      */
     public void addAdtMessageToTable(String adtMessageContent) {
         if (ts != null) {
-            // Formatieren des aktuellen Zeitstempels
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             String formattedDate = LocalDateTime.now().format(formatter);
 
-            // Erstellen eines neuen MessageLog Objekts mit der ADT-Nachricht und Zeitstempel
-            MessageLog log = new MessageLog(adtMessageContent, null, formattedDate);
+            MessageLog log = new MessageLog(adtMessageContent, null, null, formattedDate);
 
-            // Hinzufügen des log-Objekts zur TableView
-            ts.getItems().add(log);
+            adtTable.getItems().add(log);
         }
         else {
             System.out.println("Error adding to table");
@@ -382,13 +423,60 @@ public class CommunicationsController {
         return input.replaceAll("\\r", "\n");
     }
 
-    public void addBarMessageToTable(String barMessageContent) {
-
+    /**
+     * Adds a BAR message and its ACK message to the BAR table.
+     *
+     * @param barMessageContent The BAR message content.
+     * @param ackMessageContent The ACK message content.
+     */
+    public void addBarMessageToTable(String barMessageContent, String ackMessageContent) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedDate = LocalDateTime.now().format(formatter);
-        MessageLog log = new MessageLog(null, barMessageContent, formattedDate);
-        ts.getItems().add(log);
 
+        MessageLog log = new MessageLog(null, barMessageContent, ackMessageContent, formattedDate);
+        barTable.getItems().add(log);
     }
+
+    /**
+     * Extracts the MSA segment from an HL7 message.
+     *
+     * @param hl7Message The HL7 message.
+     * @return The MSA segment or an empty string if not found.
+     */
+    private String extractMsaSegment(String hl7Message) {
+        try {
+
+            String[] segments = hl7Message.split("\r");
+
+            for (String segment : segments) {
+                if (segment.startsWith("MSA")) {
+                    return segment;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "";
+    }
+
+    /**
+     * Add the extracted MSA segment of an ACK message to the BAR Table.
+     */
+    public void addAckMessageToTable(String ackMessageContent) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedDate = LocalDateTime.now().format(formatter);
+
+        String msaSegment = extractMsaSegment(ackMessageContent);
+
+        if (!ts.getItems().isEmpty()) {
+            MessageLog log = ts.getItems().get(0);
+            log.setAckMessage(msaSegment);
+        } else {
+            MessageLog log = new MessageLog(null, null, msaSegment, formattedDate);
+            ts.getItems().add(log);
+        }
+    }
+
+
 
 }
