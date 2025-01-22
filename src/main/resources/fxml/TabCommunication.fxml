@@ -2,34 +2,58 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
+<?import javafx.scene.control.ScrollPane?>
 
-<?import javafx.scene.control.Label?>
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.communication.CommunicationsController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="712.0" prefWidth="1500.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.communication.CommunicationsController">
     <children>
+        <!-- Eingabefelder für Zieladresse und Port -->
         <Text layoutX="40.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Zieladresse" />
+        <TextField fx:id="communicationsIpAddress" layoutX="110.0" layoutY="84.0" prefHeight="25.0" prefWidth="142.0" />
+
+        <Text layoutX="273.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Port" />
+        <TextField fx:id="communicationsPort" layoutX="302.0" layoutY="84.0" prefHeight="25.0" prefWidth="75.0" />
+
         <Text layoutX="486.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient/OP" />
         <ComboBox fx:id="communicationsObject" layoutX="556.0" layoutY="84.0" prefHeight="25.0" prefWidth="195.0" />
-        <TextField fx:id="communicationsIpAddress" layoutX="110.0" layoutY="84.0" prefHeight="25.0" prefWidth="142.0" />
-        <TextField fx:id="communicationsPort" layoutX="302.0" layoutY="84.0" prefHeight="25.0" prefWidth="75.0" />
+
+        <Button layoutX="40.0" layoutY="40.0" mnemonicParsing="false" onAction="#send" text="Senden" />
 
         <Text layoutX="770.0" layoutY="94.0" text="Aktuelle Server-Details:" />
         <Label fx:id="serverDetailsLabel" layoutX="770.0" layoutY="100.0" text="Server Details" />
 
-        <!-- Table for displaying HL7 messages -->
-        <TableView fx:id="ts" layoutX="26.0" layoutY="128.0" prefHeight="800.0" prefWidth="1500.0">
-            <columns>
-                <TableColumn fx:id="adtColumn" prefWidth="600.0" text="ADT A01 Nachrichten" />
-                <TableColumn fx:id="barColumn" prefWidth="650.0" text="BAR P05 Nachrichten" />
-                <TableColumn fx:id="dateColumn" prefWidth="250.0" text="Datum" />
-            </columns>
-        </TableView>
+        <!-- ScrollPane für die Tabellen -->
+        <ScrollPane layoutX="26.0" layoutY="150.0" prefHeight="500.0" prefWidth="1440.0" fitToWidth="true">
+            <VBox spacing="20" prefWidth="1440.0" alignment="TOP_CENTER">
+                <!-- Tabelle für ADT-Nachrichten -->
+                <VBox spacing="10" prefWidth="1440.0">
+                    <Text text="ADT-Nachrichten" />
+                    <TableView fx:id="adtTable" prefHeight="300.0" prefWidth="1440.0">
+                        <columns>
+                            <TableColumn fx:id="adtColumn" prefWidth="720.0" text="ADT Nachricht" />
+                            <TableColumn fx:id="adtDateColumn" prefWidth="720.0" text="Datum" />
+                        </columns>
+                    </TableView>
+                </VBox>
 
-        <Text layoutX="273.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Port" />
-        <Button layoutX="40.0" layoutY="40.0" mnemonicParsing="false" onAction="#send" text="Senden" />
+                <!-- Tabelle für BAR-Nachrichten -->
+                <VBox spacing="10" prefWidth="1440.0">
+                    <Text text="BAR-Nachrichten" />
+                    <TableView fx:id="barTable" prefHeight="300.0" prefWidth="1440.0">
+                        <columns>
+                            <TableColumn fx:id="barColumn" prefWidth="700.0" text="BAR Nachricht" />
+                            <TableColumn fx:id="barAckColumn" prefWidth="400.0" text="ACK Nachricht" />
+                            <TableColumn fx:id="barDateColumn" prefWidth="340.0" text="Datum" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </ScrollPane>
     </children>
 </AnchorPane>
