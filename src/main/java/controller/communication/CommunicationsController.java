@@ -7,6 +7,7 @@ import ca.uhn.hl7v2.app.Initiator;
 import ca.uhn.hl7v2.model.v26.message.BAR_P05;
 import ca.uhn.hl7v2.model.v26.segment.*;
 import ca.uhn.hl7v2.parser.PipeParser;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -485,16 +486,17 @@ public class CommunicationsController {
      * @param adtMessageContent The ADT message content.
      */
     public void addAdtMessageToTable(String adtMessageContent) {
-        if (ts != null) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            String formattedDate = LocalDateTime.now().format(formatter);
+        if (adtTable != null) {
+            Platform.runLater(() -> {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                String formattedDate = LocalDateTime.now().format(formatter);
 
-            MessageLog log = new MessageLog(adtMessageContent, null, null, formattedDate);
-
-            adtTable.getItems().add(log);
-        }
-        else {
-            System.out.println("Error adding to table");
+                MessageLog log = new MessageLog(adtMessageContent, null, null, formattedDate);
+                adtTable.getItems().add(log);
+            });
+            System.out.println("ADT message added to table.");
+        } else {
+            System.out.println("Error: ADT table is null. Cannot add message.");
         }
     }
     /**
