@@ -6,6 +6,7 @@ package model.db.jooq;
 
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.FallIds;
 import model.db.jooq.tables.Ids;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
@@ -38,6 +39,11 @@ public class Tables {
      * The table <code>pmiw24ops_v02.Fall</code>.
      */
     public static final Fall FALL = Fall.FALL;
+
+    /**
+     * The table <code>pmiw24ops_v02.Fall_IDs</code>.
+     */
+    public static final FallIds FALL_IDS = FallIds.FALL_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.IDs</code>.

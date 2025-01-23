@@ -9,6 +9,7 @@ import java.util.List;
 
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.FallIds;
 import model.db.jooq.tables.Ids;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
@@ -52,6 +53,11 @@ public class Pmiw24opsV02 extends SchemaImpl {
      * The table <code>pmiw24ops_v02.Fall</code>.
      */
     public final Fall FALL = Fall.FALL;
+
+    /**
+     * The table <code>pmiw24ops_v02.Fall_IDs</code>.
+     */
+    public final FallIds FALL_IDS = FallIds.FALL_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.IDs</code>.
@@ -146,6 +152,7 @@ public class Pmiw24opsV02 extends SchemaImpl {
         return Arrays.asList(
             Diagnose.DIAGNOSE,
             Fall.FALL,
+            FallIds.FALL_IDS,
             Ids.IDS,
             Operation.OPERATION,
             Patient.PATIENT,

@@ -240,6 +240,18 @@ public class CommunicationsController {
             return null;
         }
     }
+    /**
+     * Retrieve the ids for our case-ID from the fallIds-table in the database
+     */
+    private FallIdsRecord getFallIds(int fallID) {
+        try {
+            return context.selectFrom(FallIds.FALL_IDS).where(Fall.FALL.FALL_ID.eq(fallID)).fetchAny();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching fallIDs data.");
+            return null;
+        }
+    }
 
     /**
      * Retrieve diagnose-data from the database.
@@ -374,6 +386,7 @@ public class CommunicationsController {
         //PID
         PID pid = bar.getPID();
         pid.getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
+
         pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
         pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
 
@@ -407,15 +420,27 @@ public class CommunicationsController {
 
         //VISIT
         //TODO: make Statustyp dynamic
-        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
+        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp/PatientClass??
         pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
         //PV1.44/PV1.45 for Admit date and Discharge Date
         //if there are several cases for one patient: send the latest case
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
+        //send our case-ID in pv1.19-Visit Number ..TODO does that make sense? or maybe pV1.5-Preadmit Number
+        int caseID = fallRecord.getFallId();
+        pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(caseID));
+
+        //send case-ID in KIS as Alternate Visit ID
+        FallIdsRecord fallIdRecord = getFallIds(fallRecord.getFallId());
+        if(fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
+            int kisID = fallIdRecord.getKisFallId();
+            pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(kisID));
+        }
+        //send admit date of the case
         if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
             String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             pv1.getAdmitDateTime().setValue(admitDate);
         }
+        //send discharge date of case
         if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) {
             String dischargeDate = fallRecord.getEntlassungsdatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             pv1.getDischargeDateTime().setValue(dischargeDate);
