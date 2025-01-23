@@ -33,19 +33,18 @@ public class DicomCFind {
                 queryAttributes.putNewAttribute(filterTag).addValue(filterValue);
             }
 
-            // Add general attributes (adjust based on query level)
             if ("PATIENT".equalsIgnoreCase(queryLevel)) {
                 queryAttributes.putNewAttribute(TagFromName.PatientName).addValue("*");
                 queryAttributes.putNewAttribute(TagFromName.PatientID).addValue("*");
             } else if ("STUDY".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID); // Retrieve Study UID
-                queryAttributes.putNewAttribute(TagFromName.StudyDate);       // Optional: Study date
-                queryAttributes.putNewAttribute(TagFromName.StudyDescription);// Optional: Study description
+                queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID);
+                queryAttributes.putNewAttribute(TagFromName.StudyDate);
+                queryAttributes.putNewAttribute(TagFromName.StudyDescription);
             } else if ("SERIES".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID); // Retrieve Series UID
-                queryAttributes.putNewAttribute(TagFromName.Modality);         // Optional: Modality
+                queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID);
+                queryAttributes.putNewAttribute(TagFromName.Modality);
             } else if ("IMAGE".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID); // Retrieve SOP Instance UID
+                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID);
             }
 
             // Perform the C-FIND operation
@@ -89,6 +88,10 @@ public class DicomCFind {
 
         for (AttributeList study : studies) {
             String studyUID = getAttributeValue(study, TagFromName.StudyInstanceUID);
+            if (studyUID.isEmpty()) {
+                System.out.println("StudyInstanceUID fehlt für PatientID: " + patientID);
+                continue;
+            }
 
             // Step 2: Query for series within the study
             List<AttributeList> series = performCFind(
@@ -99,7 +102,27 @@ public class DicomCFind {
 
             for (AttributeList serie : series) {
                 String seriesUID = getAttributeValue(serie, TagFromName.SeriesInstanceUID);
-                studySeriesInfos.add(new StudySeriesInfo(studyUID, seriesUID));
+                if (seriesUID.isEmpty()) {
+                    System.out.println("SeriesInstanceUID fehlt für StudyInstanceUID: " + studyUID);
+                    continue;
+                }
+
+                // Step 3: Query for images within the series
+                List<AttributeList> images = performCFind(
+                        "IMAGE",               // Query Level
+                        TagFromName.SeriesInstanceUID, // Filter by SeriesInstanceUID
+                        seriesUID              // Filter value
+                );
+
+                for (AttributeList image : images) {
+                    String sopInstanceUID = getAttributeValue(image, TagFromName.SOPInstanceUID);
+                    if (sopInstanceUID.isEmpty()) {
+                        System.out.println("SOPInstanceUID fehlt für SeriesInstanceUID: " + seriesUID);
+                        continue;
+                    }
+
+                    studySeriesInfos.add(new StudySeriesInfo(studyUID, seriesUID, sopInstanceUID));
+                }
             }
         }
 

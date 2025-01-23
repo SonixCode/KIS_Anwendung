@@ -19,15 +19,17 @@ public class DicomCGet {
             // Define query attributes for C-GET
             AttributeList queryAttributes = new AttributeList();
             if (patientID != null) {
-                queryAttributes.putNewAttribute(TagFromName.PatientID).addValue(patientID);
+            //    queryAttributes.putNewAttribute(TagFromName.PatientID).addValue(patientID);
             }
             if (studyUID != null) {
-                queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID).addValue(studyUID);
+             //   queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID).addValue(studyUID);
             }
             if (seriesUID != null) {
-                queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID).addValue(seriesUID);
+             //   queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID).addValue(seriesUID);
             }
-            queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue(determineQueryRetrieveLevel(studyUID, seriesUID));
+            //queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue(determineQueryRetrieveLevel(studyUID, seriesUID));
+            queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue("IMAGE");
+            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue("ID_0247eb561");  // ID_0247eb561
 
             // Handler for received DICOM objects
             ReceivedObjectHandler receivedObjectHandler = new ReceivedObjectHandler() {
@@ -57,7 +59,7 @@ public class DicomCGet {
                     AET_CLIENT,
                     GetSOPClassSCU.StudyRootQueryRetrieveInformationModelGet, // Use Study Root Query/Retrieve Model
                     queryAttributes,       // Query attributes
-                    null,                  // Identifier handler (not used here)
+                    new IdentifierHandler(),                  // Identifier handler (not used here)
                     outputDirectory,       // Save files to this directory
                     StoredFilePathStrategy.BYSOPINSTANCEUIDINSINGLEFOLDER, // File path strategy
                     receivedObjectHandler, // Handle received objects
@@ -91,6 +93,7 @@ public class DicomCGet {
             System.out.println("No studies or series found for PatientID: " + patientID);
             return;
         }
+        System.out.println("found Images: " + studySeriesInfos.size() + " for PatId: "+ patientID);
 
         for (StudySeriesInfo info : studySeriesInfos) {
             System.out.println("Retrieving images for:");

@@ -89,6 +89,32 @@ public class DicomCFindTest {
             System.out.println("No series found for StudyInstanceUID: " + studyUID);
         }
     }
+    /**
+     * Test for querying images for a specific series (IMAGE level).
+     */
+    @Test
+    public void testQuerySOPInstanceUID() {
+        String seriesUID = "1.2.276.0.76.3.1.454.424242.200.99001.9";
+
+        // Perform C-FIND at the IMAGE level, filtered by SeriesInstanceUID
+        List<AttributeList> images = DicomCFind.performCFind(
+                "IMAGE",                 // Query Level
+                TagFromName.SOPInstanceUID, // Filter by SOPInstanceUID
+                seriesUID                // Filter value
+        );
+
+        // Verify that images were retrieved
+        if (!images.isEmpty()) {
+            System.out.println("Retrieved Images for SeriesInstanceUID " + seriesUID + ":");
+            System.out.println("Found images: " + images.size());
+
+            for (AttributeList image : images) {
+                System.out.println("  SOPInstanceUID: " + getAttributeValue(image, TagFromName.SOPInstanceUID));
+            }
+        } else {
+            System.out.println("No images found for SeriesInstanceUID: " + seriesUID);
+        }
+    }
 
     /**
      * Helper method to extract attribute values from an AttributeList.

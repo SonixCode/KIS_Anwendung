@@ -24,6 +24,14 @@ import static controller.communication.DICOM.DicomConfiguration.*;
 public class DicomCGetTest {
 
     @Test
+    public void testIfImagesFound(){
+        String patientID = "99001";
+        String outputDir = "dicom-images-test";
+
+        DicomCGet.retrieveImagesForPatient(patientID, outputDir);
+    }
+
+    @Test
     public void testRetrieveImagesForPatient() {
         // Arrange
         String patientID = "99001";
