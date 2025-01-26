@@ -1,35 +1,51 @@
 package controller.communication.DICOM;
 
-public class StudySeriesInfo {
-    private final String studyUID;
-    private final String seriesUID;
-    private final String sopInstanceUID;
+import java.util.ArrayList;
+import java.util.List;
 
-    public StudySeriesInfo(String studyUID, String seriesUID, String sopInstanceUID) {
+public class StudySeriesInfo {
+
+    private final String studyUID; // Unique ID for the study
+    private final List<SeriesInfo> seriesList; // List of series under the study
+
+    public StudySeriesInfo(String studyUID) {
         this.studyUID = studyUID;
-        this.seriesUID = seriesUID;
-        this.sopInstanceUID = sopInstanceUID;
+        this.seriesList = new ArrayList<>();
     }
 
     public String getStudyUID() {
         return studyUID;
     }
 
-    public String getSeriesUID() {
-        return seriesUID;
+    public List<SeriesInfo> getSeriesList() {
+        return seriesList;
     }
 
-    public String getSopInstanceUID() {
-        return sopInstanceUID;
+    public void addSeries(SeriesInfo seriesInfo) {
+        this.seriesList.add(seriesInfo);
     }
 
-    @Override
-    public String toString() {
-        return "StudySeriesInfo{" +
-                "studyUID='" + studyUID + '\'' +
-                ", seriesUID='" + seriesUID + '\'' +
-                ", sopInstanceUID='" + sopInstanceUID + '\'' +
-                '}';
+    // Inner class for Series Information
+    public static class SeriesInfo {
+        private final String seriesUID; // Unique ID for the series
+        private final List<String> sopInstanceUIDs; // List of SOP Instance UIDs under the series
+
+        public SeriesInfo(String seriesUID) {
+            this.seriesUID = seriesUID;
+            this.sopInstanceUIDs = new ArrayList<>();
+        }
+
+        public String getSeriesUID() {
+            return seriesUID;
+        }
+
+        public List<String> getSopInstanceUIDs() {
+            return sopInstanceUIDs;
+        }
+
+        public void addSopInstanceUID(String sopInstanceUID) {
+            this.sopInstanceUIDs.add(sopInstanceUID);
+        }
     }
 }
 

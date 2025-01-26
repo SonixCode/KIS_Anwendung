@@ -53,7 +53,7 @@ public class DicomCFind {
                     PORT_SERVER,
                     AET_SERVER,
                     AET_CLIENT,
-                    "1.2.840.10008.5.1.4.1.2.1.1", // Patient Root Query/Retrieve Information Model - FIND SOP Class UID
+                    GetSOPClassSCU.PatientRootQueryRetrieveInformationModelFind, // Patient Root Query/Retrieve Information Model - FIND SOP Class UID
                     queryAttributes,
                     new IdentifierHandler() {
                         @Override
@@ -93,6 +93,8 @@ public class DicomCFind {
                 continue;
             }
 
+            StudySeriesInfo studyInfo = new StudySeriesInfo(studyUID);
+
             // Step 2: Query for series within the study
             List<AttributeList> series = performCFind(
                     "SERIES",               // Query Level
@@ -106,6 +108,8 @@ public class DicomCFind {
                     System.out.println("SeriesInstanceUID fehlt für StudyInstanceUID: " + studyUID);
                     continue;
                 }
+
+                StudySeriesInfo.SeriesInfo seriesInfo = new StudySeriesInfo.SeriesInfo(seriesUID);
 
                 // Step 3: Query for images within the series
                 List<AttributeList> images = performCFind(
@@ -121,9 +125,15 @@ public class DicomCFind {
                         continue;
                     }
 
-                    studySeriesInfos.add(new StudySeriesInfo(studyUID, seriesUID, sopInstanceUID));
+                    seriesInfo.addSopInstanceUID(sopInstanceUID);
                 }
+
+                // Add series to study
+                studyInfo.addSeries(seriesInfo);
             }
+
+            // Add study to the list
+            studySeriesInfos.add(studyInfo);
         }
 
         return studySeriesInfos;

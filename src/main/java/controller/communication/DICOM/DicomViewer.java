@@ -1,25 +1,36 @@
 package controller.communication.DICOM;
 
 import com.pixelmed.display.SingleImagePanel;
-import com.pixelmed.dicom.*;
 import com.pixelmed.display.SourceImage;
-
 import javax.swing.*;
 import java.io.File;
 
 public class DicomViewer {
 
-    public static void displayFirstFrame(File dicomFile) {
+    /**
+     * Displays the first frame of a PNG image using SingleImagePanel.
+     *
+     * @param filePath The path to the PNG file.
+     */
+    public static void displayFirstFrame(String filePath) {
         try {
-            // Lese das DICOM-Bild
-            SourceImage image = new SourceImage(dicomFile.getAbsolutePath());
+            // Ensure the file exists
+            File file = new File(filePath);
+            if (!file.exists()) {
+                System.err.println("Die Datei existiert nicht: " + filePath);
+                return;
+            }
 
-            if (image.getNumberOfFrames() > 0) {
-                System.out.println("Anzahl Frames: " + image.getNumberOfFrames());
+            // Convert the PNG file to a SourceImage
+            SourceImage sourceImage = new SourceImage(file.getAbsolutePath());
 
-                // Zeige den ersten Frame an
-                SingleImagePanel imagePanel = new SingleImagePanel(image); // Frame 0
-                JFrame frame = new JFrame("DICOM Viewer");
+            // Check for frames in the image
+            if (sourceImage.getNumberOfFrames() > 0) {
+                System.out.println("Anzahl Frames: " + sourceImage.getNumberOfFrames());
+
+                // Use SingleImagePanel to display the first frame
+                SingleImagePanel imagePanel = new SingleImagePanel(sourceImage);
+                JFrame frame = new JFrame("DICOM Viewer - Single Image");
                 frame.add(imagePanel);
                 frame.setSize(800, 600);
                 frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -29,8 +40,8 @@ public class DicomViewer {
             }
 
         } catch (Exception e) {
-            System.err.println("Fehler beim Anzeigen des DICOM-Bildes: " + e.getMessage());
+            System.err.println("Fehler beim Anzeigen der Datei: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
-

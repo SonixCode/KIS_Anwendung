@@ -14,7 +14,7 @@ import static controller.communication.DICOM.DicomConfiguration.*;
 public class DicomCGet {
 
 
-    public static void retrieveData(String patientID, String studyUID, String seriesUID, String outputDir) {
+    public static void retrieveData(String patientID, String studyUID, String seriesUID, String sopInstanceIUD, String outputDir) {
         try {
             // Define query attributes for C-GET
             AttributeList queryAttributes = new AttributeList();
@@ -27,15 +27,33 @@ public class DicomCGet {
             if (seriesUID != null) {
              //   queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID).addValue(seriesUID);
             }
+            if (sopInstanceIUD != null) {
+                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);  // ID_0247eb561 TODO: make it default
+            }
             //queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue(determineQueryRetrieveLevel(studyUID, seriesUID));
             queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue("IMAGE");
-            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue("ID_0247eb561");  // ID_0247eb561
+            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue("ID_0247eb561");  // ID_0247eb561 TODO: make it default
 
             // Handler for received DICOM objects
             ReceivedObjectHandler receivedObjectHandler = new ReceivedObjectHandler() {
                 @Override
                 public void sendReceivedObjectIndication(String fileName, String transferSyntax, String callingAET) {
-                    System.out.println("Received: " + fileName + " via " + callingAET);
+                    try {
+                        // Log received file details
+                        System.out.println("Received DICOM file: " + fileName + " via " + callingAET);
+
+                        // Move received file to output directory
+                        File receivedFile = new File(fileName);
+                        File destinationFile = new File(outputDir, receivedFile.getName());
+
+                        if (receivedFile.renameTo(destinationFile)) {
+                            System.out.println("Saved DICOM file to: " + destinationFile.getAbsolutePath());
+                        } else {
+                            System.err.println("Failed to save DICOM file: " + receivedFile.getAbsolutePath());
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error while handling received file: " + e.getMessage());
+                    }
                 }
             };
 
@@ -93,13 +111,20 @@ public class DicomCGet {
             System.out.println("No studies or series found for PatientID: " + patientID);
             return;
         }
-        System.out.println("found Images: " + studySeriesInfos.size() + " for PatId: "+ patientID);
+        System.out.println("Found Studies: " + studySeriesInfos.size() + " for PatientID: " + patientID);
 
-        for (StudySeriesInfo info : studySeriesInfos) {
-            System.out.println("Retrieving images for:");
-            System.out.println("  StudyInstanceUID: " + info.getStudyUID());
-            System.out.println("  SeriesInstanceUID: " + info.getSeriesUID());
-            retrieveData(patientID, info.getStudyUID(), info.getSeriesUID(), outputDir);
+        for (StudySeriesInfo studyInfo : studySeriesInfos) {
+            System.out.println("Processing StudyInstanceUID: " + studyInfo.getStudyUID());
+
+            for (StudySeriesInfo.SeriesInfo seriesInfo : studyInfo.getSeriesList()) {
+                System.out.println("  Processing SeriesInstanceUID: " + seriesInfo.getSeriesUID());
+
+                for (String sopInstanceUID : seriesInfo.getSopInstanceUIDs()) {
+                    System.out.println("    Retrieving SOPInstanceUID: " + sopInstanceUID);
+                    retrieveData(patientID, studyInfo.getStudyUID(), seriesInfo.getSeriesUID(), sopInstanceUID, outputDir);
+                }
+            }
         }
     }
+
 }

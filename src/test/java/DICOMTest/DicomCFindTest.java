@@ -51,10 +51,10 @@ public class DicomCFindTest {
         // Verify that studies were retrieved
         if (!studies.isEmpty()) {
             System.out.println("Retrieved Studies for PatientID " + patientID + ":");
+            System.out.println("found studies: " + studies.size());
             for (AttributeList study : studies) {
                 System.out.println("  StudyInstanceUID: " + getAttributeValue(study, TagFromName.StudyInstanceUID));
                 System.out.println("  StudyDate: " + getAttributeValue(study, TagFromName.StudyDate));
-                System.out.println("  StudyDescription: " + getAttributeValue(study, TagFromName.StudyDescription));
             }
         } else {
             System.out.println("No studies found for PatientID: " + patientID);
@@ -78,7 +78,7 @@ public class DicomCFindTest {
         // Verify that series were retrieved
         if (!series.isEmpty()) {
             System.out.println("Retrieved Series for StudyInstanceUID " + studyUID + ":");
-            System.out.println("found series (Images) "+  series.size());
+            System.out.println("found series "+  series.size());
 
 
             for (AttributeList serie : series) {
