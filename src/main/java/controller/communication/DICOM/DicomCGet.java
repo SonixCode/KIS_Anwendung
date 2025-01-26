@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static controller.communication.DICOM.DicomConfiguration.*;
 
 public class DicomCGet {
@@ -35,16 +37,19 @@ public class DicomCGet {
             queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue("ID_0247eb561");  // ID_0247eb561 TODO: make it default
 
             // Handler for received DICOM objects
+            // Handler for received DICOM objects
             ReceivedObjectHandler receivedObjectHandler = new ReceivedObjectHandler() {
+                private int fileCounter = 1; // Counter for unique file naming
+
                 @Override
                 public void sendReceivedObjectIndication(String fileName, String transferSyntax, String callingAET) {
                     try {
-                        // Log received file details
                         System.out.println("Received DICOM file: " + fileName + " via " + callingAET);
 
-                        // Move received file to output directory
                         File receivedFile = new File(fileName);
-                        File destinationFile = new File(outputDir, receivedFile.getName());
+
+                        String uniqueFileName = "DICOM_" + System.currentTimeMillis() + "_" + (fileCounter++) + ".dcm";
+                        File destinationFile = new File(outputDir, uniqueFileName);
 
                         if (receivedFile.renameTo(destinationFile)) {
                             System.out.println("Saved DICOM file to: " + destinationFile.getAbsolutePath());
@@ -56,6 +61,7 @@ public class DicomCGet {
                     }
                 }
             };
+
 
             // Supported SOP Classes
             Set<String> supportedSOPClasses = new HashSet<>();

@@ -4,25 +4,27 @@ import controller.communication.DICOM.DicomToJpg;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DicomToJpgTest {
 
     @Test
-    public void testDicomToPngConversion() {
+    public void testDicomToPngConversionForAllFiles() {
         String resourcesDirectory = "dicom-images-test";
-        String dicomFilename = "ID_0247eb561";  //dicom-images-test/ID_0247eb561
-
-        Path resourceDir = Path.of(resourcesDirectory);
-
 
         DicomToJpg dicomToJpg = new DicomToJpg();
-        dicomToJpg.conversionOfDicomToJava(resourcesDirectory, dicomFilename);
+        dicomToJpg.convertAllDicomFiles(resourcesDirectory);
 
-        File pngFile = resourceDir.resolve(String.format("%s.png", dicomFilename)).toFile();
-        assertTrue(pngFile.exists(), "PNG file was not created from the DICOM file");
-        System.out.println("PNG file created successfully at: " + pngFile.getAbsolutePath());
+        // Verify the presence of converted PNG files in the "convertedToPng" directory
+        File convertedDirectory = new File(resourcesDirectory, "convertedToPng");
+        File[] pngFiles = convertedDirectory.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
+
+        assertTrue(convertedDirectory.exists() && convertedDirectory.isDirectory(), "'convertedToPng' directory does not exist.");
+        assertTrue(pngFiles != null && pngFiles.length > 0, "No PNG files were created in the 'convertedToPng' directory.");
+
+        for (File pngFile : pngFiles) {
+            System.out.println("Verified PNG file created: " + pngFile.getAbsolutePath());
+        }
     }
 }
