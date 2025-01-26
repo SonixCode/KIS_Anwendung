@@ -19,6 +19,7 @@ public class DicomToJpgTest {
         File convertedDirectory = new File(resourcesDirectory, "convertedToPng");
         File[] pngFiles = convertedDirectory.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
 
+        assert pngFiles != null;
         for (File pngFile : pngFiles) {
             System.out.println("Verified PNG file created: " + pngFile.getAbsolutePath());
         }

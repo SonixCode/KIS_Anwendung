@@ -36,7 +36,7 @@ public class DicomCGet {
 
                         // Move received file to output directory
                         File receivedFile = new File(fileName);
-                        File destinationFile = new File(outputDir, receivedFile.getName());
+                        File destinationFile = new File(outputDir, receivedFile.getName() + ".dcm");
 
                         if (receivedFile.renameTo(destinationFile)) {
                             System.out.println("Saved DICOM file to: " + destinationFile.getAbsolutePath());
