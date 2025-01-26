@@ -20,36 +20,23 @@ public class DicomCGet {
         try {
             // Define query attributes for C-GET
             AttributeList queryAttributes = new AttributeList();
-            if (patientID != null) {
-            //    queryAttributes.putNewAttribute(TagFromName.PatientID).addValue(patientID);
-            }
-            if (studyUID != null) {
-             //   queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID).addValue(studyUID);
-            }
-            if (seriesUID != null) {
-             //   queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID).addValue(seriesUID);
-            }
+
             if (sopInstanceIUD != null) {
                 queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);  // ID_0247eb561 TODO: make it default
             }
-            //queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue(determineQueryRetrieveLevel(studyUID, seriesUID));
             queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue("IMAGE");
-            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue("ID_0247eb561");  // ID_0247eb561 TODO: make it default
+            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);  // ID_0247eb561 TODO: make it default
 
-            // Handler for received DICOM objects
-            // Handler for received DICOM objects
             ReceivedObjectHandler receivedObjectHandler = new ReceivedObjectHandler() {
-                private int fileCounter = 1; // Counter for unique file naming
-
                 @Override
                 public void sendReceivedObjectIndication(String fileName, String transferSyntax, String callingAET) {
                     try {
+                        // Log received file details
                         System.out.println("Received DICOM file: " + fileName + " via " + callingAET);
 
+                        // Move received file to output directory
                         File receivedFile = new File(fileName);
-
-                        String uniqueFileName = "DICOM_" + System.currentTimeMillis() + "_" + (fileCounter++) + ".dcm";
-                        File destinationFile = new File(outputDir, uniqueFileName);
+                        File destinationFile = new File(outputDir, receivedFile.getName());
 
                         if (receivedFile.renameTo(destinationFile)) {
                             System.out.println("Saved DICOM file to: " + destinationFile.getAbsolutePath());
@@ -100,15 +87,6 @@ public class DicomCGet {
         }
     }
 
-    private static String determineQueryRetrieveLevel(String studyUID, String seriesUID) {
-        if (seriesUID != null) {
-            return "IMAGE";
-        } else if (studyUID != null) {
-            return "SERIES";
-        } else {
-            return "STUDY";
-        }
-    }
 
     public static void retrieveImagesForPatient(String patientID, String outputDir) {
         List<StudySeriesInfo> studySeriesInfos = DicomCFind.getStudySeriesInfo(patientID);

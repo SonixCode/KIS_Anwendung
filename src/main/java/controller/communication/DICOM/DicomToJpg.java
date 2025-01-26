@@ -46,7 +46,6 @@ public class DicomToJpg {
                 String pngFilename = dicomFilename.replaceAll("\\.dcm$", ".png");
                 Path pngFilePath = Path.of(convertedDirectory.getAbsolutePath(), pngFilename);
 
-                // Perform the conversion
                 conversionOfDicomToJava(dicomFile.getAbsolutePath(), pngFilePath.toString());
 
                 if (Files.exists(pngFilePath)) {
