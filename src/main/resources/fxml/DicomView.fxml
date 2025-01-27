@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TreeView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import util.DBComboBox?>
+
+<AnchorPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.dicom.DICOMViewerController">
+    <children>
+        <VBox layoutX="20.0" layoutY="20.0" prefWidth="860.0" spacing="10.0">
+            <HBox spacing="10.0">
+                <Label text="Patient auswählen:" />
+                <DBComboBox fx:id="patComboBox" prefHeight="36.0" prefWidth="300.0" />
+                <Button mnemonicParsing="false" onAction="#loadDicomData" text="Laden" />
+            </HBox>
+            <TreeView fx:id="treeViewDicom" prefHeight="455.0" prefWidth="800.0" />
+        </VBox>
+
+        <HBox layoutX="634.0" layoutY="548.0" spacing="10.0">
+            <Button mnemonicParsing="false" onAction="#retrieveSelectedImage" text="Bild abrufen" />
+            <Button mnemonicParsing="false" onAction="#convertToPng" text="In PNG konvertieren" />
+            <Button mnemonicParsing="false" onAction="#exitApplication" text="Beenden" />
+        </HBox>
+    </children>
+</AnchorPane>

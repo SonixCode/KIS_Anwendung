@@ -141,7 +141,7 @@ public class DicomCFind {
     /**
      * Helper method to extract attribute values from an AttributeList.
      */
-    private static String getAttributeValue(AttributeList attributes, AttributeTag tag) {
+    public static String getAttributeValue(AttributeList attributes, AttributeTag tag) {
         Attribute attribute = attributes.get(tag);
         return attribute != null ? attribute.getSingleStringValueOrEmptyString() : "";
     }

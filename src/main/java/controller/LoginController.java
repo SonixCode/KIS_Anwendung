@@ -3,6 +3,7 @@ package controller;
 import controller.admission.*;
 import controller.communication.CommunicationsController;
 import controller.communication.HL7Server;
+import controller.dicom.DICOMViewerController;
 import controller.overview.OverviewController;
 import controller.overview.PatientOverviewController;
 import controller.overview.cases.CaseOverviewController;
@@ -93,6 +94,7 @@ public class LoginController {
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
                 map.put(ProcedureOverviewController.class, () -> new ProcedureOverviewController(context));
+                map.put(DICOMViewerController.class, () -> new DICOMViewerController(context));
 
                 Parent root = ControllerInjection.load("/fxml/MainForm.fxml",
                         map
