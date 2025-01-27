@@ -14,7 +14,7 @@ public class DicomViewerTest {
     @Test
     public void testDisplayFirstFrame() { //TODO check later
         DicomViewer dicomViewer = new DicomViewer();
-        DicomViewer.displayFirstFrame("dicom-images-test/ID_0247eb561.png");
+        DicomViewer.displayFirstFrame("dicom-images-test/convertedToPng/ID_00f04769e.png");
 
 
 

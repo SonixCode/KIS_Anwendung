@@ -5,43 +5,41 @@ import com.pixelmed.display.SourceImage;
 import javax.swing.*;
 import java.io.File;
 
-public class DicomViewer {
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
+
+public class DicomViewer extends Application {
+
+    private static String imagePath;
 
     /**
-     * Displays the first frame of a PNG image using SingleImagePanel.
+     * Displays the first frame of a PNG image using JavaFX.
      *
      * @param filePath The path to the PNG file.
      */
     public static void displayFirstFrame(String filePath) {
-        try {
-            // Ensure the file exists
-            File file = new File(filePath);
-            if (!file.exists()) {
-                System.err.println("Die Datei existiert nicht: " + filePath);
-                return;
-            }
-
-            // Convert the PNG file to a SourceImage
-            SourceImage sourceImage = new SourceImage(file.getAbsolutePath());
-
-            // Check for frames in the image
-            if (sourceImage.getNumberOfFrames() > 0) {
-                System.out.println("Anzahl Frames: " + sourceImage.getNumberOfFrames());
-
-                // Use SingleImagePanel to display the first frame
-                SingleImagePanel imagePanel = new SingleImagePanel(sourceImage);
-                JFrame frame = new JFrame("DICOM Viewer - Single Image");
-                frame.add(imagePanel);
-                frame.setSize(800, 600);
-                frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-                frame.setVisible(true);
-            } else {
-                System.out.println("Kein Frame in der Datei gefunden.");
-            }
-
-        } catch (Exception e) {
-            System.err.println("Fehler beim Anzeigen der Datei: " + e.getMessage());
-            e.printStackTrace();
-        }
+        imagePath = filePath;
+        Application.launch(DicomViewer.class);
     }
+
+    @Override
+    public void start(Stage primaryStage) {
+        Image image = new Image("file:" + imagePath);
+        ImageView imageView = new ImageView(image);
+        imageView.setPreserveRatio(true);
+        imageView.setFitWidth(800);
+        imageView.setFitHeight(600);
+
+        Pane pane = new Pane(imageView);
+
+        Scene scene = new Scene(pane, 600, 600);
+        primaryStage.setTitle("PNG Viewer");
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+
 }

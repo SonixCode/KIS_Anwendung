@@ -5,6 +5,7 @@ package controller.dicom;
 import com.pixelmed.dicom.AttributeList;
 import com.pixelmed.dicom.TagFromName;
 import controller.communication.DICOM.DicomCFind;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -57,59 +58,62 @@ public class DICOMViewerController {
             return;
         }
 
-        String patientID = String.valueOf(selectedPatient.getPatientenId());
+        //String patientID = String.valueOf(selectedPatient.getPatientenId()); TODO: remove after debugging
+        String patientID = "99001";
         System.out.println("Loading DICOM data for PatientID: " + patientID);
 
         // Root node for TreeView
         TreeItem<String> rootItem = new TreeItem<>("Studies for Patient: " + patientID);
         treeViewDicom.setRoot(rootItem);
 
-        // Perform C-FIND to get studies for the selected patient
-        List<AttributeList> studies = DicomCFind.performCFind(
-                "STUDY",
-                TagFromName.PatientID,
-                patientID
-        );
-
-        for (AttributeList study : studies) {
-            String studyUID = getAttributeValue(study, TagFromName.StudyInstanceUID);
-            String studyDescription = getAttributeValue(study, TagFromName.StudyDescription);
-            TreeItem<String> studyItem = new TreeItem<>("Study: " + studyDescription + " [" + studyUID + "]");
-
-            // Perform C-FIND to get series for each study
-            List<AttributeList> seriesList = DicomCFind.performCFind(
-                    "SERIES",
-                    TagFromName.StudyInstanceUID,
-                    studyUID
+        new Thread(() -> {
+            List<AttributeList> studies = DicomCFind.performCFind(
+                    "STUDY",
+                    TagFromName.PatientID,
+                    patientID
             );
 
-            for (AttributeList series : seriesList) {
-                String seriesUID = getAttributeValue(series, TagFromName.SeriesInstanceUID);
-                String seriesDescription = getAttributeValue(series, TagFromName.SeriesDescription);
-                TreeItem<String> seriesItem = new TreeItem<>("Series: " + seriesDescription + " [" + seriesUID + "]");
+            Platform.runLater(() -> {
+                for (AttributeList study : studies) {
+                    String studyUID = getAttributeValue(study, TagFromName.StudyInstanceUID);
+                    String studyDescription = getAttributeValue(study, TagFromName.StudyDescription);
+                    TreeItem<String> studyItem = new TreeItem<>("Study: " + studyDescription + " [" + studyUID + "]");
 
-                // Perform C-FIND to get images for each series
-                List<AttributeList> images = DicomCFind.performCFind(
-                        "IMAGE",
-                        TagFromName.SeriesInstanceUID,
-                        seriesUID
-                );
+                    List<AttributeList> seriesList = DicomCFind.performCFind(
+                            "SERIES",
+                            TagFromName.StudyInstanceUID,
+                            studyUID
+                    );
 
-                for (AttributeList image : images) {
-                    String sopInstanceUID = getAttributeValue(image, TagFromName.SOPInstanceUID);
-                    TreeItem<String> imageItem = new TreeItem<>("Image: " + sopInstanceUID);
-                    seriesItem.getChildren().add(imageItem);
+                    for (AttributeList series : seriesList) {
+                        String seriesUID = getAttributeValue(series, TagFromName.SeriesInstanceUID);
+                        String seriesDescription = getAttributeValue(series, TagFromName.SeriesDescription);
+                        TreeItem<String> seriesItem = new TreeItem<>("Series: " + seriesDescription + " [" + seriesUID + "]");
+
+                        List<AttributeList> images = DicomCFind.performCFind(
+                                "IMAGE",
+                                TagFromName.SeriesInstanceUID,
+                                seriesUID
+                        );
+
+                        for (AttributeList image : images) {
+                            String sopInstanceUID = getAttributeValue(image, TagFromName.SOPInstanceUID);
+                            TreeItem<String> imageItem = new TreeItem<>("Image: " + sopInstanceUID);
+                            seriesItem.getChildren().add(imageItem);
+                        }
+
+                        studyItem.getChildren().add(seriesItem);
+                    }
+
+                    rootItem.getChildren().add(studyItem);
                 }
 
-                studyItem.getChildren().add(seriesItem);
-            }
-
-            rootItem.getChildren().add(studyItem);
-        }
-
-        rootItem.setExpanded(true);
-        System.out.println("DICOM hierarchy loaded into TreeView.");
+                rootItem.setExpanded(true);
+                System.out.println("DICOM hierarchy loaded into TreeView.");
+            });
+        }).start();
     }
+
 
 
     @FXML
