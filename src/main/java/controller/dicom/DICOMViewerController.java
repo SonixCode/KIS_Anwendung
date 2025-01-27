@@ -5,6 +5,9 @@ package controller.dicom;
 import com.pixelmed.dicom.AttributeList;
 import com.pixelmed.dicom.TagFromName;
 import controller.communication.DICOM.DicomCFind;
+import controller.communication.DICOM.DicomCGet;
+import controller.communication.DICOM.DicomToJpg;
+import controller.communication.DICOM.DicomViewer;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -20,6 +23,8 @@ import util.DBComboBox;
 import static controller.communication.DICOM.DicomCFind.getAttributeValue;
 
 
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 
 public class DICOMViewerController {
@@ -39,6 +44,7 @@ public class DICOMViewerController {
     @FXML
     private void initialize() {
         loadPatients();
+        setupTreeViewListener();
     }
 
     @FXML
@@ -51,7 +57,6 @@ public class DICOMViewerController {
     }
     @FXML
     private void loadDicomData(ActionEvent event) {
-        // Get the selected patient
         PatientRecord selectedPatient = patComboBox.getSelectionModel().getSelectedItem();
         if (selectedPatient == null) {
             System.out.println("No patient selected.");
@@ -114,8 +119,81 @@ public class DICOMViewerController {
         }).start();
     }
 
+    /**
+     * Adds a listener to the TreeView to handle user clicks on image nodes.
+     */
+    private void setupTreeViewListener() {
+        treeViewDicom.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null && newValue.getValue().startsWith("Image:")) {
+                // Extract SOPInstanceUID from the TreeItem's value
+                String sopInstanceUID = extractSOPInstanceUID(newValue.getValue());
+                if (sopInstanceUID != null) {
+                    handleImageSelection(sopInstanceUID);
+                }
+            }
+        });
+    }
+    /**
+     * Extracts the SOPInstanceUID from a TreeItem's string value.
+     *
+     * @param treeItemValue The string value of the TreeItem.
+     * @return The extracted SOPInstanceUID, or null if not found.
+     */
+    private String extractSOPInstanceUID(String treeItemValue) {
+        // Example format: "Image: ID_0247eb561"
+        if (treeItemValue.startsWith("Image:")) {
+            return treeItemValue.substring("Image:".length()).trim();
+        }
+        return null;
+    }
+    /**
+     * Handles the selection of an image in the TreeView.
+     *
+     * @param sopInstanceUID The SOPInstanceUID of the selected image.
+     */
+    private void handleImageSelection(String sopInstanceUID) {
+        System.out.println("Selected SOPInstanceUID: " + sopInstanceUID);
 
+        // Define directories for DICOM and PNG files
+        String outputDir = "dicom-images-test";
+        String pngDir = "convertedToPng";
 
+        // Define file paths
+        String dicomFilePath = outputDir + "/" + sopInstanceUID + ".dcm";
+        String pngFilePath = pngDir + "/" + sopInstanceUID + ".png";
+
+        new Thread(() -> {
+            try {
+                // Ensure the DICOM and PNG directories exist
+                File pngDirectory = new File(pngDir);
+                if (!pngDirectory.exists() && !pngDirectory.mkdirs()) {
+                    throw new IOException("Failed to create PNG directory: " + pngDir);
+                }
+
+                // Step 1: Perform C-GET to retrieve the DICOM file
+                DicomCGet.retrieveData(null, null, null, sopInstanceUID, outputDir);
+                System.out.println("DICOM file retrieved successfully: " + dicomFilePath);
+
+                // Step 2: Convert the DICOM file to PNG
+                DicomToJpg dicomToJpg = new DicomToJpg();
+                dicomToJpg.conversionOfDicomToJava(dicomFilePath, pngFilePath);
+                System.out.println("DICOM file converted to PNG: " + pngFilePath);
+
+                // Step 3: Display the PNG file on the JavaFX Application Thread
+                Platform.runLater(() -> {
+                    try {
+                        DicomViewer.displayFirstFrame(pngFilePath);
+                    } catch (Exception e) {
+                        System.err.println("Error displaying the PNG file: " + e.getMessage());
+                        e.printStackTrace();
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("Error handling image selection: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }).start();
+    }
     @FXML
     private void retrieveSelectedImage(ActionEvent event) {
 
