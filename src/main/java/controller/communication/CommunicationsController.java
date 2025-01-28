@@ -420,13 +420,12 @@ public class CommunicationsController {
         evn.getRecordedDateTime().setValue(recordedDateTime);
 
         //VISIT
-        //TODO: make Statustyp dynamic
         PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp/PatientClass??
-        pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
-        //PV1.44/PV1.45 for Admit date and Discharge Date
         //if there are several cases for one patient: send the latest case
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
-        //send our case-ID in pv1.19-Visit Number ..TODO does that make sense? or maybe pV1.5-Preadmit Number
+        //set statustyp for the case
+        pv1.getPatientClass().setValue(fallRecord.getStatustyp());
+        //send our case-ID in pv1.19-Visit Number
         int caseID = fallRecord.getFallId();
         pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(caseID));
 

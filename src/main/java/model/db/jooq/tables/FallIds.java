@@ -6,11 +6,13 @@ package model.db.jooq.tables;
 
 import java.util.Collection;
 
+import model.db.jooq.Keys;
 import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.records.FallIdsRecord;
 
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.Identity;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
@@ -21,6 +23,7 @@ import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
+import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
@@ -67,6 +70,11 @@ public class FallIds extends TableImpl<FallIdsRecord> {
      */
     public final TableField<FallIdsRecord, Integer> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "");
 
+    /**
+     * The column <code>pmiw24ops_v02.Fall_IDs.FallIDs_ID</code>.
+     */
+    public final TableField<FallIdsRecord, Integer> FALLIDS_ID = createField(DSL.name("FallIDs_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+
     private FallIds(Name alias, Table<FallIdsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -99,6 +107,16 @@ public class FallIds extends TableImpl<FallIdsRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public Identity<FallIdsRecord, Integer> getIdentity() {
+        return (Identity<FallIdsRecord, Integer>) super.getIdentity();
+    }
+
+    @Override
+    public UniqueKey<FallIdsRecord> getPrimaryKey() {
+        return Keys.KEY_FALL_IDS_PRIMARY;
     }
 
     @Override

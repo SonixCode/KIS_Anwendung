@@ -6,11 +6,13 @@ package model.db.jooq.tables;
 
 import java.util.Collection;
 
+import model.db.jooq.Keys;
 import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.records.DiagnoseIdsRecord;
 
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.Identity;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
@@ -21,6 +23,7 @@ import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
+import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
@@ -67,6 +70,11 @@ public class DiagnoseIds extends TableImpl<DiagnoseIdsRecord> {
      */
     public final TableField<DiagnoseIdsRecord, Integer> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "");
 
+    /**
+     * The column <code>pmiw24ops_v02.Diagnose_IDs.DiagIDs_ID</code>.
+     */
+    public final TableField<DiagnoseIdsRecord, Integer> DIAGIDS_ID = createField(DSL.name("DiagIDs_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+
     private DiagnoseIds(Name alias, Table<DiagnoseIdsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -99,6 +107,16 @@ public class DiagnoseIds extends TableImpl<DiagnoseIdsRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public Identity<DiagnoseIdsRecord, Integer> getIdentity() {
+        return (Identity<DiagnoseIdsRecord, Integer>) super.getIdentity();
+    }
+
+    @Override
+    public UniqueKey<DiagnoseIdsRecord> getPrimaryKey() {
+        return Keys.KEY_DIAGNOSE_IDS_PRIMARY;
     }
 
     @Override

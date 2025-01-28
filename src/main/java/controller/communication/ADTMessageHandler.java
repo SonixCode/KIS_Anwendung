@@ -4,8 +4,7 @@ import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
-import model.db.jooq.tables.Patient;
-import model.db.jooq.tables.Prozedur;
+import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import org.jooq.exception.IOException;
@@ -60,7 +59,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Extract patient and admission details
             PatientRecord patient = processPatient(adtMessage);
             FallRecord fall = processFall(adtMessage, patient);
-            handleDiagnoses(adtMessage, fall);
 
             //Check if procedures are included in the message
             if (adtMessage.getPROCEDUREReps() > 0) {
@@ -68,15 +66,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             } else {
                 System.out.println("No procedures found in the message");
             }
-            //else {
-                // Optionally, log that no procedures were found
-                //System.out.println("No procedures found in the message. Skipping procedure handling.");
-            //}
 
-            // Process diagnoses and procedures
-            //handleDiagnoses(adtMessage, fall);
-            //handleProcedures(adtMessage, prozedurRecord);
-            // Process diagnoses
+            //check if diagnoses are included in the message
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
             } else {
@@ -224,13 +215,14 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @param patient Associated PatientRecord.
      * @return Processed FallRecord object.
      */
-    private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
 
+    private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
         FallRecord fall = db.newRecord(model.db.jooq.tables.Fall.FALL);
         mapFallData(adt, fall, patient);
         fall.store();
 
         return fall;
+
     }
 
     /**
@@ -284,27 +276,33 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     }
 
     /**
-     * Processes diagnoses from the HL7 ADT message.
+     * Processes diagnoses from the HL7 ADT message. For each diagnosis: check if an OPS-ID is sent by KIS -> update Diagnosis, otherwise create a new diagnosis
      * @param adt HL7 ADT message.
      * @param fall Associated FallRecord.
      * @throws HL7Exception if an error occurs.
      */
     private void handleDiagnoses(ADT_A01 adt, FallRecord fall) throws HL7Exception {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
-            String diagnosisCode = adt.getDG1(i).getDg13_DiagnosisCodeDG1().getIdentifier().getValue();
-            DiagnoseRecord diagnosis = db.fetchOne(model.db.jooq.tables.Diagnose.DIAGNOSE,
-                    model.db.jooq.tables.Diagnose.DIAGNOSE.FALL_ID.eq(fall.getFallId())
-                            .and(model.db.jooq.tables.Diagnose.DIAGNOSE.ICD10_CODE.eq(diagnosisCode)));
-
-            if (diagnosis == null) {
-                // Create a new diagnosis record if it doesn't exist
-                diagnosis = db.newRecord(model.db.jooq.tables.Diagnose.DIAGNOSE);
-            }
-
-            mapDiagnosisData(adt, diagnosis, fall, i);
-
-            if (diagnosis.changed()) {
+            //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
+            if(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID() != null) {
+                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID());
+                DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
+                mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
+            }
+            else {
+                //create a new diagnosis
+                DiagnoseRecord diagnosis = db.newRecord(Diagnose.DIAGNOSE);
+                mapDiagnosisData(adt, diagnosis, fall, i);
+                diagnosis.store();
+                //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
+                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier()); //KIS-ID
+                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID()); //OPS - ID
+                DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
+                diagIDs.setOpsDiagId(Integer.valueOf(diagID));
+                diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
+                diagIDs.store();
+
             }
         }
     }
@@ -333,7 +331,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddss")));
 
-        diagnosis.setDiagnoseStatus("U"); //TODO change when DB is updated
+        diagnosis.setDiagnoseStatus(diagnosis.getDiagnoseStatus());
 
         diagnosis.setDiagnoseStellerId(111111);
         diagnosis.setErstellername(111111);
