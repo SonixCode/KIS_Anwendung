@@ -1,30 +1,19 @@
 package controller.admission;
 
-import controller.DatabaseConnection;
 import controller.overview.OverviewController;
-import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
-import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import util.DBComboBox;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.List;
-
-
 import java.io.IOException;
 import java.util.Map;
 

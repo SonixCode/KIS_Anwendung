@@ -11,8 +11,6 @@ import javafx.stage.Stage;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
-import org.jooq.Record1;
-import org.jooq.SelectConditionStep;
 import util.DBComboBox;
 import util.DateTimeSelector;
 
@@ -68,6 +66,7 @@ public class ProcedureController {
     private List<ProzedurRecord> procedures;
     private ProcedureOverviewController procedureOverviewController;
     private StammdatenPersonalRecord personal;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      Open connection to the Database
@@ -98,7 +97,6 @@ public class ProcedureController {
             loadDataForEditing();
             loadOpsCodes();
             loadDurchgefuehrtVon();
-            loadErstellung();
             loadAenderung();
             setValues();
         }
@@ -329,6 +327,9 @@ public class ProcedureController {
         Integer personalID = procedures.get(0).getDurchgefuehrtVon();
         setValueDurchgefuehrtVon(personalID);
         freitext.setText(procedures.get(0).getFreitext());
+        String formattedDate = procedures.get(0).getErstellungsdatum().format(formatter);
+        prozedurErstellungsdatum.setText(formattedDate);
+        prozedurErstellername.setText(procedures.get(0).getErstellername().toString());
     }
 
     private void setValueDurchgefuehrtVon(Integer personalID) {

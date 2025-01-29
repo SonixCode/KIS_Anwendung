@@ -1,9 +1,7 @@
 package controller.overview.cases;
 
-import controller.DatabaseConnection;
 import controller.Refreshable;
 import controller.admission.CaseController;
-import controller.admission.PatExample;
 import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,22 +9,18 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import model.db.jooq.tables.Fall;
-import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.records.FallRecord;
-import model.db.jooq.tables.records.OperationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -59,9 +53,24 @@ public class CaseOverviewController implements Refreshable {
     private void initialize() {
         System.out.println("Initialize CasesOverviewController!");
         caseOPTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-
-
     }
+
+    private Callback<TableColumn<FallRecord, LocalDateTime>, TableCell<FallRecord, LocalDateTime>> createDateTimeCellFactory(String pattern) {
+        return column -> new TableCell<>() {
+            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+
+            @Override
+            protected void updateItem(LocalDateTime item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.format(formatter));
+                }
+            }
+        };
+    }
+
 
     //TODO: Statustypenspalte füllen
 
@@ -113,7 +122,9 @@ public class CaseOverviewController implements Refreshable {
 
             fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
             aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
+            aufnahme.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
             entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
+            entlassung.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
 
             caseOPTable.setItems(caseList);
 
@@ -163,7 +174,6 @@ public class CaseOverviewController implements Refreshable {
             }
             FallRecord selectedCase = cases.get(0);
             System.out.println("Clicked Fall to edit: " + selectedCase);
-            //openEditCaseWindow(selectedCase.getFallId());
 
             // Load the new window for creating a case
             Parent root = ControllerInjection.load("/fxml/PaneCaseTemp.fxml",

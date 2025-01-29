@@ -1,8 +1,6 @@
 package controller.admission;
 
 import controller.overview.op.OPOverviewController;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -91,6 +89,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private Integer patID;
     private OPOverviewController opOverviewController;
     private AdmissionController admissionController;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public OPController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
@@ -116,7 +115,6 @@ public class OPController /*implements EditController<POJO>*/ {
      */
     @FXML
 	public void initialize() {
-
         if (patID != null){
             if (operationID != null){
                 loadAenderung();
@@ -185,7 +183,8 @@ public class OPController /*implements EditController<POJO>*/ {
                 OP_Ende.setLocalDateTime(opRecord.getOpEnde());
                 OP_bericht.setText(opRecord.getOpBericht());
                 Hinweise.setText(opRecord.getHinweise());
-                creationDate.setText(opRecord.getErstellungsdatum().toString());
+                String formattedDate = opRecord.getErstellungsdatum().format(formatter);
+                creationDate.setText(formattedDate);
                 creationName.setText(opRecord.getErstellername().toString());
 
                 System.out.println("op details loaded successfully for op ID: " + opId);
@@ -294,7 +293,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private void loadErstellung() {
         creationName.setText(Integer.toString(userID));
         creationDate.setText(
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                LocalDateTime.now().format(formatter)
         );
         System.out.println("loadErstellung OPController");
     }
@@ -302,7 +301,7 @@ public class OPController /*implements EditController<POJO>*/ {
     private void loadAenderung() {
         changeUser.setText(Integer.toString(userID));
         changeDate.setText(
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                LocalDateTime.now().format(formatter)
         );
     }
 

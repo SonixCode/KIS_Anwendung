@@ -1,7 +1,6 @@
 package controller.overview.op;
+
 import controller.Refreshable;
-import controller.admission.PatExample;
-import controller.admission.PatientController;
 import controller.admission.ProcedureController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -9,13 +8,15 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import model.db.jooq.tables.Prozedur;
+import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
 import model.db.jooq.tables.records.StammdatenOpsKatalogRecord;
@@ -25,8 +26,8 @@ import util.ControllerInjection;
 import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
 public class ProcedureOverviewController implements Refreshable /*, EditController<POJO>*/ {
@@ -67,6 +68,22 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 		System.out.println("Initialize ProcedureOverview-Tab!");
     }
 
+	private Callback<TableColumn<ProzedurRecord, LocalDateTime>, TableCell<ProzedurRecord, LocalDateTime>> createDateTimeCellFactory(String pattern) {
+		return column -> new TableCell<>() {
+			private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+
+			@Override
+			protected void updateItem(LocalDateTime item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+				} else {
+					setText(item.format(formatter));
+				}
+			}
+		};
+	}
+
 	@FXML
 	public void loadData(){
 		List<ProzedurRecord> procedures = context.select(Prozedur.PROZEDUR.PROZEDUR_ID, Prozedur.PROZEDUR.OP_ID, Prozedur.PROZEDUR.OPS_CODE, Prozedur.PROZEDUR.PROZEDUR_DATUM, Prozedur.PROZEDUR.STORNIERT)
@@ -79,6 +96,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 		columnOpId.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		columnOpsCode.setCellValueFactory(new PropertyValueFactory<>("opsCode"));
 		procedureDate.setCellValueFactory(new PropertyValueFactory<>("prozedurDatum"));
+		procedureDate.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
 		planung.setCellValueFactory(cellData -> {
 			int value = cellData.getValue().getStorniert();
 			System.out.println("Storniert: " + value);
