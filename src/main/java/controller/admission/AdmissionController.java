@@ -100,6 +100,9 @@ public class AdmissionController {
         }
     }
 
+    /**
+     * Opens a diagnosis window for the selected patient.
+     */
     @FXML
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
@@ -115,7 +118,9 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Opens an operation editing window for the selected patient.
+     */
     @FXML
     void createOP() {
         System.out.println("Editing operation...");
@@ -143,6 +148,9 @@ public class AdmissionController {
         }
 
     }
+    /**
+     * Opens a procedure creation window for the selected patient.
+     */
     @FXML
     void createProcedure() {
         System.out.println("Create Procedure...");
@@ -173,7 +181,9 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Opens a patient editing window for the selected patient.
+     */
     @FXML
     private void editPatient() {
         System.out.println("Editing patient...");
@@ -201,7 +211,10 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Updates the overview panel with the given case ID.
+     * @param fallID the ID of the case to be updated
+     */
     public void updateOverview(int fallID){
         overviewController.fetchAndSetAll(fallID);
     }

@@ -26,30 +26,10 @@
 						<fx:include fx:id="communications" source="TabCommunication.fxml" />
 					</content>
 				</Tab>
-            <Tab text="AufnahmeNeu">
+            <Tab text="Pat_Aufname">
                <content>
                   <fx:include fx:id="admission1" source="PanePatient.fxml" />
                </content>
-            </Tab>
-            <Tab text="DiagnoseNeu">
-               <content>
-                  <fx:include fx:id="admission11" source="PaneDiagnoseTemp.fxml" />
-               </content>
-            </Tab>
-            <Tab text="FallNeu">
-               <content>
-                  <fx:include fx:id="admission111" source="PaneCaseTemp.fxml" />
-               </content>
-            </Tab>
-            <Tab text="OPNeu">
-               <content>
-                  <fx:include fx:id="admission1111" source="PaneOpTemp.fxml" />
-               </content>
-            </Tab>
-            <Tab text="ProzedurNeu">
-                <content>
-                    <fx:include fx:id="admission11111" source="PaneProzedurTemp.fxml" />
-                </content>
             </Tab>
             <Tab text="DICOM">
                <content>
