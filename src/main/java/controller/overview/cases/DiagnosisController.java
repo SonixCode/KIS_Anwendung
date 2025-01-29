@@ -1,27 +1,28 @@
 package controller.overview.cases;
+
 import controller.Refreshable;
-import controller.admission.CaseController;
-import controller.admission.ProcedureController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.records.DiagnoseRecord;
+import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 
 @SuppressWarnings("unused")
 public class DiagnosisController implements Refreshable /*, EditController<POJO>*/{
@@ -91,6 +92,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 			System.out.println("No Fall ID provided; cannot load diagnoses.");
 		}
 	}
+
 
 	/**
 	 * Configures the table columns to map properties from the DiagnoseRecord class.

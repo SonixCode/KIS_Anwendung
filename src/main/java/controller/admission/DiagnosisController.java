@@ -68,6 +68,7 @@ public class DiagnosisController {
     private Integer fallID;
     private Integer diagnosis_Id;
     private controller.overview.cases.DiagnosisController diagnosisController_Overview;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -109,12 +110,13 @@ public class DiagnosisController {
         // this one is to load the data of diagnosis once one wants to edite
         if (diagnosis_Id != null){
             loadDiagnosisDetails(diagnosis_Id);
+            loadAenderung(); //TODO: im DiagnoseController wird kein Änderungsdatum etc. angezeigt
         }
 
         if (patientId != null) {
             if(fallID != null){
-            loadAenderung();
-            //TODO: editing modus ermöglichen
+                loadAenderung();
+                //TODO: editing modus ermöglichen
             }
             removeRow(8);
             removeRow(8);
@@ -174,10 +176,9 @@ public class DiagnosisController {
                 diagnosisIssuerIdComboBox.setValue(diagnosisRecord.getDiagnoseStellerId());
                 icd10CodeComboBox.setValue(diagnosisRecord.getIcd10Code());
                 freeText.setText(diagnosisRecord.getFreitext());
-                creationDate.setText(diagnosisRecord.getErstellungsdatum().toString());
+                String formattedDate = diagnosisRecord.getErstellungsdatum().format(formatter);
+                creationDate.setText(formattedDate);
                 creatorNameLabel.setText(String.valueOf(diagnosisRecord.getErstellername()));
-                changeUser.setText(String.valueOf(diagnosisRecord.getNutzer()));
-                changeDate.setText(diagnosisRecord.getAenderungsdatum().toString());
 
                 System.out.println("Diagnosis details loaded successfully for Diagnose ID: " + diagnoseId);
             } else {
@@ -402,7 +403,6 @@ public class DiagnosisController {
             Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
             Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             // Check if we are editing an existing diagnosis record
             if (diagnosis_Id != null) {
                 updateExistingDiagnosis(formatter); // Call the update method

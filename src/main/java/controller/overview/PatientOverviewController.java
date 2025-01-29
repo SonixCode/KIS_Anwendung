@@ -1,6 +1,5 @@
 package controller.overview;
 
-import controller.DatabaseConnection;
 import controller.overview.cases.CaseOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,7 +13,6 @@ import model.db.jooq.tables.records.PatientRecord;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
 

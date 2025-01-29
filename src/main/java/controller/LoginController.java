@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class LoginController {
+    private final CommunicationsController communicationsController;
     private DSLContext context;
     private HL7Server hl7Server;
     private List<StammdatenPersonalRecord> personalIDs;
@@ -45,8 +46,8 @@ public class LoginController {
     public Stage stage;
 
 
-    public LoginController(DSLContext context, HL7Server hl7Server) {
-
+    public LoginController(DSLContext context, HL7Server hl7Server, CommunicationsController communicationsController) {
+        this.communicationsController = communicationsController;
         this.context = context;
         this.hl7Server = hl7Server;
     }
@@ -90,7 +91,7 @@ public class LoginController {
                 map.put(PatientOverviewController.class, () -> patientOverviewController);
                 map.put(CaseOverviewController.class, () -> caseOverviewController);
                 map.put(OPOverviewController.class, () -> opOverviewController);
-                map.put(CommunicationsController.class, () -> new CommunicationsController(context, hl7Server.getServerAddress(), hl7Server.getServerPort()));
+                map.put(CommunicationsController.class, () -> communicationsController);
                 map.put(ProcedureController.class, () -> new ProcedureController(context));
                 map.put(DiagnosisController.class, () -> new DiagnosisController(context));
                 map.put(ProcedureOverviewController.class, () -> new ProcedureOverviewController(context));
