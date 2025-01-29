@@ -4,6 +4,7 @@ import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
+import com.sun.jdi.IntegerValue;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
@@ -135,29 +136,28 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-        //extract name and birthdate from the message to check if the patient already exists in our database
-        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue(); //TODO what happens when no name or birthdate is sent in message?
-        String lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
-        String birthDate = adt.getPID().getDateTimeOfBirth().getValue();
 
-        PatientRecord patient = db.fetchOne(
-                model.db.jooq.tables.Patient.PATIENT,
-                Patient.PATIENT.VORNAME.eq(firstName)
-                        .and(Patient.PATIENT.NACHNAME.eq(lastName))
-                        .and(Patient.PATIENT.GEBURTSDATUM.eq(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd"))))
-        );
-        if (patient == null) {
-            // Create a new patient record if it doesn't exist
-            patient = db.newRecord(model.db.jooq.tables.Patient.PATIENT);
+        if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
+            String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
+            PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
             mapPatientData(adt, patient);
             patient.store();
-        } else {
-            // Update existing patient record
-            mapPatientData(adt, patient);
-            patient.update();
+            return patient;
         }
-
-        return patient;
+        else {
+            //create a new patient
+            PatientRecord patient = db.newRecord(Patient.PATIENT);
+            mapPatientData(adt, patient);
+            patient.store();
+            //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+            String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
+            String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
+            IdsRecord patIDs = db.newRecord(Ids.IDS);
+            patIDs.setOpsPatId(Integer.valueOf(patOPSID));
+            patIDs.setKisPatId(Integer.valueOf(patKISID));
+            patIDs.store();
+            return patient;
+        }
     }
 
     /**
