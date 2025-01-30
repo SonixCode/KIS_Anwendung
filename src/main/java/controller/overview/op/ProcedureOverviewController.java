@@ -16,7 +16,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import model.db.jooq.tables.Prozedur;
-import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
 import model.db.jooq.tables.records.StammdatenOpsKatalogRecord;
@@ -42,8 +41,7 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 	private TableColumn<OperationRecord, Integer> columnOpId;
 	@FXML
 	private TableColumn<StammdatenOpsKatalogRecord, String> columnOpsCode;
-	//@FXML
-	//private TableColumn<StammdatenOpsKatalogRecord, String> columnOpsCodeDesc;
+
 	@FXML
 	private TableColumn<ProzedurRecord, LocalDateTime> procedureDate;
 	@FXML

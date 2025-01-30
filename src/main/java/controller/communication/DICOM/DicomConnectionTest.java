@@ -7,6 +7,10 @@ import java.io.IOException;
 
 import static controller.communication.DICOM.DicomConfiguration.*;
 
+
+/**
+ * a class to test the  DICOM connection
+ */
 public class DicomConnectionTest {
     public static void main(String[] args) {
         try {

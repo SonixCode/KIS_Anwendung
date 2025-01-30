@@ -71,59 +71,6 @@ public class DicomCFind {
 
         return results;
     }
-    public static List<AttributeList> performCFind(String queryLevel, AttributeTag filterTag1, String filterValue1, AttributeTag filterTag2, String filterValue2) {
-        List<AttributeList> results = new ArrayList<>();
-
-        try {
-            // Create the query attributes
-            AttributeList queryAttributes = new AttributeList();
-            queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue(queryLevel);
-
-            // Add filters if provided
-            if (filterTag1 != null && filterValue1 != null && !filterValue1.isEmpty()) {
-                queryAttributes.putNewAttribute(filterTag1).addValue(filterValue1);
-            }
-            if (filterTag2 != null && filterValue2 != null && !filterValue2.isEmpty()) {
-                queryAttributes.putNewAttribute(filterTag2).addValue(filterValue2);
-            }
-
-            // Set up required attributes for each Query Level
-            if ("PATIENT".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.PatientName);
-                queryAttributes.putNewAttribute(TagFromName.PatientID);
-                queryAttributes.putNewAttribute(TagFromName.PatientBirthDate);
-            } else if ("STUDY".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.StudyInstanceUID);
-                queryAttributes.putNewAttribute(TagFromName.StudyDate);
-            } else if ("SERIES".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.SeriesInstanceUID);
-                queryAttributes.putNewAttribute(TagFromName.Modality);
-            } else if ("IMAGE".equalsIgnoreCase(queryLevel)) {
-                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID);
-            }
-
-            // Perform the C-FIND operation
-            new FindSOPClassSCU(
-                    HOST_SERVER,
-                    PORT_SERVER,
-                    AET_SERVER,
-                    AET_CLIENT,
-                    GetSOPClassSCU.PatientRootQueryRetrieveInformationModelFind, // Patient Root Query/Retrieve Information Model - FIND SOP Class UID
-                    queryAttributes,
-                    new IdentifierHandler() {
-                        @Override
-                        public void doSomethingWithIdentifier(AttributeList identifier) {
-                            results.add(identifier);
-                        }
-                    }
-            );
-
-        } catch (DicomException | DicomNetworkException | IOException e) {
-            System.err.println("C-FIND operation failed: " + e.getMessage());
-        }
-
-        return results;
-    }
 
 
     /**

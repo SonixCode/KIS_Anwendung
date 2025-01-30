@@ -35,7 +35,7 @@ public class DICOMViewerController {
     @FXML
     private TreeView<String> treeViewDicom;
 
-    private DSLContext context;
+    private final DSLContext context;
 
     public DICOMViewerController(DSLContext context){
         this.context = context;
@@ -47,14 +47,6 @@ public class DICOMViewerController {
         setupTreeViewListener();
     }
 
-    @FXML
-    void convertToPng(ActionEvent event) {
-
-    }
-    @FXML
-    void exitApplication(ActionEvent event) {
-
-    }
     @FXML
     private void loadDicomData(ActionEvent event) {
         PatientRecord selectedPatient = patComboBox.getSelectionModel().getSelectedItem();
@@ -187,12 +179,6 @@ public class DICOMViewerController {
             }
         }).start();
     }
-    @FXML
-    private void retrieveSelectedImage(ActionEvent event) {
-
-    }
-
-
 
     public void loadPatients() {
         try {

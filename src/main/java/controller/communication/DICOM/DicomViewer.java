@@ -1,20 +1,19 @@
 package controller.communication.DICOM;
 
-import com.pixelmed.display.SingleImagePanel;
-import com.pixelmed.display.SourceImage;
-import javax.swing.*;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 
-import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+/**
+ *  display the DICOM images in a separated  window 
+ */
 public class DicomViewer {
 
     public static void displayFirstFrame(String filePath) {

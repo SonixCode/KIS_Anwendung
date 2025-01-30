@@ -3,6 +3,9 @@ package controller.communication.DICOM;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * this is a helper class to store the series and sopInstances with respect to the DICOM hierarchy
+ */
 public class StudySeriesInfo {
 
     private final String studyUID; // Unique ID for the study

@@ -9,13 +9,19 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static controller.communication.DICOM.DicomConfiguration.*;
 
 public class DicomCGet {
 
-
+    /**
+     * Retrieves DICOM data using the C-GET operation.
+     * @param patientID The ID of the patient.
+     * @param studyUID The unique identifier for the study.
+     * @param seriesUID The unique identifier for the series.
+     * @param sopInstanceIUD The unique identifier for the SOP instance.
+     * @param outputDir The directory where the retrieved files will be saved.
+     */
     public static void retrieveData(String patientID, String studyUID, String seriesUID, String sopInstanceIUD, String outputDir) {
         try {
             // Define query attributes for C-GET
@@ -87,7 +93,11 @@ public class DicomCGet {
         }
     }
 
-
+    /**
+     * Retrieves DICOM images for a specific patient.
+     * @param patientID The ID of the patient whose images need to be retrieved.
+     * @param outputDir The directory where the retrieved images will be stored.
+     */
     public static void retrieveImagesForPatient(String patientID, String outputDir) {
         List<StudySeriesInfo> studySeriesInfos = DicomCFind.getStudySeriesInfo(patientID);
 
