@@ -83,6 +83,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             //check if diagnoses are included in the message
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
+            } else {
+                System.out.println("No diagnoses found in the message");
             }
 
             // Log the processed message
@@ -191,11 +193,11 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             }
             patient.setNachname(lastName); //Default last name: "KIS"
 
-            String gender = "d";
+            String gender = "U";
             if(adt.getPID().getAdministrativeSex().getValue() != null) {
                 gender = adt.getPID().getAdministrativeSex().getValue();
             }
-            patient.setGeschlecht(gender); //Default Gender: "d"
+            patient.setGeschlecht(gender); //Default Gender: "U"
 
             String birthDate = "19000101";
             if(adt.getPID().getDateTimeOfBirth().getValue() != null) {
@@ -209,8 +211,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             if(adt.getPID().getPatientAddress(0).getCity().getValue() != null) { //check for city
                 patient.setStadt(adt.getPID().getPatientAddress(0).getCity().getValue());
             }
-            if(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetName().getValue() != null) { //check for street name
-                patient.setStrasse(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetName().getValue());
+            if(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue() != null) { //check for street name
+                patient.setStrasse(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue());
             }
             patient.setErstellername(111111); //set Erstellername to 111111
         } catch (Exception e) {
@@ -315,7 +317,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 }
             }
             fall.setStation(stationValue);
-            fall.setStatustyp("U");
+            fall.setStatustyp(adt.getPV1().getPatientClass().getValue()); //Statustyp = Patient Class?
             fall.setErstellername(111111);
         }
         catch (Exception e) {

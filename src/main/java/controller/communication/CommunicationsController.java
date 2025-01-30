@@ -523,15 +523,15 @@ public class CommunicationsController {
                 dg1.getSetIDDG1().setValue(String.valueOf(i));
                 DiagnoseRecord diagnose = diagnosen.get(i);
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
-                dg1.getDiagnosisType().setValue("A"); //TODO change
-                dg1.getDiagnosisPriority().setValue("1"); //TODO
+                dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp());
+                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus());
                 String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
                 dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
                 if(diagnosingClinician != null) {
                     //dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
                     //dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
-                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue("101040"); //TODO
+                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
                 }
                 dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
                 DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());

@@ -224,7 +224,7 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
 
     @Override
     public List<ForeignKey<DiagnoseRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.DIAGNOSE_IBFK_1, Keys.FK_DIAGNOSE_ERSTELLER, Keys.FK_DIAGNOSE_FALL, Keys.FK_DIAGNOSE_ICD10, Keys.FK_DIAGNOSE_NUTZER, Keys.FK_DIAGNOSE_OP, Keys.FK_DIAGNOSE_STATUS, Keys.FK_DIAGNOSE_STELLER, Keys.FK_DIAGNOSE_TYP);
+        return Arrays.asList(Keys.DIAGNOSE_IBFK_1, Keys.DIAGNOSE_IBFK_2, Keys.DIAGNOSE_IBFK_3, Keys.FK_DIAGNOSE_ERSTELLER, Keys.FK_DIAGNOSE_FALL, Keys.FK_DIAGNOSE_ICD10, Keys.FK_DIAGNOSE_NUTZER, Keys.FK_DIAGNOSE_OP, Keys.FK_DIAGNOSE_STELLER);
     }
 
     private transient FallPath _diagnoseIbfk_1;
@@ -238,6 +238,32 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
             _diagnoseIbfk_1 = new FallPath(this, Keys.DIAGNOSE_IBFK_1, null);
 
         return _diagnoseIbfk_1;
+    }
+
+    private transient StammdatenTypDiagnosePath _stammdatenTypDiagnose;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Typ_Diagnose</code> table.
+     */
+    public StammdatenTypDiagnosePath stammdatenTypDiagnose() {
+        if (_stammdatenTypDiagnose == null)
+            _stammdatenTypDiagnose = new StammdatenTypDiagnosePath(this, Keys.DIAGNOSE_IBFK_2, null);
+
+        return _stammdatenTypDiagnose;
+    }
+
+    private transient StammdatenStatusDiagnosePath _stammdatenStatusDiagnose;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Status_Diagnose</code> table.
+     */
+    public StammdatenStatusDiagnosePath stammdatenStatusDiagnose() {
+        if (_stammdatenStatusDiagnose == null)
+            _stammdatenStatusDiagnose = new StammdatenStatusDiagnosePath(this, Keys.DIAGNOSE_IBFK_3, null);
+
+        return _stammdatenStatusDiagnose;
     }
 
     private transient StammdatenPersonalPath _fkDiagnoseErsteller;
@@ -307,19 +333,6 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
         return _operation;
     }
 
-    private transient StammdatenStatusDiagnosePath _stammdatenStatusDiagnose;
-
-    /**
-     * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammdaten_Status_Diagnose</code> table.
-     */
-    public StammdatenStatusDiagnosePath stammdatenStatusDiagnose() {
-        if (_stammdatenStatusDiagnose == null)
-            _stammdatenStatusDiagnose = new StammdatenStatusDiagnosePath(this, Keys.FK_DIAGNOSE_STATUS, null);
-
-        return _stammdatenStatusDiagnose;
-    }
-
     private transient StammdatenPersonalPath _fkDiagnoseSteller;
 
     /**
@@ -332,19 +345,6 @@ public class Diagnose extends TableImpl<DiagnoseRecord> {
             _fkDiagnoseSteller = new StammdatenPersonalPath(this, Keys.FK_DIAGNOSE_STELLER, null);
 
         return _fkDiagnoseSteller;
-    }
-
-    private transient StammdatenTypDiagnosePath _stammdatenTypDiagnose;
-
-    /**
-     * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammdaten_Typ_Diagnose</code> table.
-     */
-    public StammdatenTypDiagnosePath stammdatenTypDiagnose() {
-        if (_stammdatenTypDiagnose == null)
-            _stammdatenTypDiagnose = new StammdatenTypDiagnosePath(this, Keys.FK_DIAGNOSE_TYP, null);
-
-        return _stammdatenTypDiagnose;
     }
 
     @Override
