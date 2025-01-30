@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-<<<<<<< src/main/java/controller/overview/cases/CaseOverviewController.java
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
@@ -22,11 +21,9 @@ import model.db.jooq.tables.records.DiagnoseRecord;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
-=======
 import javafx.util.Callback;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.records.FallRecord;
->>>>>>> src/main/java/controller/overview/cases/CaseOverviewController.java
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
