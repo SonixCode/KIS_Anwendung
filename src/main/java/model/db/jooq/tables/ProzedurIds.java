@@ -6,11 +6,13 @@ package model.db.jooq.tables;
 
 import java.util.Collection;
 
+import model.db.jooq.Keys;
 import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.records.ProzedurIdsRecord;
 
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.Identity;
 import org.jooq.Name;
 import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
@@ -21,6 +23,7 @@ import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
+import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
@@ -67,6 +70,11 @@ public class ProzedurIds extends TableImpl<ProzedurIdsRecord> {
      */
     public final TableField<ProzedurIdsRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
+    /**
+     * The column <code>pmiw24ops_v02.Prozedur_IDs.ProzID_IDs</code>.
+     */
+    public final TableField<ProzedurIdsRecord, Integer> PROZID_IDS = createField(DSL.name("ProzID_IDs"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+
     private ProzedurIds(Name alias, Table<ProzedurIdsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -99,6 +107,16 @@ public class ProzedurIds extends TableImpl<ProzedurIdsRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public Identity<ProzedurIdsRecord, Integer> getIdentity() {
+        return (Identity<ProzedurIdsRecord, Integer>) super.getIdentity();
+    }
+
+    @Override
+    public UniqueKey<ProzedurIdsRecord> getPrimaryKey() {
+        return Keys.KEY_PROZEDUR_IDS_PRIMARY;
     }
 
     @Override

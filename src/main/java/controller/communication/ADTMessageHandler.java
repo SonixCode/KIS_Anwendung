@@ -410,11 +410,15 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         op.setErstellername(111111); // Erstellername ist KIS
         op.setOpBericht("Die Prozeduren von dieser OP wurden vom KIS durchgeführt.");
 
+        String procedureID = null;
+        String procedureKISID = null;
         for (int i = 0; i < adt.getPROCEDUREReps(); i++) { // Gehe alle Prozeduren durch
 
             // IDs aus der HL7-Nachricht auslesen
             String procedureCode = adt.getPROCEDURE(i).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
-            String procedureID = adt.getPROCEDURE(i).getPR1().getSetIDPR1().getValue();
+            procedureID = adt.getPROCEDURE(i).getPR1().getPr119_ProcedureIdentifier().getUniversalID().getValue();
+            procedureKISID = adt.getPROCEDURE(i).getPR1().getPr119_ProcedureIdentifier().getEntityIdentifier().getValue();
+
 
             ProzedurRecord procedure;
 
@@ -445,6 +449,13 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // Speichern oder Aktualisieren der Prozedur
             procedure.store();
+        }
+        // Neuen Eintrag in der Prozedur_IDs-Tabelle mit der KIS-ID erstellen
+        if (procedureKISID != null && procedureID != null) {
+            ProzedurIdsRecord prozedurIds = db.newRecord(ProzedurIds.PROZEDUR_IDS);
+            prozedurIds.setOpsProzedurId(Integer.valueOf(procedureID)); // OPS-ID
+            prozedurIds.setKisProzedurId(Integer.valueOf(procedureKISID)); // KIS-ID
+            prozedurIds.store();
         }
     }
 
