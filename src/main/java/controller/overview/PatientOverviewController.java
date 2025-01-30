@@ -103,8 +103,8 @@ public class PatientOverviewController {
     }
 
     /**
-     * get
-     * @return
+     * get the patID from the Pat record
+     * @return pat id
      */
     public List<Integer> getPatientIDs(){
         List<Integer> patientIds = patientList.stream()
@@ -114,11 +114,18 @@ public class PatientOverviewController {
         return patientIds;
     }
 
+    /**
+     * clear the tables
+     */
     public void clearTable(){
         caseOverviewController.fetchForPatient(0);
         caseOverviewController.clearTable();
     }
 
+    /**
+     * fetch the table with patients
+     * @param patients
+     */
     public void fetchAndSet(List<PatientRecord> patients){
         caseOverviewController.fetchForPatient(0);
         try{
@@ -131,8 +138,13 @@ public class PatientOverviewController {
             System.out.println("Error loading patients into Table.");
         }
     }
+
+    /**
+     * refresh the table after changes
+     * @param patID pat id of the selected Patient
+     */
     @FXML
-    public void updatePatientTable(Integer patID){ //TODO: in patientController hinzufügen
+    public void updatePatientTable(Integer patID){
         clearTable();
         fetchForPatient(null);
     }

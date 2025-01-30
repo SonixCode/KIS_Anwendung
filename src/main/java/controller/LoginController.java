@@ -27,6 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * log in controller for the log in window
+ */
 public class LoginController {
     private final CommunicationsController communicationsController;
     private DSLContext context;
@@ -60,13 +63,18 @@ public class LoginController {
         loginController = this;
     }
 
-
-    public List<StammdatenPersonalRecord> getPersonalData() {
+    /**
+     * get the personal ID from the data base
+     */
+    public void getPersonalData() {
         personalIDs = context.selectFrom(StammdatenPersonal.STAMMDATEN_PERSONAL)
                 .fetchInto(StammdatenPersonalRecord.class);
-        return personalIDs;
     }
 
+    /**
+     * get the current instance of the controller
+     * @return this
+     */
     public static LoginController getInstance() {
         return loginController;
     }
@@ -111,12 +119,10 @@ public class LoginController {
         }
     }
 
-
-    public String getUser(){
-        String username = usernameField.getText();
-        return username;
-    }
-
+    /**
+     * get the stage of the current running window
+     * @return stage
+     */
     public Stage getStage() {
         return stage;
     }
