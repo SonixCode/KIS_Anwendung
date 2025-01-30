@@ -204,7 +204,7 @@ public class DiagnosisController {
     }
 
     /*/**
-     * Loads status types into the statusTypeComboBox from the StammtabelleStatustyp table.
+     * Loads types into the statusTypeComboBox from the StammdatenTypDiagnose table.
      */
     private void loadDiagnosisTypes() {
         try {

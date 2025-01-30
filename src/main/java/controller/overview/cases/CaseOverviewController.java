@@ -50,6 +50,8 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private TableColumn<FallRecord, LocalDateTime> entlassung;
     @FXML
+    private TableColumn<FallRecord, String> statustyp;
+    @FXML
     private TableColumn<FallRecord, String> planung;
     @FXML
     private Button listDiagnosis;
@@ -86,8 +88,14 @@ public class CaseOverviewController implements Refreshable {
         };
     }
 
+    public FallRecord getSelectedCase(){
+        return selectedCaseTable;
+    }
 
-    //TODO: Statustypenspalte füllen
+    public void setSelectedCase(FallRecord selectedCase){
+        this.selectedCaseTable = selectedCase;
+        System.out.println("selectedCaseTable:" + selectedCaseTable);
+    }
 
     @FXML
     private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
@@ -121,31 +129,31 @@ public class CaseOverviewController implements Refreshable {
 
     private void handleRowSelection(FallRecord clickedFall) {
         opOverviewController.fetchForFall(clickedFall.getFallId());
-        System.out.println("Ausgewählter Fall: " + clickedFall.getFallId());
+        setSelectedCase(clickedFall);
     }
 
     public void fetchForPatient(int patientID){
         opOverviewController.fetchForFall(0);
         try {
             List<FallRecord> cases = context
-                    .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM, Fall.FALL.STORNIERT, Fall.FALL.PATIENTEN_ID)
+                    .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM, Fall.FALL.STORNIERT, Fall.FALL.PATIENTEN_ID, Fall.FALL.STATUSTYP)
                     .from(Fall.FALL)
                     .where(Fall.FALL.PATIENTEN_ID.eq(patientID))
                     .fetchInto(FallRecord.class);
             ObservableList<FallRecord> caseList = FXCollections.observableArrayList(cases);
-            System.out.println(caseList);
 
             fallId.setCellValueFactory(new PropertyValueFactory<>("fallId"));
             aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
             aufnahme.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
             entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
+            entlassung.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
             planung.setCellValueFactory(cellData -> {
                 int value = cellData.getValue().getStorniert();
                 System.out.println("Storniert: " + value);
                 String displayedValue = (value == 0) ? "planmäßig" : "storniert";
                 return new SimpleStringProperty(displayedValue);
             });
-            entlassung.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
+            statustyp.setCellValueFactory(new PropertyValueFactory<>("typ"));
             caseOPTable.setItems(caseList);
 
             System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
@@ -162,10 +170,9 @@ public class CaseOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateCaseTable(Integer patID){
-        caseOPTable.getItems().clear();
-        fetchForPatient(patID);
-        opOverviewController.updateOperationTable(caseOPTable.getSelectionModel().getSelectedItem().getFallId()); //TODO: beim stornieren des Patienten wird die OP Tabelle nicht aktualisiert - wichtig?
+    public void updateCaseTable(FallRecord selectedCase){
+        opOverviewController.updateOperationTable(selectedCase.getFallId()); //TODO: beim stornieren des Patienten wird die OP Tabelle nicht aktualisiert, aber die Daten korrekt in die OP Tabelle geladen
+        fetchForPatient(selectedCase.getPatientenId());
     }
 
     public void clearTable(){
@@ -273,7 +280,7 @@ public class CaseOverviewController implements Refreshable {
                     System.out.println("storniert: " + selectedCaseTable.getStorniert());
                     System.out.println("Cancel Case!");
 
-                    updateCaseTable(selectedCaseTable.getPatientenId());
+                    updateCaseTable(selectedCaseTable);
                 }
                 else{
                     JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);

@@ -48,10 +48,6 @@ public class PatientOverviewController {
         System.out.println("Initialize PatientOverviewController!");
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
-    @FXML
-    void OverviewPat() { //TODO: kann das weg?
-
-    }
 
     public void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
@@ -208,7 +204,10 @@ public class PatientOverviewController {
                     System.out.println("Cancel Case!");
 
                     updatePatientTable(selectedPatTable.getPatientenId());
-                    caseOverviewController.updateCaseTable(selectedPatTable.getPatientenId());
+                    FallRecord selectedCase = caseOverviewController.getSelectedCase();
+                    if (selectedCase != null) {
+                        caseOverviewController.updateCaseTable(selectedCase);
+                    }
                 }
                 else{
                     JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
@@ -218,24 +217,6 @@ public class PatientOverviewController {
 
         };
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     @FXML
     public void updatePatientTable(Integer patID){ //TODO: in patientController hinzufügen

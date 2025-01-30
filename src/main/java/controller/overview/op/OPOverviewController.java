@@ -139,7 +139,7 @@ public class OPOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateOperationTable(Integer fallID){ //TODO: simultane Updatefunktion für die anderen Tabellen, also case und das dann in den save button einfügen
+    public void updateOperationTable(Integer fallID){
         opTable.getItems().clear();
         fetchForFall(fallID);
     }
