@@ -228,8 +228,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         PV1 pv1 = adt.getPV1();
 
         // IDs aus der HL7-Nachricht auslesen
-        String visitNumber = pv1.getVisitNumber().getIDNumber().getValue(); // PV1-19
-        String alternateVisitID = pv1.getAlternateVisitID().getIDNumber().getValue(); // PV1-50
+        String visitNumber = pv1.getVisitNumber().getIDNumber().getValue(); // PV1-19 KIS-ID
+        String alternateVisitID = pv1.getAlternateVisitID().getIDNumber().getValue(); // PV1-50 OPS-ID
 
         FallRecord fall;
 
@@ -237,19 +237,25 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         if (visitNumber != null && alternateVisitID != null) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
             fall = context.fetchOne(Fall.FALL,
-                    Fall.FALL.FALL_ID.eq(Integer.valueOf(visitNumber)));
+                    Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
             if (fall == null) {
-                System.out.println("Error: Fall with ID " + visitNumber + " not found.");
+                System.out.println("Error: Fall with ID " + alternateVisitID + " not found.");
                 throw new IllegalArgumentException("Fall not found");
             }
 
-            System.out.println("Updating existing fall with ID: " + visitNumber);
+            System.out.println("Updating existing fall with ID: " + alternateVisitID);
         } else if (visitNumber != null) {
             // Nur eine ID vorhanden: Neuer Fall
-            System.out.println("Creating a new fall with ID: " + visitNumber);
+            System.out.println("Creating a new fall");
             fall = db.newRecord(Fall.FALL);
-            fall.setFallId(Integer.valueOf(visitNumber));
+
+            //new entry for case_IDs
+            FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
+            caseIDs.setOpsFallId(fall.getFallId());
+            caseIDs.setKisFallId(Integer.valueOf(visitNumber));
+            caseIDs.store();
+
         } else {
             // Keine gültige ID -> Fehler werfen
             throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
