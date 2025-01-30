@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @SuppressWarnings("unused")
-public class DiagnosisController implements Refreshable /*, EditController<POJO>*/{
+public class DiagnosisController /*, EditController<POJO>*/{
 	@FXML
 	private TableView<DiagnoseRecord> diagnosisTable;
 
@@ -60,6 +60,10 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		this.fall_Id = fall_Id;
 	}
 
+	/**
+	 * create new Diagnosis record
+	 * @param event
+	 */
 	@FXML
 	private void createDiagnosis(ActionEvent event){ //TODO: change name to edite
 		System.out.println("edite Diagnosis!");
@@ -77,10 +81,6 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		}
 	}
 
-	@Override
-	public void fetchAndSetAll() {
-		// TODO: fetch contents from db and set in UI
-	}
 	@FXML
 	private void initialize() {
 		System.out.println("Initialize Diagnosis-Tab!");

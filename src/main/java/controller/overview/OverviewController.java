@@ -19,12 +19,10 @@ import java.util.List;
 @SuppressWarnings("unused")
 public class OverviewController{
     private final PatientOverviewController patientOverviewController;
-    private final CaseOverviewController caseOverviewController;
     private final OPOverviewController opOverviewController;
 
     public OverviewController(PatientOverviewController patientOverviewController, CaseOverviewController caseOverviewController, OPOverviewController opOverviewController, DSLContext context) {
         this.patientOverviewController = patientOverviewController;
-        this.caseOverviewController = caseOverviewController;
         this.opOverviewController = opOverviewController;
         this.context = context;
     }
@@ -55,6 +53,9 @@ public class OverviewController{
         filterOptions();
     }
 
+    /**
+     * clear the DBComboVox
+     */
     @FXML
     private void clearSelection() {
         selectStation.setValue(null);
@@ -65,6 +66,9 @@ public class OverviewController{
         System.out.println("Reset combo-box selection and filter.");
     }
 
+    /**
+     * get selected station
+     */
     private void stationSelection(){
         selectStation.setOnAction(event -> { //TODO: Fehlermeldung bei selectedSTation = null nach Filterzurücksetzen beheben
             patientOverviewController.clearTable();
@@ -80,6 +84,9 @@ public class OverviewController{
         });
     }
 
+    /**
+     * filter option in the overview Tab
+     */
     private void filterOptions(){
         List<Integer> patientIds = patientOverviewController.getPatientIDs();
         LocalDateTime now = LocalDateTime.now();
@@ -152,6 +159,9 @@ public class OverviewController{
 
     }
 
+    /**
+     * load the Station comboBox with data from the database
+     */
     private void loadStations() {
         try {
             selectStation.setText(station -> station.getStation() + ": " + station.getBezeichnung());
@@ -170,6 +180,10 @@ public class OverviewController{
         }
     }
 
+    /**
+     * update the op overview
+     * @param fallID  fitch for the given case id
+     */
     //@Override
     public void fetchAndSetAll(int fallID) {
         patientOverviewController.fetchForPatient(null);

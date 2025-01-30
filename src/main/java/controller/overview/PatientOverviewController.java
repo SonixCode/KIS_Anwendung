@@ -45,11 +45,11 @@ public class PatientOverviewController {
         System.out.println("Initialize PatientOverviewController!");
         opListPatients.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
-    @FXML
-    void OverviewPat() {
 
-    }
-
+    /**
+     * handle the selected rows in the patient tabke in the overview Tab
+     * @param clickedPatient clicked row
+     */
     public void handleRowSelection(PatientRecord clickedPatient) {
         caseOverviewController.fetchForPatient(clickedPatient.getPatientenId());
         System.out.println("Ausgewählter Patient: " + clickedPatient.getVorname() + " " + clickedPatient.getNachname());
@@ -57,7 +57,10 @@ public class PatientOverviewController {
     }
 
 
-
+    /**
+     * fetch  the table with the patient record
+     * @param station
+     */
     public void fetchForPatient(String station) {
         List<PatientRecord> patients;
         opListPatients.getItems().clear();
@@ -99,6 +102,10 @@ public class PatientOverviewController {
         }
     }
 
+    /**
+     * get
+     * @return
+     */
     public List<Integer> getPatientIDs(){
         List<Integer> patientIds = patientList.stream()
                 .map(PatientRecord::getPatientenId)

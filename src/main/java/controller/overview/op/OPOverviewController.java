@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 @SuppressWarnings("unused")
-public class OPOverviewController implements Refreshable {
+public class OPOverviewController  {
     @FXML
     public Button op_cancel;
     @FXML
@@ -47,7 +47,6 @@ public class OPOverviewController implements Refreshable {
     private TableColumn<OperationRecord, LocalDateTime> vorbereitungsbeginn;
     @FXML
     private TableColumn<OperationRecord, LocalDateTime> opEnde;
-
     @FXML
     private TableColumn<OperationRecord, String> planung;
 
@@ -76,8 +75,6 @@ public class OPOverviewController implements Refreshable {
             }
         };
     }
-
-
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
         System.out.println("New Procedure Window!");
@@ -92,7 +89,6 @@ public class OPOverviewController implements Refreshable {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
 
     @FXML
@@ -214,10 +210,5 @@ public class OPOverviewController implements Refreshable {
             System.out.println("Error parsing patient ID from ComboBox selection.");
             e.printStackTrace();
         }
-    }
-
-    @Override
-    public void fetchAndSetAll() {
-
     }
 }

@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.Map;
 
 @SuppressWarnings({"unused", "Convert2MethodRef"})
-public class CaseOverviewController implements Refreshable {
-    private OPOverviewController opOverviewController;
-    private DSLContext context;
+public class CaseOverviewController{
+    private final OPOverviewController opOverviewController;
+    private final DSLContext context;
     private Parent root;
 
     @FXML
@@ -42,6 +42,13 @@ public class CaseOverviewController implements Refreshable {
     private Button listDiagnosis;
     Integer fall_Id;
 
+
+
+    /**
+     * Constructor for CaseOverviewController.
+     * @param opOverviewController the controller handling operation overview
+     * @param context the database context for queries
+     */
     public CaseOverviewController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
         this.context = context;
@@ -55,6 +62,11 @@ public class CaseOverviewController implements Refreshable {
         caseOPTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
     }
 
+    /**
+     * Creates a cell factory for formatting LocalDateTime columns.
+     * @param pattern the date format pattern
+     * @return a callback for TableColumn cell formatting
+     */
     private Callback<TableColumn<FallRecord, LocalDateTime>, TableCell<FallRecord, LocalDateTime>> createDateTimeCellFactory(String pattern) {
         return column -> new TableCell<>() {
             private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
@@ -71,9 +83,10 @@ public class CaseOverviewController implements Refreshable {
         };
     }
 
-
-    //TODO: Statustypenspalte füllen
-
+    /**
+     * Opens a window displaying diagnoses for the selected case.
+     * @param actionEvent the triggering event
+     */
     @FXML
     private void createAndShowDiagnosisWindow(ActionEvent actionEvent) {
         System.out.println("Opening Diagnosis Window...");
@@ -103,12 +116,19 @@ public class CaseOverviewController implements Refreshable {
         }
     }
 
-
+    /**
+     * Handles the selection of a row in the table.
+     * @param clickedFall the selected case record
+     */
     private void handleRowSelection(FallRecord clickedFall) {
         opOverviewController.fetchForFall(clickedFall.getFallId());
         System.out.println("Ausgewählter Fall: " + clickedFall.getFallId());
     }
 
+    /**
+     * Fetches cases for a given patient ID and populates the table.
+     * @param patientID the ID of the patient
+     */
     public void fetchForPatient(int patientID){
         opOverviewController.fetchForFall(0);
         try {
@@ -140,21 +160,26 @@ public class CaseOverviewController implements Refreshable {
             }
         });
     }
-
+    /**
+     * Updates the case table for a given patient ID.
+     * @param patID the patient ID
+     */
     @FXML
     public void updateCaseTable(Integer patID){ //TODO: in caseController hinzufügen
         caseOPTable.getItems().clear();
         fetchForPatient(patID);
     }
-
+    /**
+     * Clears the case table.
+     */
     public void clearTable(){
         opOverviewController.fetchForFall(0);
     }
 
-    @Override
-    public void fetchAndSetAll() {
 
-    }
+    /**
+     * edite the case
+     */
     @FXML
     void EditeCase() {
         System.out.println("Editing Fall/OP Window!");
@@ -168,10 +193,6 @@ public class CaseOverviewController implements Refreshable {
                     .from(Fall.FALL)
                     .where(Fall.FALL.FALL_ID.eq(caseId))
                     .fetchInto(FallRecord.class);
-            if (selectedCaseTable == null) {
-                System.out.println("No patient selected!");
-                return;
-            }
             FallRecord selectedCase = cases.get(0);
             System.out.println("Clicked Fall to edit: " + selectedCase);
 

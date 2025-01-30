@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @SuppressWarnings("unused")
-public class ProcedureOverviewController implements Refreshable /*, EditController<POJO>*/ {
+public class ProcedureOverviewController /*, EditController<POJO>*/ {
 	private DSLContext context;
 	private int opID;
 	private ProzedurRecord selectedProcedure;
@@ -168,7 +168,5 @@ public class ProcedureOverviewController implements Refreshable /*, EditControll
 		};
 	}
 
-	@Override
-	public void fetchAndSetAll() {
-	}
+
 }

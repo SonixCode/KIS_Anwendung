@@ -47,8 +47,11 @@ public class DICOMViewerController {
         setupTreeViewListener();
     }
 
+    /**
+     * this Method load the DICOM Tree Items of the selected Patient
+     */
     @FXML
-    private void loadDicomData(ActionEvent event) {
+    private void loadDicomData() {
         PatientRecord selectedPatient = patComboBox.getSelectionModel().getSelectedItem();
         if (selectedPatient == null) {
             System.out.println("No patient selected.");
@@ -180,6 +183,9 @@ public class DICOMViewerController {
         }).start();
     }
 
+    /**
+     * load the comboBox with the Pat from the Database
+     */
     public void loadPatients() {
         try {
             patComboBox.setText(patient -> patient.getPatientenId()+ ": " +  patient.getVorname() + " " + patient.getNachname());
