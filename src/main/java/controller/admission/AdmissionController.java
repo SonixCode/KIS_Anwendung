@@ -42,37 +42,46 @@ public class AdmissionController {
 
     private OverviewController overviewController;
 
+    /**
+     * Constructor for AdmissionController.
+     * @param overviewController the overview controller for managing overview operations
+     * @param context the database context for performing database operations
+     */
     public AdmissionController(OverviewController overviewController, DSLContext context) {
         this.overviewController = overviewController;
         this.context = context;
         patient = new PatientRecord();
     }
-
+    /**
+     * Loads patients from the database and populates the ComboBox.
+     */
     public void loadPatients() {
-		try {
+        try {
             selectPatient.setText(patient -> patient.getPatientenId()+ ": " +  patient.getVorname() + " " + patient.getNachname());
 
-			// Fetch patients from the database
-			List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
+            // Fetch patients from the database
+            List<PatientRecord> patients = context.selectFrom(Patient.PATIENT).fetchInto(PatientRecord.class);
 
-			// Create an ObservableList to store full names
-			ObservableList<PatientRecord> patientNames = FXCollections.observableArrayList(patients);
+            // Create an ObservableList to store full names
+            ObservableList<PatientRecord> patientNames = FXCollections.observableArrayList(patients);
 
-			//Set the items in the ComboBox
-			selectPatient.setItems(patientNames);
-			System.out.println("Patients loaded into ComboBox.");
-		} catch (Exception e) {
-			e.printStackTrace();
-			System.out.println("Error loading patients into ComboBox.");
-		}
-	}
+            //Set the items in the ComboBox
+            selectPatient.setItems(patientNames);
+            System.out.println("Patients loaded into ComboBox.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading patients into ComboBox.");
+        }
+    }
     @FXML
     private void initialize() {
         System.out.println("Initialize Admission-Tab!");
         loadPatients();
     }
 
-
+    /**
+     * Creates a new case for the selected patient.
+     */
     @FXML
     private void createCase() {
         System.out.println("Opening Fall/OP Window!");
@@ -124,7 +133,7 @@ public class AdmissionController {
     @FXML
     void createOP() {
         System.out.println("Editing operation...");
-          patient = selectPatient.getSelectionModel().getSelectedItem();
+        patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             if (patient == null) {
                 System.out.println("No patient selected!");
@@ -157,7 +166,7 @@ public class AdmissionController {
         patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             // Get the selected patient from the ComboBox
-           if (patient == null) {
+            if (patient == null) {
                 System.out.println("No patient selected!");
                 return;
             }

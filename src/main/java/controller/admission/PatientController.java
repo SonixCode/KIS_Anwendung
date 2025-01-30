@@ -86,13 +86,22 @@ public class PatientController {
     private final DSLContext context;
 
 
-
-
+    /**
+     * Constructor for editing patient´s data
+     * @param patientId pat id
+     * @param admissionController instance of admissionController to reload the window after changes
+     * @param context same connection
+     */
     public PatientController(int patientId, AdmissionController admissionController, DSLContext context) {
         this.patientId = patientId;
         this.admissionController = admissionController;
         this.context = context;
     }
+
+    /**
+     * to pass the connection after the log in window
+     * @param context same connection
+     */
     public PatientController(DSLContext context) {
         this.context = context;
     }
@@ -119,7 +128,10 @@ public class PatientController {
             loadErstellung();
         }
     }
-
+    /**
+     * temporary remove a row from the grid
+     * @param rowIndex index of the row in the grid
+     */
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -133,7 +145,9 @@ public class PatientController {
             }
         }
     }
-
+    /**
+     * save the current time of creation
+     */
     private void loadErstellung() {
         creatorName.setText(Integer.toString(userID));
         creationDate.setText(
@@ -141,6 +155,10 @@ public class PatientController {
         );
 
     }
+
+    /**
+     * load the pat id of the newly created patient
+     */
 
     private void loadNextPatientID() {
         try {
@@ -162,12 +180,7 @@ public class PatientController {
     }
 
     /**
-     * if you click in the button "Patientenanliegen" you can type the Data for the patient which is then been extacted and
-     * saved in the String below
-     * Careful the data should match the format of what is defined in the Database !!
-     * Since we also have more attributes in our data than we can add in the GUI like "Erstellername" , we also need to add that as
-     * a variable. Otherwise, we get an error since we defined this values to not be null. Use a static values fpr those data
-     * we will adjust it to be dynamic later
+     * create a new patient record
      */
     @FXML
     private void createPatient() {
@@ -280,6 +293,10 @@ public class PatientController {
             System.out.println("Error loading patient details.");
         }
     }
+
+    /**
+     *  save the changes made after editing
+     */
     @FXML
     private void savePatientChanges() {
         System.out.println("Saving patient changes...");

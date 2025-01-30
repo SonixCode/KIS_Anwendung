@@ -143,6 +143,11 @@ public class DiagnosisController {
         }
     }
 
+    /**
+     * temporary remove a row from the grid
+     * @param rowIndex index of the row in the grid
+     */
+
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -189,6 +194,10 @@ public class DiagnosisController {
             System.out.println("Error loading diagnosis details for Diagnose ID: " + diagnoseId);
         }
     }
+
+    /**
+     * load the next Diagnosis id in case of creating a new one
+     */
     private void loadNextDiagnosisID () {
         try {
             Integer maxDiagnosisId = context.select(max(Diagnose.DIAGNOSE.DIAGNOSE_ID))
@@ -204,29 +213,6 @@ public class DiagnosisController {
             System.out.println("Failed to load next Diagnosis_ID.");
         }
     }
-
-    /*/**
-     * Loads status types into the statusTypeComboBox from the StammtabelleStatustyp table.
-     */
-    /*private void loadStatusTypes() {
-        try {
-
-            List<String> statusTypes = context
-                    .select(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSART)
-                    .from(model.db.jooq.tables.StammtabelleStatustyp.STAMMTABELLE_STATUSTYP)
-                    .fetchInto(String.class);
-
-
-            ObservableList<String> observableStatusTypes = FXCollections.observableArrayList(statusTypes);
-            statusTypeComboBox.setItems(observableStatusTypes);
-
-            System.out.println("StatusTypes loaded into ComboBox.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to load StatusTypes into ComboBox.");
-        }
-    }*/
-
     /**
      * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
      *
@@ -250,6 +236,7 @@ public class DiagnosisController {
             System.out.println("Failed to load PERSONAL_IDs into ComboBox.");
         }
     }
+
     /**
      * Loads case IDs for the specified patient ID into caseIDComboBox.
      * Adds a listener to populate operation IDs based on the selected case ID.
@@ -282,6 +269,11 @@ public class DiagnosisController {
             System.out.println("Failed to load Case IDs for Patient ID: " + patientId);
         }
     }
+
+    /**
+     * load the case and op ID given the patient id
+     * @param patientId selected patient
+     */
 
     private void loadPatCaseAndOpIDs(int patientId) {
         try {
@@ -357,6 +349,7 @@ public class DiagnosisController {
             System.out.println("Failed to load diagnosis issuer IDs.");
         }
     }
+
     /**
      * Loads ICD10 codes into the icd10CodeComboBox from the StammdatenIcd10Katalog table.
      */
@@ -379,6 +372,9 @@ public class DiagnosisController {
         }
     }
 
+    /**
+     * save the current time of creation
+     */
     private void loadErstellung() {
         creatorNameLabel.setText(Integer.toString(userID));
         creationDate.setText(
@@ -387,6 +383,9 @@ public class DiagnosisController {
         System.out.println("load loadErstellung OPController");
     }
 
+    /**
+     * load the time of change on case of editing
+     */
     private void loadAenderung() {
         changeUser.setText(Integer.toString(userID));
         changeDate.setText(

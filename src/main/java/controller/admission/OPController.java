@@ -91,10 +91,23 @@ public class OPController /*implements EditController<POJO>*/ {
     private AdmissionController admissionController;
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /**
+     *
+     * @param opOverviewController instance of the overviewController to upade the table after making changes
+     * @param context  pass the same connection
+     */
     public OPController(OPOverviewController opOverviewController, DSLContext context) {
         this.opOverviewController = opOverviewController;
         this.context = context;
     }
+
+    /**
+     * pass the op id and the pat id to preform editing
+     * @param opOverviewController overview instance to update the tables after changing
+     * @param operationID op id o
+     * @param patID selected pat id
+     * @param context same connection
+     */
 
     public OPController(OPOverviewController opOverviewController, Integer operationID, Integer patID, DSLContext context) {
         this.opOverviewController = opOverviewController;
@@ -102,6 +115,13 @@ public class OPController /*implements EditController<POJO>*/ {
         this.operationID = operationID;
         this.patID = patID;
     }
+
+    /**
+     * This constructor is for creating a new op for the patient
+     * @param admissionController  pass the current instance of the controller to update after changes
+     * @param patID selected pat
+     * @param context same connection passed
+     */
     public OPController(AdmissionController admissionController, Integer patID, DSLContext context) {
         this.admissionController = admissionController;
         this.context = context;
@@ -111,10 +131,10 @@ public class OPController /*implements EditController<POJO>*/ {
 
 
     /**
-    Open connection to the Database
+     Open connection to the Database
      */
     @FXML
-	public void initialize() {
+    public void initialize() {
         if (patID != null){
             if (operationID != null){
                 loadAenderung();
@@ -142,9 +162,11 @@ public class OPController /*implements EditController<POJO>*/ {
             loadOpSaal();
             loadErstellung();
         }
-
-
-	}
+    }
+    /**
+     * temporary remove a row from the grid
+     * @param rowIndex index of the row in the grid
+     */
 
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
@@ -159,6 +181,11 @@ public class OPController /*implements EditController<POJO>*/ {
             }
         }
     }
+
+    /**
+     * load the op details of the given op id
+     * @param opId given op id
+     */
 
     private void loadOpDetails (int opId) {
         try {
@@ -197,7 +224,9 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
-
+    /**
+     * load the new id for the new created op
+     */
     private void loadNextOPID() {
         try {
             Integer maxOPId = context.select(max(Operation.OPERATION.OP_ID))
@@ -214,6 +243,10 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
+    /**
+     * load the cases given the patID
+     * @param patId pat which the cases are required fpr
+     */
     private void loadPatFallIDs(int patId) {
         try {
             // Fetch cases for the given Patient ID (patID) from the database
@@ -276,6 +309,9 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
+    /**
+     * load the opSaal comboBox with the data from the  Stamm table
+     */
     private void loadOpSaal() {
         try {
             List<Integer> opSaalList = context.select(StammdatenOpSaal.STAMMDATEN_OP_SAAL.OP_SAAL_ID).from(StammdatenOpSaal.STAMMDATEN_OP_SAAL).fetchInto(Integer.class);
@@ -289,7 +325,9 @@ public class OPController /*implements EditController<POJO>*/ {
         }
     }
 
-
+    /**
+     * save the current time of creation
+     */
     private void loadErstellung() {
         creationName.setText(Integer.toString(userID));
         creationDate.setText(
@@ -298,6 +336,9 @@ public class OPController /*implements EditController<POJO>*/ {
         System.out.println("loadErstellung OPController");
     }
 
+    /**
+     * load the time of change on case of editing
+     */
     private void loadAenderung() {
         changeUser.setText(Integer.toString(userID));
         changeDate.setText(
@@ -306,7 +347,7 @@ public class OPController /*implements EditController<POJO>*/ {
     }
 
     /**
-    Method to create a new OP
+     Method to create a new OP
      */
     @FXML
     public void saveOpDetails() {
@@ -314,8 +355,8 @@ public class OPController /*implements EditController<POJO>*/ {
         OperationRecord operationRecord;
         if (operationID != null) {
             operationRecord = context.selectFrom(Operation.OPERATION)
-                         .where(Operation.OPERATION.OP_ID.eq(operationID))
-                         .fetchOne();
+                    .where(Operation.OPERATION.OP_ID.eq(operationID))
+                    .fetchOne();
         } else {
             operationRecord = context.newRecord(Operation.OPERATION);
         }

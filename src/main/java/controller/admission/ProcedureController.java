@@ -13,7 +13,6 @@ import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import util.DBComboBox;
 import util.DateTimeSelector;
-
 import javax.swing.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -65,20 +64,31 @@ public class ProcedureController {
     private Integer procedureID;
     private List<ProzedurRecord> procedures;
     private ProcedureOverviewController procedureOverviewController;
-    private StammdatenPersonalRecord personal;
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      Open connection to the Database
      */
     public ProcedureController(DSLContext context){
-         this.context = context;
-     }
+        this.context = context;
+    }
 
+    /**
+     * constructor to create a new Procedure
+     * @param patID
+     * @param context
+     */
     public ProcedureController(Integer patID, DSLContext context){
         this.context = context;
         this.patID = patID;
     }
+
+    /**'
+     * constructor to edit Procedure
+     * @param procedureOverviewController to update after editing
+     * @param context same connection
+     * @param procedureID  id of the procedure to edite
+     */
     public ProcedureController(ProcedureOverviewController procedureOverviewController, DSLContext context, Integer procedureID){
         this.context = context;
         this.procedureID = procedureID;
@@ -101,18 +111,18 @@ public class ProcedureController {
             setValues();
         }
         else if (patID != null){                              //new for patient X
-                removeRow(8);
-                removeRow(8);
-                loadNextProzedurID();
-                loadPatCaseAndOpIDs(patID);
-                loadOpsCodes();
-                loadDurchgefuehrtVon();
-                loadErstellung();
+            removeRow(8);
+            removeRow(8);
+            loadNextProcedureID();
+            loadPatCaseAndOpIDs(patID);
+            loadOpsCodes();
+            loadDurchgefuehrtVon();
+            loadErstellung();
         }
         else{
             removeRow(8);                           //new TODO:needed?
             removeRow(8);
-            loadNextProzedurID();
+            loadNextProcedureID();
             loadCaseAndOpIDs();
             loadOpsCodes();
             loadDurchgefuehrtVon();
@@ -122,7 +132,10 @@ public class ProcedureController {
     }
 
 
-
+    /**
+     * temporary remove a row from the grid
+     * @param rowIndex index of the row in the grid
+     */
     public void removeRow(int rowIndex) {
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -137,7 +150,10 @@ public class ProcedureController {
         }
     }
 
-    private void loadNextProzedurID() {
+    /**
+     * load the id of the newly created Procedure
+     */
+    private void loadNextProcedureID() {
         try {
 
             Integer maxProzedurId = context.select(max(Prozedur.PROZEDUR.PROZEDUR_ID))
@@ -156,6 +172,9 @@ public class ProcedureController {
         }
     }
 
+    /**
+     * load the data for editing the procedure
+     */
     private void loadDataForEditing(){
         procedures = context.selectFrom(Prozedur.PROZEDUR)
                 .where(Prozedur.PROZEDUR.PROZEDUR_ID.eq(procedureID))
@@ -178,6 +197,9 @@ public class ProcedureController {
         loadPatCaseAndOpIDs(patID);
     }
 
+    /**
+     * load the case and op id comboBox
+     */
     private void loadCaseAndOpIDs() {
         try {
             caseIdComboBox.getItems().clear();
@@ -205,6 +227,10 @@ public class ProcedureController {
         }
     }
 
+    /**
+     * load the pat and case id given a patID
+     * @param patID given patID
+     */
     private void loadPatCaseAndOpIDs(int patID) {
         try {
             caseIdComboBox.getItems().clear();
@@ -310,7 +336,9 @@ public class ProcedureController {
         );
     }
 
-
+    /**
+     * load the time of change on case of editing
+     */
     private void loadAenderung() {
         prozedurNutzer.setText(Integer.toString(userID));
         modificationDate.setText(
@@ -318,6 +346,9 @@ public class ProcedureController {
         );
     }
 
+    /**
+     * Sets values in the procedure form based on the selected procedure.
+     */
     private void setValues(){
         prozedurId.setText(String.valueOf(procedureID));
         caseIdComboBox.setValue(caseID);
@@ -332,6 +363,10 @@ public class ProcedureController {
         prozedurErstellername.setText(procedures.get(0).getErstellername().toString());
     }
 
+    /**
+     * Sets the executor of the procedure based on the given personal ID.
+     * @param personalID the ID of the staff member who performed the procedure
+     */
     private void setValueDurchgefuehrtVon(Integer personalID) {
         durchgefuehrtVon.setText(personal -> personal.getPersonalId()+ ": " +  personal.getVorname() + " " + personal.getNachname());
         List<StammdatenPersonalRecord> personal  = context
@@ -344,7 +379,9 @@ public class ProcedureController {
     }
 
 
-
+    /**
+     * save the changes after editing
+     */
     @FXML
     public void saveProcedureDetails() {
         System.out.println("Creating procedure...");
@@ -383,7 +420,6 @@ public class ProcedureController {
                 JOptionPane.showMessageDialog(null, "Es ist keine OP-ID ausgewählt! Wenn keine vorhanden ist, muss eine Operation angelegt werden!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
 
             }
-
 
         } catch (Exception e) {
             e.printStackTrace();
