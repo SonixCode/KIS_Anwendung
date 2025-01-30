@@ -243,6 +243,75 @@ public class CommunicationsController {
     }
 
     /**
+     * Retrieve the ids for a patient from the IDs-table in the database
+     * @param patientID the patient we want to retrieve the IDs for
+     * @return the ID-Record for the given patient
+     */
+    private IdsRecord getIdsDataFromDatabase(int patientID) {
+        try {
+            return context.selectFrom(Ids.IDS).where(Ids.IDS.OPS_PAT_ID.eq(patientID)).fetchAny();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching IDs data.");
+            return null;
+        }
+    }
+    /**
+     * Retrieve the ids for our case-ID from the fallIds-table in the database
+     */
+    private FallIdsRecord getFallIds(int fallID) {
+        try {
+            FallIdsRecord record = context.selectFrom(FallIds.FALL_IDS).where(FallIds.FALL_IDS.OPS_FALL_ID.eq(fallID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in FallIDs for this case ID");
+            }
+            return record;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching fallIDs data.");
+            return null;
+        }
+    }
+
+    /**
+     * Retrieve the IDs for our diagnosis-id from the diagnoseIds-table in the database
+     * @param diagnoseID the diagnosis we want to retrieve the IDs for
+     * @return the diagnoseID-Record
+     */
+    private DiagnoseIdsRecord getDiagnoseIds(int diagnoseID) {
+        try {
+            DiagnoseIdsRecord record = context.selectFrom(DiagnoseIds.DIAGNOSE_IDS).where(DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(diagnoseID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in DiagnoseIDs for this diagnosis ID");
+            }
+            return record;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching diagnosisIDs data.");
+            return null;
+        }
+    }
+
+    /**
+     * Retrieve the IDs for our procedure-Id from the procedureIDs-table in the database
+     * @param procedureID
+     * @return
+     */
+    private ProzedurIdsRecord getProcedureIds(int procedureID) {
+        try {
+            ProzedurIdsRecord record = context.selectFrom(ProzedurIds.PROZEDUR_IDS).where(ProzedurIds.PROZEDUR_IDS.OPS_PROZEDUR_ID.eq(procedureID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in ProzedurIDs for this procedure ID");
+            }
+            return record;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching procedurIDs data.");
+            return null;
+        }
+    }
+
+    /**
      * Retrieve diagnose-data from the database.
      */
     private List<DiagnoseRecord> getDiagnosenFromDatabase(int patientId) {
@@ -374,7 +443,14 @@ public class CommunicationsController {
 
         //PID
         PID pid = bar.getPID();
-        pid.getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
+
+        pid.getPatientID().getIDNumber().setValue(String.valueOf(patient.getPatientenId())); //OPS-ID (PID.2.1 - Id Number)
+        IdsRecord idsRecord = getIdsDataFromDatabase(patient.getPatientenId()); //KIS-ID (PID.4.1 - Id Number)
+        if(idsRecord != null) {
+            int kisID = idsRecord.getKisPatId();
+            pid.getAlternatePatientIDPID(0).getIDNumber().setValue(String.valueOf(kisID));
+        }
+
         pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
         pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
 
@@ -407,16 +483,27 @@ public class CommunicationsController {
         evn.getRecordedDateTime().setValue(recordedDateTime);
 
         //VISIT
-        //TODO: make Statustyp dynamic
-        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
-        pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
-        //PV1.44/PV1.45 for Admit date and Discharge Date
+        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
         //if there are several cases for one patient: send the latest case
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
+        //set statustyp for the case
+        pv1.getPatientClass().setValue(fallRecord.getStatustyp());
+
+
+        int caseID = fallRecord.getFallId();
+        pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(caseID)); //OPS-ID in pv1.19-Visit Number
+        FallIdsRecord fallIdRecord = getFallIds(fallRecord.getFallId()); //KIS-ID in alternate Visit ID
+        if(fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
+            int kisID = fallIdRecord.getKisFallId();
+            pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(kisID));
+        }
+
+        //send admit date of the case
         if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
             String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             pv1.getAdmitDateTime().setValue(admitDate);
         }
+        //send discharge date of case
         if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) {
             String dischargeDate = fallRecord.getEntlassungsdatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             pv1.getDischargeDateTime().setValue(dischargeDate);
@@ -437,6 +524,12 @@ public class CommunicationsController {
                     dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
                     dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
                 }
+                dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
+                DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
+                if(diagID != null) {
+                    int diagIDKIS = diagID.getKisDiagId();
+                    dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagIDKIS)); //KIS-ID (DG1.20.3 - Universal Id)
+                }
             }
         }
 
@@ -450,6 +543,12 @@ public class CommunicationsController {
                 pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode()); //set Procedure-Code (OPS-Code)
                 String prozedurDatum = prozedur.getProzedurDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
                 pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
+                pr1.getPr119_ProcedureIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
+                ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
+                if(prID != null) {
+                    int prIDKIS = prID.getKisProzedurId();
+                    pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prIDKIS));//KIS-ID(PR1.19.3 - Universal Id)
+                }
             }
         }
         return bar;

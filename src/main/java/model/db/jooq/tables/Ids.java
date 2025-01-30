@@ -16,6 +16,7 @@ import model.db.jooq.tables.records.IdsRecord;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
+import org.jooq.Identity;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -29,6 +30,7 @@ import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
+import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
@@ -74,6 +76,11 @@ public class Ids extends TableImpl<IdsRecord> {
      * The column <code>pmiw24ops_v02.IDs.Storniert</code>.
      */
     public final TableField<IdsRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
+
+    /**
+     * The column <code>pmiw24ops_v02.IDs.IDs_ID</code>.
+     */
+    public final TableField<IdsRecord, Integer> IDS_ID = createField(DSL.name("IDs_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     private Ids(Name alias, Table<IdsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -140,6 +147,16 @@ public class Ids extends TableImpl<IdsRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public Identity<IdsRecord, Integer> getIdentity() {
+        return (Identity<IdsRecord, Integer>) super.getIdentity();
+    }
+
+    @Override
+    public UniqueKey<IdsRecord> getPrimaryKey() {
+        return Keys.KEY_IDS_PRIMARY;
     }
 
     @Override

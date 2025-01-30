@@ -8,6 +8,8 @@ import ca.uhn.hl7v2.protocol.ReceivingApplication;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.Prozedur;
+import com.sun.jdi.IntegerValue;
+import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
 import org.jooq.DSLContext;
 import org.jooq.exception.IOException;
@@ -63,7 +65,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Extract patient and admission details
             PatientRecord patient = processPatient(adtMessage);
             FallRecord fall = processFall(adtMessage, patient);
-            handleDiagnoses(adtMessage, fall);
 
             //Check if procedures are included in the message
             if (adtMessage.getPROCEDUREReps() > 0) {
@@ -71,15 +72,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             } else {
                 System.out.println("No procedures found in the message");
             }
-            //else {
-                // Optionally, log that no procedures were found
-                //System.out.println("No procedures found in the message. Skipping procedure handling.");
-            //}
 
-            // Process diagnoses and procedures
-            //handleDiagnoses(adtMessage, fall);
-            //handleProcedures(adtMessage, prozedurRecord);
-            // Process diagnoses
+            //check if diagnoses are included in the message
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
             } else {
@@ -147,29 +141,28 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-        //extract name and birthdate from the message to check if the patient already exists in our database
-        String firstName = adt.getPID().getPatientName(0).getGivenName().getValue(); //TODO what happens when no name or birthdate is sent in message?
-        String lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
-        String birthDate = adt.getPID().getDateTimeOfBirth().getValue();
 
-        PatientRecord patient = db.fetchOne(
-                model.db.jooq.tables.Patient.PATIENT,
-                Patient.PATIENT.VORNAME.eq(firstName)
-                        .and(Patient.PATIENT.NACHNAME.eq(lastName))
-                        .and(Patient.PATIENT.GEBURTSDATUM.eq(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd"))))
-        );
-        if (patient == null) {
-            // Create a new patient record if it doesn't exist
-            patient = db.newRecord(model.db.jooq.tables.Patient.PATIENT);
+        if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
+            String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
+            PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
             mapPatientData(adt, patient);
             patient.store();
-        } else {
-            // Update existing patient record
-            mapPatientData(adt, patient);
-            patient.update();
+            return patient;
         }
-
-        return patient;
+        else {
+            //create a new patient
+            PatientRecord patient = db.newRecord(Patient.PATIENT);
+            mapPatientData(adt, patient);
+            patient.store();
+            //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+            String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
+            String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
+            IdsRecord patIDs = db.newRecord(Ids.IDS);
+            patIDs.setOpsPatId(Integer.valueOf(patOPSID));
+            patIDs.setKisPatId(Integer.valueOf(patKISID));
+            patIDs.store();
+            return patient;
+        }
     }
 
     /**
@@ -228,6 +221,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed FallRecord object.
      */
 
+
     private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
 
         // Zugriff auf PV1-Segment der HL7-Nachricht
@@ -260,20 +254,11 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Keine gültige ID -> Fehler werfen
             throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
         }
-
-        // Daten aus der HL7-Nachricht in den Fall mappen
         mapFallData(adt, fall, patient);
-
-        // Speichern/Aktualisieren des Falls
         fall.store();
 
         return fall;
 
-        /*FallRecord fall = db.newRecord(model.db.jooq.tables.Fall.FALL);
-        mapFallData(adt, fall, patient);
-        fall.store();
-
-        return fall;*/
     }
 
     /**
@@ -327,27 +312,33 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     }
 
     /**
-     * Processes diagnoses from the HL7 ADT message.
+     * Processes diagnoses from the HL7 ADT message. For each diagnosis: check if an OPS-ID is sent by KIS -> update Diagnosis, otherwise create a new diagnosis
      * @param adt HL7 ADT message.
      * @param fall Associated FallRecord.
      * @throws HL7Exception if an error occurs.
      */
     private void handleDiagnoses(ADT_A01 adt, FallRecord fall) throws HL7Exception {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
-            String diagnosisCode = adt.getDG1(i).getDg13_DiagnosisCodeDG1().getIdentifier().getValue();
-            DiagnoseRecord diagnosis = db.fetchOne(model.db.jooq.tables.Diagnose.DIAGNOSE,
-                    model.db.jooq.tables.Diagnose.DIAGNOSE.FALL_ID.eq(fall.getFallId())
-                            .and(model.db.jooq.tables.Diagnose.DIAGNOSE.ICD10_CODE.eq(diagnosisCode)));
-
-            if (diagnosis == null) {
-                // Create a new diagnosis record if it doesn't exist
-                diagnosis = db.newRecord(model.db.jooq.tables.Diagnose.DIAGNOSE);
-            }
-
-            mapDiagnosisData(adt, diagnosis, fall, i);
-
-            if (diagnosis.changed()) {
+            //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
+            if(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID() != null) {
+                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID());
+                DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
+                mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
+            }
+            else {
+                //create a new diagnosis
+                DiagnoseRecord diagnosis = db.newRecord(Diagnose.DIAGNOSE);
+                mapDiagnosisData(adt, diagnosis, fall, i);
+                diagnosis.store();
+                //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
+                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier()); //KIS-ID
+                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID()); //OPS - ID
+                DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
+                diagIDs.setOpsDiagId(Integer.valueOf(diagID));
+                diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
+                diagIDs.store();
+
             }
         }
     }
@@ -376,7 +367,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddss")));
 
-        diagnosis.setDiagnoseStatus("U"); //TODO change when DB is updated
+        diagnosis.setDiagnoseStatus(diagnosis.getDiagnoseStatus());
 
         diagnosis.setDiagnoseStellerId(111111);
         diagnosis.setErstellername(111111);

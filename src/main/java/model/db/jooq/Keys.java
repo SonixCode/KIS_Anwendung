@@ -5,7 +5,9 @@ package model.db.jooq;
 
 
 import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.DiagnoseIds;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.FallIds;
 import model.db.jooq.tables.Ids;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
@@ -21,7 +23,9 @@ import model.db.jooq.tables.StammdatenStation;
 import model.db.jooq.tables.StammdatenStatusDiagnose;
 import model.db.jooq.tables.StammdatenTypDiagnose;
 import model.db.jooq.tables.StammdatenTypFall;
+import model.db.jooq.tables.records.DiagnoseIdsRecord;
 import model.db.jooq.tables.records.DiagnoseRecord;
+import model.db.jooq.tables.records.FallIdsRecord;
 import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.IdsRecord;
 import model.db.jooq.tables.records.OperationRecord;
@@ -58,7 +62,10 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<DiagnoseRecord> KEY_DIAGNOSE_PRIMARY = Internal.createUniqueKey(Diagnose.DIAGNOSE, DSL.name("KEY_Diagnose_PRIMARY"), new TableField[] { Diagnose.DIAGNOSE.DIAGNOSE_ID }, true);
+    public static final UniqueKey<DiagnoseIdsRecord> KEY_DIAGNOSE_IDS_PRIMARY = Internal.createUniqueKey(DiagnoseIds.DIAGNOSE_IDS, DSL.name("KEY_Diagnose_IDs_PRIMARY"), new TableField[] { DiagnoseIds.DIAGNOSE_IDS.DIAGIDS_ID }, true);
     public static final UniqueKey<FallRecord> KEY_FALL_PRIMARY = Internal.createUniqueKey(Fall.FALL, DSL.name("KEY_Fall_PRIMARY"), new TableField[] { Fall.FALL.FALL_ID }, true);
+    public static final UniqueKey<FallIdsRecord> KEY_FALL_IDS_PRIMARY = Internal.createUniqueKey(FallIds.FALL_IDS, DSL.name("KEY_Fall_IDs_PRIMARY"), new TableField[] { FallIds.FALL_IDS.FALLIDS_ID }, true);
+    public static final UniqueKey<IdsRecord> KEY_IDS_PRIMARY = Internal.createUniqueKey(Ids.IDS, DSL.name("KEY_IDs_PRIMARY"), new TableField[] { Ids.IDS.IDS_ID }, true);
     public static final UniqueKey<OperationRecord> KEY_OPERATION_PRIMARY = Internal.createUniqueKey(Operation.OPERATION, DSL.name("KEY_Operation_PRIMARY"), new TableField[] { Operation.OPERATION.OP_ID }, true);
     public static final UniqueKey<PatientRecord> KEY_PATIENT_PRIMARY = Internal.createUniqueKey(Patient.PATIENT, DSL.name("KEY_Patient_PRIMARY"), new TableField[] { Patient.PATIENT.PATIENTEN_ID }, true);
     public static final UniqueKey<ProzedurRecord> KEY_PROZEDUR_PRIMARY = Internal.createUniqueKey(Prozedur.PROZEDUR, DSL.name("KEY_Prozedur_PRIMARY"), new TableField[] { Prozedur.PROZEDUR.PROZEDUR_ID }, true);

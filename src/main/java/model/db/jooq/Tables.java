@@ -5,11 +5,14 @@ package model.db.jooq;
 
 
 import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.DiagnoseIds;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.FallIds;
 import model.db.jooq.tables.Ids;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.Prozedur;
+import model.db.jooq.tables.ProzedurIds;
 import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
@@ -35,9 +38,19 @@ public class Tables {
     public static final Diagnose DIAGNOSE = Diagnose.DIAGNOSE;
 
     /**
+     * The table <code>pmiw24ops_v02.Diagnose_IDs</code>.
+     */
+    public static final DiagnoseIds DIAGNOSE_IDS = DiagnoseIds.DIAGNOSE_IDS;
+
+    /**
      * The table <code>pmiw24ops_v02.Fall</code>.
      */
     public static final Fall FALL = Fall.FALL;
+
+    /**
+     * The table <code>pmiw24ops_v02.Fall_IDs</code>.
+     */
+    public static final FallIds FALL_IDS = FallIds.FALL_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.IDs</code>.
@@ -58,6 +71,11 @@ public class Tables {
      * The table <code>pmiw24ops_v02.Prozedur</code>.
      */
     public static final Prozedur PROZEDUR = Prozedur.PROZEDUR;
+
+    /**
+     * The table <code>pmiw24ops_v02.Prozedur_IDs</code>.
+     */
+    public static final ProzedurIds PROZEDUR_IDS = ProzedurIds.PROZEDUR_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>.

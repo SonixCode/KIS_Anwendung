@@ -8,11 +8,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.DiagnoseIds;
 import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.FallIds;
 import model.db.jooq.tables.Ids;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.Prozedur;
+import model.db.jooq.tables.ProzedurIds;
 import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
@@ -49,9 +52,19 @@ public class Pmiw24opsV02 extends SchemaImpl {
     public final Diagnose DIAGNOSE = Diagnose.DIAGNOSE;
 
     /**
+     * The table <code>pmiw24ops_v02.Diagnose_IDs</code>.
+     */
+    public final DiagnoseIds DIAGNOSE_IDS = DiagnoseIds.DIAGNOSE_IDS;
+
+    /**
      * The table <code>pmiw24ops_v02.Fall</code>.
      */
     public final Fall FALL = Fall.FALL;
+
+    /**
+     * The table <code>pmiw24ops_v02.Fall_IDs</code>.
+     */
+    public final FallIds FALL_IDS = FallIds.FALL_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.IDs</code>.
@@ -72,6 +85,11 @@ public class Pmiw24opsV02 extends SchemaImpl {
      * The table <code>pmiw24ops_v02.Prozedur</code>.
      */
     public final Prozedur PROZEDUR = Prozedur.PROZEDUR;
+
+    /**
+     * The table <code>pmiw24ops_v02.Prozedur_IDs</code>.
+     */
+    public final ProzedurIds PROZEDUR_IDS = ProzedurIds.PROZEDUR_IDS;
 
     /**
      * The table <code>pmiw24ops_v02.Stammdaten_Fachrichtung</code>.
@@ -145,11 +163,14 @@ public class Pmiw24opsV02 extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             Diagnose.DIAGNOSE,
+            DiagnoseIds.DIAGNOSE_IDS,
             Fall.FALL,
+            FallIds.FALL_IDS,
             Ids.IDS,
             Operation.OPERATION,
             Patient.PATIENT,
             Prozedur.PROZEDUR,
+            ProzedurIds.PROZEDUR_IDS,
             StammdatenFachrichtung.STAMMDATEN_FACHRICHTUNG,
             StammdatenFachrichtungStation.STAMMDATEN_FACHRICHTUNG_STATION,
             StammdatenGeschlecht.STAMMDATEN_GESCHLECHT,
