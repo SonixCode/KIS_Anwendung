@@ -1,6 +1,9 @@
 package controller.overview.cases;
 
 import controller.Refreshable;
+import controller.admission.CaseController;
+import controller.admission.ProcedureController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -19,6 +22,7 @@ import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -46,6 +50,9 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 
 	@FXML
 	private TableColumn<DiagnoseRecord, String> statusTy_col;
+	@FXML
+	private TableColumn<DiagnoseRecord, String> planung;
+
 	private  DSLContext context;
 	private Integer fall_Id;
 
@@ -94,8 +101,6 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		// TODO: fetch contents from db and set in UI
 	}
 
-
-
 	/**
 	 * Configures the table columns to map properties from the DiagnoseRecord class.
 	 */
@@ -106,6 +111,35 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		op_id_col.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		ops_cod_col.setCellValueFactory(new PropertyValueFactory<>("icd10Code"));
 		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("diagnoseTyp"));
+		planung.setCellValueFactory(cellData -> {
+			int value = cellData.getValue().getStorniert();
+			System.out.println("Storniert: " + value);
+			String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+			return new SimpleStringProperty(displayedValue);
+		});
+	}
+
+	@FXML
+	private void cancelDiagnosis() {
+		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
+		if (diagnoseRecord == null){
+			JOptionPane.showMessageDialog(null, "Bitte wähle eine Diagnose aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+		}
+		else{
+			if (diagnoseRecord.getStorniert() == 0) {
+				System.out.println("Prozedur: " + diagnoseRecord.getDiagnoseId());
+				diagnoseRecord.setStorniert((byte) 1);
+				diagnoseRecord.store();
+				System.out.println("storniert: " + diagnoseRecord.getStorniert());
+				System.out.println("Cancel Operation!");
+				diagnosisTable.getItems().clear();
+				fetchAndPopulateTable(fall_Id);
+			}
+			else{
+				JOptionPane.showMessageDialog(null, "Die Prozedur ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+			};
+
+		};
 	}
 
 	/**
@@ -130,4 +164,5 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 			System.out.println("Error loading diagnoses for Fall ID: " + caseId);
 		}
 	}
+
 }

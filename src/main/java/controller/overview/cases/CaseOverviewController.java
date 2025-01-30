@@ -3,6 +3,7 @@ package controller.overview.cases;
 import controller.Refreshable;
 import controller.admission.CaseController;
 import controller.overview.op.OPOverviewController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -12,12 +13,21 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Operation;
+import model.db.jooq.tables.Prozedur;
+import model.db.jooq.tables.records.DiagnoseRecord;
+import model.db.jooq.tables.records.FallRecord;
+import model.db.jooq.tables.records.OperationRecord;
+import model.db.jooq.tables.records.ProzedurRecord;
 import javafx.util.Callback;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.records.FallRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -29,6 +39,7 @@ public class CaseOverviewController implements Refreshable {
     private OPOverviewController opOverviewController;
     private DSLContext context;
     private Parent root;
+    private FallRecord selectedCaseTable;
 
     @FXML
     private TableView<FallRecord> caseOPTable;
@@ -39,7 +50,11 @@ public class CaseOverviewController implements Refreshable {
     @FXML
     private TableColumn<FallRecord, LocalDateTime> entlassung;
     @FXML
+    private TableColumn<FallRecord, String> planung;
+    @FXML
     private Button listDiagnosis;
+    @FXML
+    public Button case_cancel;
     Integer fall_Id;
 
     public CaseOverviewController(OPOverviewController opOverviewController, DSLContext context) {
@@ -113,7 +128,7 @@ public class CaseOverviewController implements Refreshable {
         opOverviewController.fetchForFall(0);
         try {
             List<FallRecord> cases = context
-                    .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM)
+                    .select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM, Fall.FALL.ENTLASSUNGSDATUM, Fall.FALL.STORNIERT, Fall.FALL.PATIENTEN_ID)
                     .from(Fall.FALL)
                     .where(Fall.FALL.PATIENTEN_ID.eq(patientID))
                     .fetchInto(FallRecord.class);
@@ -124,8 +139,13 @@ public class CaseOverviewController implements Refreshable {
             aufnahme.setCellValueFactory(new PropertyValueFactory<>("aufnahmedatum"));
             aufnahme.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
             entlassung.setCellValueFactory(new PropertyValueFactory<>("entlassungsdatum"));
+            planung.setCellValueFactory(cellData -> {
+                int value = cellData.getValue().getStorniert();
+                System.out.println("Storniert: " + value);
+                String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+                return new SimpleStringProperty(displayedValue);
+            });
             entlassung.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
-
             caseOPTable.setItems(caseList);
 
             System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
@@ -142,9 +162,10 @@ public class CaseOverviewController implements Refreshable {
     }
 
     @FXML
-    public void updateCaseTable(Integer patID){ //TODO: in caseController hinzufügen
+    public void updateCaseTable(Integer patID){
         caseOPTable.getItems().clear();
         fetchForPatient(patID);
+        opOverviewController.updateOperationTable(caseOPTable.getSelectionModel().getSelectedItem().getFallId()); //TODO: beim stornieren des Patienten wird die OP Tabelle nicht aktualisiert - wichtig?
     }
 
     public void clearTable(){
@@ -161,7 +182,7 @@ public class CaseOverviewController implements Refreshable {
 
         try {
             // Get the selected patient from the ComboBox
-            FallRecord selectedCaseTable = caseOPTable.getSelectionModel().getSelectedItem();
+            selectedCaseTable = caseOPTable.getSelectionModel().getSelectedItem();
             int caseId = selectedCaseTable.getFallId();
             List<FallRecord> cases = context
                     .select(Fall.FALL.FALL_ID, Fall.FALL.PATIENTEN_ID)
@@ -189,5 +210,79 @@ public class CaseOverviewController implements Refreshable {
             e.printStackTrace();
         }
     }
+
+    @FXML
+    private void cancelCase() {
+        selectedCaseTable = caseOPTable.getSelectionModel().getSelectedItem();
+        if (selectedCaseTable == null){
+            JOptionPane.showMessageDialog(null, "Bitte wähle einen Fall aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+        }
+        else{
+            int result = JOptionPane.showConfirmDialog(
+                    null,
+                    "Beim Stornieren dieses Falls werden auch alle zugehörigen OPs, Diagnosen und Prozeduren storniert.\nFortfahren?",
+                    "Bestätigung",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (result == JOptionPane.YES_OPTION) {
+                if (selectedCaseTable.getStorniert() == 0) {
+                    System.out.println("Fall: " + selectedCaseTable.getFallId());
+                    selectedCaseTable.setStorniert((byte) 1);
+                    selectedCaseTable.store();
+
+                    List<DiagnoseRecord> diagnosis = context.selectFrom(Diagnose.DIAGNOSE)
+                            .where(Diagnose.DIAGNOSE.FALL_ID.eq(selectedCaseTable.getFallId()))
+                            .fetchInto(DiagnoseRecord.class);
+                    //cancel all diagnosis related to the to be canceled case
+                    ObservableList<DiagnoseRecord> diagnosisList = FXCollections.observableArrayList(diagnosis);
+
+                    if (!diagnosisList.isEmpty()) {
+                        for (DiagnoseRecord diagnoseRecord : diagnosisList) {
+                            diagnoseRecord.setStorniert((byte) 1);
+                            diagnoseRecord.store();
+                        }
+                    }
+
+                    //cancel all operations related to the to be canceled case
+                    List<OperationRecord> operations = context.selectFrom(Operation.OPERATION)
+                            .where(Operation.OPERATION.FALL_ID.eq(selectedCaseTable.getFallId()))
+                            .fetchInto(OperationRecord.class);
+                    ObservableList<OperationRecord> opList = FXCollections.observableArrayList(operations);
+                    if (!opList.isEmpty()) {
+                        for (OperationRecord operationRecord : opList) {
+                            operationRecord.setStorniert((byte) 1);
+                            operationRecord.store();
+
+                            //cancel all procedures related to the to be canceled operation
+                            List<ProzedurRecord> procedures = context.selectFrom(Prozedur.PROZEDUR)
+                                    .where(Prozedur.PROZEDUR.OP_ID.eq(operationRecord.getOpId()))
+                                    .fetchInto(ProzedurRecord.class);
+
+                            ObservableList<ProzedurRecord> procedureList = FXCollections.observableArrayList(procedures);
+                            if (!procedureList.isEmpty()) {
+                                for (ProzedurRecord prozedurRecord : procedureList) {
+                                    prozedurRecord.setStorniert((byte) 1);
+                                    prozedurRecord.store();
+                                }
+                            }
+                        }
+                    }
+
+
+                    System.out.println("storniert: " + selectedCaseTable.getStorniert());
+                    System.out.println("Cancel Case!");
+
+                    updateCaseTable(selectedCaseTable.getPatientenId());
+                }
+                else{
+                    JOptionPane.showMessageDialog(null, "Der Fall ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+                };
+            }
+
+
+        };
+    }
+
 
 }
