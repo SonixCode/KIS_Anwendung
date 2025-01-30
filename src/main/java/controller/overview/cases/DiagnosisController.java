@@ -61,7 +61,19 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	}
 
 	@FXML
-	private void createDiagnosis(ActionEvent event){ //TODO: change name to edite
+	private void initialize() {
+		System.out.println("Initialize Diagnosis-Tab!");
+
+		if (fall_Id != null) {
+			configureTableColumns();
+			fetchAndPopulateTable(fall_Id);
+		} else {
+			System.out.println("No Fall ID provided; cannot load diagnoses.");
+		}
+	}
+
+	@FXML
+	private void editeDiagnosis(ActionEvent event){
 		System.out.println("edite Diagnosis!");
 		System.out.println("Diagnose Window!");
 		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
@@ -81,17 +93,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 	public void fetchAndSetAll() {
 		// TODO: fetch contents from db and set in UI
 	}
-	@FXML
-	private void initialize() {
-		System.out.println("Initialize Diagnosis-Tab!");
 
-		if (fall_Id != null) {
-			configureTableColumns();
-			fetchAndPopulateTable(fall_Id);
-		} else {
-			System.out.println("No Fall ID provided; cannot load diagnoses.");
-		}
-	}
 
 
 	/**
@@ -103,7 +105,7 @@ public class DiagnosisController implements Refreshable /*, EditController<POJO>
 		case_col.setCellValueFactory(new PropertyValueFactory<>("fallId"));
 		op_id_col.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		ops_cod_col.setCellValueFactory(new PropertyValueFactory<>("icd10Code"));
-		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
+		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("diagnoseTyp"));
 	}
 
 	/**
