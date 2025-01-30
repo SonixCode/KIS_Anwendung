@@ -20,6 +20,7 @@ import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
 import model.db.jooq.tables.StammdatenIcd10Katalog;
+import model.db.jooq.tables.StammdatenLand;
 import model.db.jooq.tables.StammdatenOpSaal;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
@@ -112,6 +113,11 @@ public class Pmiw24opsV02 extends SchemaImpl {
     public final StammdatenIcd10Katalog STAMMDATEN_ICD10_KATALOG = StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG;
 
     /**
+     * The table <code>pmiw24ops_v02.Stammdaten_Land</code>.
+     */
+    public final StammdatenLand STAMMDATEN_LAND = StammdatenLand.STAMMDATEN_LAND;
+
+    /**
      * The table <code>pmiw24ops_v02.Stammdaten_OP_Saal</code>.
      */
     public final StammdatenOpSaal STAMMDATEN_OP_SAAL = StammdatenOpSaal.STAMMDATEN_OP_SAAL;
@@ -175,6 +181,7 @@ public class Pmiw24opsV02 extends SchemaImpl {
             StammdatenFachrichtungStation.STAMMDATEN_FACHRICHTUNG_STATION,
             StammdatenGeschlecht.STAMMDATEN_GESCHLECHT,
             StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG,
+            StammdatenLand.STAMMDATEN_LAND,
             StammdatenOpSaal.STAMMDATEN_OP_SAAL,
             StammdatenOpsKatalog.STAMMDATEN_OPS_KATALOG,
             StammdatenPersonal.STAMMDATEN_PERSONAL,

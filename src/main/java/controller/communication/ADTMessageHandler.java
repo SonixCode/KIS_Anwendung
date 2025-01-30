@@ -83,8 +83,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             //check if diagnoses are included in the message
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
-            } else {
-                return createErrorACK(message, "AE", "No diagnosis found in message.");
             }
 
             // Log the processed message
@@ -244,7 +242,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         // Überprüfung, ob eine oder zwei IDs gesendet wurden
         if (visitNumber != null && alternateVisitID != null) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
-            fall = context.fetchOne(Fall.FALL,
+            fall = db.fetchOne(Fall.FALL,
                     Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
             if (fall == null) {
@@ -257,7 +255,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Nur eine ID vorhanden: Neuer Fall
             System.out.println("Creating a new fall");
             fall = db.newRecord(Fall.FALL);
-
+            mapFallData(adt,fall,patient);
+            fall.store();
             //new entry for case_IDs
             FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
             caseIDs.setOpsFallId(fall.getFallId());
@@ -268,8 +267,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Keine gültige ID -> Fehler werfen
             throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
         }
-        mapFallData(adt, fall, patient);
-        fall.store();
+        //mapFallData(adt, fall, patient);
+        //fall.store();
 
         return fall;
 
@@ -301,8 +300,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // Get station value from the message
             String stationValue = "Unbekannt"; //Default if no station is sent
-            if(adt.getPV1().getAssignedPatientLocation().getFacility().getNamespaceID().getValue() != null) {
-                stationValue = adt.getPV1().getAssignedPatientLocation().getFacility().getNamespaceID().getValue();
+            if(adt.getPV1().getAssignedPatientLocation().getPointOfCare().getValue() != null) {
+                stationValue = adt.getPV1().getAssignedPatientLocation().getPointOfCare().getValue();
                 // Check if the station already exists in the database
                 model.db.jooq.tables.records.StammdatenStationRecord station = db.fetchOne(model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION,
                         model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION.STATION.eq(stationValue));

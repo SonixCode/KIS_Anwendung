@@ -17,6 +17,7 @@ import model.db.jooq.tables.StammdatenFachrichtung;
 import model.db.jooq.tables.StammdatenFachrichtungStation;
 import model.db.jooq.tables.StammdatenGeschlecht;
 import model.db.jooq.tables.StammdatenIcd10Katalog;
+import model.db.jooq.tables.StammdatenLand;
 import model.db.jooq.tables.StammdatenOpSaal;
 import model.db.jooq.tables.StammdatenOpsKatalog;
 import model.db.jooq.tables.StammdatenPersonal;
@@ -96,6 +97,11 @@ public class Tables {
      * The table <code>pmiw24ops_v02.Stammdaten_ICD10_Katalog</code>.
      */
     public static final StammdatenIcd10Katalog STAMMDATEN_ICD10_KATALOG = StammdatenIcd10Katalog.STAMMDATEN_ICD10_KATALOG;
+
+    /**
+     * The table <code>pmiw24ops_v02.Stammdaten_Land</code>.
+     */
+    public static final StammdatenLand STAMMDATEN_LAND = StammdatenLand.STAMMDATEN_LAND;
 
     /**
      * The table <code>pmiw24ops_v02.Stammdaten_OP_Saal</code>.

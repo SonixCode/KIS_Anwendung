@@ -148,7 +148,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
      */
     public PatientPath patient() {
         if (_patient == null)
-            _patient = new PatientPath(this, null, Keys.FK_PATIENT_GESCHLECHT.getInverseKey());
+            _patient = new PatientPath(this, null, Keys.PATIENT_IBFK_1.getInverseKey());
 
         return _patient;
     }

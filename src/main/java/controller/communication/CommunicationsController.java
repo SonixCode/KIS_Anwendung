@@ -444,7 +444,10 @@ public class CommunicationsController {
         //PID
         PID pid = bar.getPID();
 
+
         pid.getPatientID().getIDNumber().setValue(String.valueOf(patient.getPatientenId())); //OPS-ID (PID.2.1 - Id Number)
+        pid.getPatientID().getAssigningAuthority().getNamespaceID().setValue("OPS");
+        pid.getAdministrativeSex().setValue(patient.getGeschlecht());
         IdsRecord idsRecord = getIdsDataFromDatabase(patient.getPatientenId()); //KIS-ID (PID.4.1 - Id Number)
         if(idsRecord != null) {
             int kisID = idsRecord.getKisPatId();
@@ -466,7 +469,7 @@ public class CommunicationsController {
             pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
         }
         if (patient.getStrasse() != null) {
-            pid.getPatientAddress(0).getStreetAddress().getStreetName().setValue(patient.getStrasse());
+            pid.getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().setValue(patient.getStrasse());
         }
         if (patient.getLand() != null) {
             pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
@@ -492,11 +495,14 @@ public class CommunicationsController {
 
         int caseID = fallRecord.getFallId();
         pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(caseID)); //OPS-ID in pv1.19-Visit Number
+        pv1.getVisitNumber().getAssigningAuthority().getNamespaceID().setValue("OPS");
         FallIdsRecord fallIdRecord = getFallIds(fallRecord.getFallId()); //KIS-ID in alternate Visit ID
         if(fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
             int kisID = fallIdRecord.getKisFallId();
             pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(kisID));
+            pv1.getAlternateVisitID().getAssigningAuthority().getNamespaceID().setValue("KIS");
         }
+        pv1.getAssignedPatientLocation().getPointOfCare().setValue(fallRecord.getStation());
 
         //send admit date of the case
         if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
@@ -517,12 +523,15 @@ public class CommunicationsController {
                 dg1.getSetIDDG1().setValue(String.valueOf(i));
                 DiagnoseRecord diagnose = diagnosen.get(i);
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+                dg1.getDiagnosisType().setValue("A"); //TODO change
+                dg1.getDiagnosisPriority().setValue("1"); //TODO
                 String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
                 dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
                 if(diagnosingClinician != null) {
-                    dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
-                    dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
+                    //dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
+                    //dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
+                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue("101040"); //TODO
                 }
                 dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
                 DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
@@ -533,8 +542,10 @@ public class CommunicationsController {
             }
         }
 
+
         //PR1 for procedures
         PR1 pr1 = bar.getVISIT().getPROCEDURE().getPR1();
+        ROL rol = bar.getVISIT().getPROCEDURE().getROL();
         List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
         if(prozeduren != null) {
             for (int j = 0; j < prozeduren.size(); j++) {
@@ -545,12 +556,17 @@ public class CommunicationsController {
                 pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
                 pr1.getPr119_ProcedureIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
+                rol.getRolePerson(0).getIDNumber().setValue(String.valueOf(prozedur.getDurchgefuehrtVon()));
+                rol.getActionCode().setValue("AD");
+                rol.getRoleROL().getIdentifier().setValue("AT");
+
                 if(prID != null) {
                     int prIDKIS = prID.getKisProzedurId();
                     pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prIDKIS));//KIS-ID(PR1.19.3 - Universal Id)
                 }
             }
         }
+
         return bar;
     }
 
