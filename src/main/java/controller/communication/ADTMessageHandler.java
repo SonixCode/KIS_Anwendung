@@ -3,7 +3,11 @@ package controller.communication;
 import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.model.Message;
 import ca.uhn.hl7v2.model.v26.message.ADT_A01;
+import ca.uhn.hl7v2.model.v26.segment.PV1;
 import ca.uhn.hl7v2.protocol.ReceivingApplication;
+import model.db.jooq.tables.Fall;
+import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.Prozedur;
 import com.sun.jdi.IntegerValue;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
@@ -24,6 +28,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
     private final DSLContext db;
     private CommunicationsController controller;
+    private DSLContext context;
 
     /**
      * Constructor for ADTMessageHandler.
@@ -216,8 +221,39 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed FallRecord object.
      */
 
+
     private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
-        FallRecord fall = db.newRecord(model.db.jooq.tables.Fall.FALL);
+
+        // Zugriff auf PV1-Segment der HL7-Nachricht
+        PV1 pv1 = adt.getPV1();
+
+        // IDs aus der HL7-Nachricht auslesen
+        String visitNumber = pv1.getVisitNumber().getIDNumber().getValue(); // PV1-19
+        String alternateVisitID = pv1.getAlternateVisitID().getIDNumber().getValue(); // PV1-50
+
+        FallRecord fall;
+
+        // Überprüfung, ob eine oder zwei IDs gesendet wurden
+        if (visitNumber != null && alternateVisitID != null) {
+            // Beide IDs vorhanden: Fall existiert -> Aktualisieren
+            fall = context.fetchOne(Fall.FALL,
+                    Fall.FALL.FALL_ID.eq(Integer.valueOf(visitNumber)));
+
+            if (fall == null) {
+                System.out.println("Error: Fall with ID " + visitNumber + " not found.");
+                throw new IllegalArgumentException("Fall not found");
+            }
+
+            System.out.println("Updating existing fall with ID: " + visitNumber);
+        } else if (visitNumber != null) {
+            // Nur eine ID vorhanden: Neuer Fall
+            System.out.println("Creating a new fall with ID: " + visitNumber);
+            fall = db.newRecord(Fall.FALL);
+            fall.setFallId(Integer.valueOf(visitNumber));
+        } else {
+            // Keine gültige ID -> Fehler werfen
+            throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
+        }
         mapFallData(adt, fall, patient);
         fall.store();
 
@@ -339,49 +375,63 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
     /**
      * Processes procedures from the HL7 ADT message.
+     * This method processes each procedure in the HL7 message. It determines whether
+     * a procedure already exists in the database (based on the provided procedure code and ID)
+     * and updates it if necessary. If the procedure does not exist, a new one is created.
      * @param adt HL7 ADT message.
      * @param fall Associated ProzedurRecord.
      * @throws HL7Exception if an error occurs.
      */
     private void handleProcedures(ADT_A01 adt, FallRecord fall) throws HL7Exception {
 
-        //create a new OP for the procedures
+        // Erstelle eine neue OP für die Prozeduren
         OperationRecord op = db.newRecord(model.db.jooq.tables.Operation.OPERATION);
-        op.setFallId(fall.getFallId()); //Fall-ID from given case
-        op.setStation(fall.getStation()); //Station from given case
-        op.setOpSaal(1); //Default because OP-room is not known TODO: check the default value
-        op.setDatum(LocalDate.parse("19000101", DateTimeFormatter.ofPattern("yyyyMMdd"))); //Default 01.01.1900
-        op.setVorbereitungsbeginn(LocalDateTime.of(1900, 1,1,0,0,0)); //Default 01.01.1900 00:00:00
-        op.setNachbereitungsbeginn(LocalDateTime.of(1900, 1,1,0,0,0)); //Default 01.01.1900 00:00:00
-        op.setOpEnde(LocalDateTime.of(1900, 1,1,0,0,0)); //Default 01.01.1900 00:00:00
-        op.setErstellername(111111); //Erstellername is KIS
+        op.setFallId(fall.getFallId()); // Fall-ID aus dem gegebenen Fall
+        op.setStation(fall.getStation()); // Station aus dem gegebenen Fall
+        op.setOpSaal(1); // Standardwert, da der OP-Saal nicht bekannt ist
+        op.setDatum(LocalDate.parse("19000101", DateTimeFormatter.ofPattern("yyyyMMdd"))); // Standardwert: 01.01.1900
+        op.setVorbereitungsbeginn(LocalDateTime.of(1900, 1, 1, 0, 0, 0)); // Standardwert: 01.01.1900 00:00:00
+        op.setNachbereitungsbeginn(LocalDateTime.of(1900, 1, 1, 0, 0, 0)); // Standardwert: 01.01.1900 00:00:00
+        op.setOpEnde(LocalDateTime.of(1900, 1, 1, 0, 0, 0)); // Standardwert: 01.01.1900 00:00:00
+        op.setErstellername(111111); // Erstellername ist KIS
         op.setOpBericht("Die Prozeduren von dieser OP wurden vom KIS durchgeführt.");
 
-        for (int i = 0; i < adt.getPROCEDUREReps(); i++) { //gehe alle Prozeduren durch
+        for (int i = 0; i < adt.getPROCEDUREReps(); i++) { // Gehe alle Prozeduren durch
 
-            /*
+            // IDs aus der HL7-Nachricht auslesen
             String procedureCode = adt.getPROCEDURE(i).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
-            ProzedurRecord procedure = db.fetchOne(model.db.jooq.tables.Prozedur.PROZEDUR,
-                    model.db.jooq.tables.Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())
-                            .and(model.db.jooq.tables.Prozedur.PROZEDUR.OPS_CODE.eq(procedureCode)));
+            String procedureID = adt.getPROCEDURE(i).getPR1().getSetIDPR1().getValue();
 
-            if (procedure == null) {
-                // Create a new procedure record if it doesn't exist
-                procedure = db.newRecord(model.db.jooq.tables.Prozedur.PROZEDUR);
+            ProzedurRecord procedure;
+
+            // Überprüfung, ob eine oder zwei IDs gesendet wurden
+            if (procedureCode != null && procedureID != null) {
+                // Beide IDs vorhanden: Prozedur existiert -> Aktualisieren
+                procedure = db.fetchOne(Prozedur.PROZEDUR,
+                        Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())
+                                .and(Prozedur.PROZEDUR.OPS_CODE.eq(procedureCode)));
+
+                if (procedure == null) {
+                    System.out.println("Error: Procedure with code " + procedureCode + " not found.");
+                    throw new IllegalArgumentException("Procedure not found");
+                }
+
+                System.out.println("Updating existing procedure with code: " + procedureCode);
+            } else if (procedureCode != null) {
+                // Nur eine ID vorhanden: Neue Prozedur erstellen
+                System.out.println("Creating a new procedure with code: " + procedureCode);
+                procedure = db.newRecord(Prozedur.PROZEDUR);
+            } else {
+                // Keine gültige ID -> Fehler werfen
+                throw new IllegalArgumentException("No valid procedure ID provided in the HL7 message.");
             }
 
+            // Mappe die Daten der Prozedur
             mapProcedureData(adt, procedure, op, i);
 
-            if (procedure.changed()) {
-                System.out.println("OPS_Code: " + procedure.getOpsCode());
-                procedure.store();
-            }*/
-            ProzedurRecord procedure = db.newRecord(Prozedur.PROZEDUR);
-            mapProcedureData(adt, procedure,op, i);
+            // Speichern oder Aktualisieren der Prozedur
             procedure.store();
-
         }
-
     }
 
     /**
