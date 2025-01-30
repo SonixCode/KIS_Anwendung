@@ -620,7 +620,7 @@ public class CommunicationsController {
 
     /**
      * Add the extracted MSA segment of an ACK message to the BAR Table.
-     */
+
     public void addAckMessageToTable(String ackMessageContent) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedDate = LocalDateTime.now().format(formatter);
@@ -634,8 +634,9 @@ public class CommunicationsController {
             MessageLog log = new MessageLog(null, null, msaSegment, formattedDate);
             ts.getItems().add(log);
         }
-    }
 
+    }
+     */
 
 
 }
