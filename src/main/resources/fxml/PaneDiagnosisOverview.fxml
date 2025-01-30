@@ -7,7 +7,7 @@
 
 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="513.0" prefWidth="827.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.DiagnosisController">
 	<children>
-		<Button layoutX="200.0" layoutY="473.0" mnemonicParsing="false" onAction="#createDiagnosis" text="Bearbeiten" />
+		<Button layoutX="200.0" layoutY="473.0" mnemonicParsing="false" onAction="#editeDiagnosis" text="Bearbeiten" />
         <Button layoutX="300.0" layoutY="473.0" onAction="#cancelDiagnosis" mnemonicParsing="false" text="Stornieren" />
       <TableView fx:id="diagnosisTable" layoutX="29.0" layoutY="21.0" prefHeight="200.0" prefWidth="763.0">
          <columns>
@@ -15,7 +15,7 @@
             <TableColumn fx:id="case_col" minWidth="4.0" prefWidth="86.0" text="Fall-ID" />
             <TableColumn fx:id="op_id_col" prefWidth="74.0" text="OP-ID" />
             <TableColumn fx:id="ops_cod_col" prefWidth="90.0" text="Code" />
-            <TableColumn fx:id="statusTy_col" prefWidth="90.0" text="Typ" />
+            <TableColumn fx:id="statusTy_col" prefWidth="90.0" text="Diagnose Typ" />
             <TableColumn fx:id="Hinweise_col" prefWidth="100.0" text="Freitext" />
              <TableColumn fx:id="planung" prefWidth="100.0" text="Planung" />
          </columns>

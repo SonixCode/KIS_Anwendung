@@ -1,6 +1,5 @@
 package controller.overview;
 
-import controller.DatabaseConnection;
 import controller.overview.cases.CaseOverviewController;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -13,8 +12,6 @@ import model.db.jooq.tables.records.*;
 import org.joda.time.DateTime;
 import org.jooq.DSLContext;
 
-import javax.swing.*;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Collectors;
 

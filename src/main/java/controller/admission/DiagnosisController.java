@@ -62,12 +62,16 @@ public class DiagnosisController {
     @FXML
     private ComboBox<Integer> opIDComboBox;
 
+    @FXML
+    private ComboBox<String> statusTypeComboBox;
+
 
     private final DSLContext context;
     private Integer patientId;
     private Integer fallID;
     private Integer diagnosis_Id;
     private controller.overview.cases.DiagnosisController diagnosisController_Overview;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public DiagnosisController(DSLContext context) {
         this.context = context;
@@ -107,38 +111,33 @@ public class DiagnosisController {
     @FXML
     private void initialize() {
         // this one is to load the data of diagnosis once one wants to edite
-        if (diagnosis_Id != null){
+        if (diagnosis_Id != null){ //editing in overview
             loadDiagnosisDetails(diagnosis_Id);
-        }
-
-        if (patientId != null) {
-            if(fallID != null){
             loadAenderung();
-            //TODO: editing modus ermöglichen
-            }
-            removeRow(8);
-            removeRow(8);
-            loadNextDiagnosisID();
-            loadPatCaseAndOpIDs(patientId);
-            loadDiagnosisIssuerIDs();
-            loadICD10Codes();
-            loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
-            loadErstellung();
-
         }
 
+        else if (patientId != null) {
+            if(fallID != null){
+                loadAenderung();
+            }
+            removeRow(9);
+            removeRow(9);
+            loadPatCaseAndOpIDs(patientId);
+            loadErstellung();
+        }
         else {
-            removeRow(8);
-            removeRow(8);
-            loadNextDiagnosisID();
+            removeRow(9);
+            removeRow(9);
             loadCaseAndOpIDs();
-            loadDiagnosisIssuerIDs();
-            loadICD10Codes();
-            //loadStatusTypes();
-            loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
+
             loadErstellung();
             System.out.println("Patient ID is null; cannot load Case and OP IDs.");
         }
+        loadNextDiagnosisID();
+        loadDiagnosisIssuerIDs();
+        loadICD10Codes();
+        loadDiagnosisTypes();
+        loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
     }
 
     public void removeRow(int rowIndex) {
@@ -174,10 +173,10 @@ public class DiagnosisController {
                 diagnosisIssuerIdComboBox.setValue(diagnosisRecord.getDiagnoseStellerId());
                 icd10CodeComboBox.setValue(diagnosisRecord.getIcd10Code());
                 freeText.setText(diagnosisRecord.getFreitext());
-                creationDate.setText(diagnosisRecord.getErstellungsdatum().toString());
+                String formattedDate = diagnosisRecord.getErstellungsdatum().format(formatter);
+                creationDate.setText(formattedDate);
                 creatorNameLabel.setText(String.valueOf(diagnosisRecord.getErstellername()));
-                changeUser.setText(String.valueOf(diagnosisRecord.getNutzer()));
-                changeDate.setText(diagnosisRecord.getAenderungsdatum().toString());
+                statusTypeComboBox.setValue(diagnosisRecord.getDiagnoseTyp());
 
                 System.out.println("Diagnosis details loaded successfully for Diagnose ID: " + diagnoseId);
             } else {
@@ -207,14 +206,13 @@ public class DiagnosisController {
     /*/**
      * Loads status types into the statusTypeComboBox from the StammtabelleStatustyp table.
      */
-    /*private void loadStatusTypes() {
+    private void loadDiagnosisTypes() {
         try {
 
             List<String> statusTypes = context
-                    .select(StammtabelleStatustyp.STAMMTABELLE_STATUSTYP.STATUSART)
-                    .from(model.db.jooq.tables.StammtabelleStatustyp.STAMMTABELLE_STATUSTYP)
+                    .select(StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE.TYP_ID)
+                    .from(model.db.jooq.tables.StammdatenTypDiagnose.STAMMDATEN_TYP_DIAGNOSE)
                     .fetchInto(String.class);
-
 
             ObservableList<String> observableStatusTypes = FXCollections.observableArrayList(statusTypes);
             statusTypeComboBox.setItems(observableStatusTypes);
@@ -224,7 +222,7 @@ public class DiagnosisController {
             e.printStackTrace();
             System.out.println("Failed to load StatusTypes into ComboBox.");
         }
-    }*/
+    }
 
     /**
      * Loads PERSONAL_IDs into the specified ComboBox from the StammdatenPersonal table.
@@ -402,7 +400,6 @@ public class DiagnosisController {
             Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
             Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             // Check if we are editing an existing diagnosis record
             if (diagnosis_Id != null) {
                 updateExistingDiagnosis(formatter); // Call the update method
@@ -427,7 +424,7 @@ public class DiagnosisController {
                     existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                     existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                     existingDiagnosis.setNutzer(userID);
-
+                    existingDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
                     // Store the updated record
                     existingDiagnosis.store();
 
@@ -450,6 +447,7 @@ public class DiagnosisController {
             newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
+            newDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
             newDiagnosis.setDiagnoseStatus("U"); //TODO: default value
 
             newDiagnosis.store();
@@ -485,7 +483,7 @@ public class DiagnosisController {
                 existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                 existingDiagnosis.setNutzer(userID);
                 existingDiagnosis.setDiagnoseStatus("U"); //TODO: default value
-                //existingDiagnosis.setStatustyp("Def"); //TODO: in GUI anpassen, dass auch Diagnose eingeben
+                existingDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
 
                 // Store the updated record
                 existingDiagnosis.store();

@@ -1,30 +1,19 @@
 package controller.admission;
 
-import controller.DatabaseConnection;
 import controller.overview.OverviewController;
-import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
-import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
 import model.db.jooq.tables.Patient;
 import model.db.jooq.tables.records.PatientRecord;
 import util.DBComboBox;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.List;
-
-
 import java.io.IOException;
 import java.util.Map;
 
@@ -111,6 +100,9 @@ public class AdmissionController {
         }
     }
 
+    /**
+     * Opens a diagnosis window for the selected patient.
+     */
     @FXML
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
@@ -126,7 +118,9 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Opens an operation editing window for the selected patient.
+     */
     @FXML
     void createOP() {
         System.out.println("Editing operation...");
@@ -154,6 +148,9 @@ public class AdmissionController {
         }
 
     }
+    /**
+     * Opens a procedure creation window for the selected patient.
+     */
     @FXML
     void createProcedure() {
         System.out.println("Create Procedure...");
@@ -184,7 +181,9 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Opens a patient editing window for the selected patient.
+     */
     @FXML
     private void editPatient() {
         System.out.println("Editing patient...");
@@ -212,7 +211,10 @@ public class AdmissionController {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Updates the overview panel with the given case ID.
+     * @param fallID the ID of the case to be updated
+     */
     public void updateOverview(int fallID){
         overviewController.fetchAndSetAll(fallID);
     }

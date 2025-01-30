@@ -62,6 +62,7 @@ public class CaseController {
 
     private DSLContext context;
     private CaseOverviewController caseOverviewController;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
 
     /**
@@ -211,7 +212,7 @@ public class CaseController {
         private void loadErstellung () {
             caseErstellerID.setText(Integer.toString(userID));
             caseErstellungsdatum.setText(
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                    LocalDateTime.now().format(formatter)
             );
 
         }
@@ -219,7 +220,7 @@ public class CaseController {
         private void loadAenderung() {
             caseNutzer.setText(Integer.toString(userID));
             caseAenderungsdatum.setText(
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                    LocalDateTime.now().format(formatter)
             );
         }
 
@@ -304,8 +305,8 @@ public class CaseController {
                     caseStation.setValue(caseRecord.getStation());
 
                     caseErstellerID.setText(caseRecord.getErstellername().toString());
-                    caseErstellungsdatum.setText(caseRecord.getErstellungsdatum().toString());
-
+                    String formattedDate = caseRecord.getErstellungsdatum().format(formatter);
+                    caseErstellungsdatum.setText(formattedDate);
                     System.out.println("Case details loaded successfully for Case ID: " + caseId);
                 } else {
                     System.out.println("No data found for Case ID: " + caseId);
@@ -340,9 +341,14 @@ public class CaseController {
                     caseRecord.setStation(caseStation.getValue());
                     caseRecord.setErstellername(Integer.valueOf(caseErstellerID.getText()));
 
-                    caseRecord.setNutzer(userID);
-                    caseRecord.setAenderungsdatum(LocalDateTime.parse(caseErstellungsdatum.getText()));
+                    String inputErstellungsdatum = caseErstellungsdatum.getText().replace(" ", "T");
+                    LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
+                    caseRecord.setErstellungsdatum(erstellungsdatum);
 
+                    caseRecord.setNutzer(userID);
+                    String inputAenderungsdatum = caseAenderungsdatum.getText().replace(" ", "T");
+                    LocalDateTime aenderungsdatum = LocalDateTime.parse(inputAenderungsdatum);
+                    caseRecord.setAenderungsdatum(aenderungsdatum);
 
                     // Store the changes in the database
                     caseRecord.store();

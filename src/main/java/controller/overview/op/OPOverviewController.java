@@ -9,12 +9,10 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
 import model.db.jooq.tables.Prozedur;
@@ -22,12 +20,12 @@ import model.db.jooq.tables.records.FallRecord;
 import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
-import org.jooq.meta.derby.sys.Sys;
 import util.ControllerInjection;
 
 import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -63,6 +61,23 @@ public class OPOverviewController implements Refreshable {
         opTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         System.out.println("Initialize OpOverviewController!");
     }
+
+    private Callback<TableColumn<OperationRecord, LocalDateTime>, TableCell<OperationRecord, LocalDateTime>> createDateTimeCellFactory(String pattern) {
+        return column -> new TableCell<>() {
+            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
+
+            @Override
+            protected void updateItem(LocalDateTime item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.format(formatter));
+                }
+            }
+        };
+    }
+
 
     @FXML
     private void createAndShowProcedureWindow(ActionEvent actionEvent) {
@@ -158,7 +173,11 @@ public class OPOverviewController implements Refreshable {
             // Bind TableColumn properties
             opId.setCellValueFactory(new PropertyValueFactory<>("opId"));
             vorbereitungsbeginn.setCellValueFactory(new PropertyValueFactory<>("vorbereitungsbeginn"));
+            vorbereitungsbeginn.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
+
             opEnde.setCellValueFactory(new PropertyValueFactory<>("opEnde"));
+            opEnde.setCellFactory(createDateTimeCellFactory("yyyy-MM-dd HH:mm:ss"));
+
             planung.setCellValueFactory(cellData -> {
                 int value = cellData.getValue().getStorniert();
                 System.out.println("Storniert: " + value);

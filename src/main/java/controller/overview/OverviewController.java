@@ -1,7 +1,5 @@
 package controller.overview;
 
-import controller.DatabaseConnection;
-import controller.Refreshable;
 import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
 import javafx.collections.FXCollections;
@@ -9,14 +7,12 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import model.db.jooq.tables.*;
-import model.db.jooq.tables.records.OperationRecord;
 import model.db.jooq.tables.records.PatientRecord;
 import model.db.jooq.tables.records.StammdatenStationRecord;
 import org.jooq.DSLContext;
 import util.DBComboBox;
 
 import javax.swing.*;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
