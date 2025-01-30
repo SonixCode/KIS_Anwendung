@@ -3,9 +3,14 @@ package controller.communication;
 import ca.uhn.hl7v2.DefaultHapiContext;
 import ca.uhn.hl7v2.HapiContext;
 import ca.uhn.hl7v2.app.HL7Service;
+import ca.uhn.hl7v2.llp.MinLowerLayerProtocol;
+import ca.uhn.hl7v2.llp.MllpConstants;
+import ca.uhn.hl7v2.protocol.ReceivingApplication;
+import ca.uhn.hl7v2.validation.builder.support.NoValidationBuilder;
 import org.jooq.DSLContext;
 import controller.DatabaseConnection;
 import java.net.InetAddress;
+import java.sql.SQLException;
 
 public class HL7Server {
 
@@ -36,32 +41,38 @@ public class HL7Server {
         }
     }
 
-    public void startServer() {
+    public void startServer() throws InterruptedException, SQLException {
         try {
-            // Create the HAPI context
-            HapiContext hapiContext = new DefaultHapiContext();
+            // property for encoding
+            System.setProperty(MllpConstants.CHARSET_KEY, "UTF-8");
 
-            // Start the HL7 server on port 1010
-            server = hapiContext.newServer(1010, false);
+            // Create a HAPI context
+            HapiContext context = new DefaultHapiContext();
 
-            // Get the database context using JOOQ
+            // Configure MinLowerLayerProtocol to use UTF-8 encoding
+            MinLowerLayerProtocol utf = new MinLowerLayerProtocol();
+            utf.setCharset("UTF-8");
+            context.setLowerLayerProtocol(utf);
+
+            // Disable validation to accept all HL7 messages
+            context.setValidationRuleBuilder(new NoValidationBuilder());
+
+            int port = 1010;
+            server = context.newServer(port, false);
+
             DSLContext dslContext = DatabaseConnection.getInstance().getContext();
 
             server.registerApplication("ADT", "A01", new ADTMessageHandler(dslContext, communicationsController));
-
-            // Register the handler for BAR P05 messages
             server.registerApplication("BAR", "P05", new BARMessageSender(dslContext, communicationsController));
 
-            //Register the ConnectionListener to get notified if Connection comes in or gets lost
             server.registerConnectionListener(new TheConnectionListener());
 
-            // Start the server and keep it running
             server.startAndWait();
 
-            System.out.println("HL7 Server started on port 1010...");
+            System.out.println("HL7 Server started on port " + port);
         } catch (Exception e) {
             e.printStackTrace();
+            throw new RuntimeException("Error starting HL7 Server", e);
         }
     }
 }
-
