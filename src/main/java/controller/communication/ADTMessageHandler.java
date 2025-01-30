@@ -64,7 +64,14 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         try {
             // Extract patient and admission details
             PatientRecord patient = processPatient(adtMessage);
+            if (patient == null) {
+                return createErrorACK(message, "AE", "Patient data is missing or invalid.");
+            }
+
             FallRecord fall = processFall(adtMessage, patient);
+            if (patient == null) {
+                return createErrorACK(message, "AE", "Patient data is missing or invalid.");
+            }
 
             //Check if procedures are included in the message
             if (adtMessage.getPROCEDUREReps() > 0) {
@@ -77,7 +84,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             if(adtMessage.getDG1Reps()>0) {
                 handleDiagnoses(adtMessage, fall);
             } else {
-                System.out.println("No diagnoses found in the message");
+                return createErrorACK(message, "AE", "No diagnosis found in message.");
             }
 
             // Log the processed message
@@ -117,6 +124,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             msa.getAcknowledgmentCode().setValue(acknowledgmentCode); // Set acknowledgment code (e.g., "AA", "AE", "AR")
             msa.getTextMessage().setValue(errorMessage); // Set the error message
 
+            System.err.println("Sending negative ACK: " + errorMessage);
             return ack;
         } catch (IOException e) {
             throw new HL7Exception("Failed to generate ACK: " + e.getMessage(), e);
