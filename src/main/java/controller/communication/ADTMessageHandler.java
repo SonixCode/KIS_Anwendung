@@ -251,7 +251,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 System.out.println("Error: Fall with ID " + alternateVisitID + " not found.");
                 throw new IllegalArgumentException("Fall not found");
             }
-
+            mapFallData(adt,fall,patient);
+            fall.store();
             System.out.println("Updating existing fall with ID: " + alternateVisitID);
         } else if (visitNumber != null) {
             // Nur eine ID vorhanden: Neuer Fall
