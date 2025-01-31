@@ -336,24 +336,26 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private void handleDiagnoses(ADT_A01 adt, FallRecord fall) throws HL7Exception {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
             //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
-            if(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID() != null) {
-                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID());
+            if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null) {
+                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue());
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
                 mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
+
+                //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
+                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
+                String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
+                DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
+                diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
+                diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
+                diagIDs.store();
             }
             else {
                 //create a new diagnosis
                 DiagnoseRecord diagnosis = db.newRecord(Diagnose.DIAGNOSE);
                 mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
-                //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
-                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier()); //KIS-ID
-                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi3_UniversalID()); //OPS - ID
-                DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
-                diagIDs.setOpsDiagId(Integer.valueOf(diagID));
-                diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
-                diagIDs.store();
+
 
             }
         }
@@ -377,15 +379,16 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         diagnosis.setFreitext(freitext);
 
-        String diagnoseDate = "19000101";
+        String diagnoseDate = "19000101000000";
         if(adt.getDG1().getDg15_DiagnosisDateTime().getValue() != null) {
             diagnoseDate = adt.getDG1().getDg15_DiagnosisDateTime().getValue();
         }
-        diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddss")));
+        diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        diagnosis.setDiagnoseStatus(diagnosis.getDiagnoseStatus());
+        diagnosis.setDiagnoseStatus(adt.getDG1().getDiagnosisPriority().getValue());
+        diagnosis.setDiagnoseTyp(adt.getDG1().getDiagnosisType().getValue());
 
-        diagnosis.setDiagnoseStellerId(111111);
+        diagnosis.setDiagnoseStellerId(Integer.valueOf(adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue()));
         diagnosis.setErstellername(111111);
     }
 
@@ -411,6 +414,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         op.setOpEnde(LocalDateTime.of(1900, 1, 1, 0, 0, 0)); // Standardwert: 01.01.1900 00:00:00
         op.setErstellername(111111); // Erstellername ist KIS
         op.setOpBericht("Die Prozeduren von dieser OP wurden vom KIS durchgeführt.");
+        op.store();
 
         String procedureID = null;
         String procedureKISID = null;
@@ -418,18 +422,19 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // IDs aus der HL7-Nachricht auslesen
             String procedureCode = adt.getPROCEDURE(i).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
-            procedureID = adt.getPROCEDURE(i).getPR1().getPr119_ProcedureIdentifier().getUniversalID().getValue();
-            procedureKISID = adt.getPROCEDURE(i).getPR1().getPr119_ProcedureIdentifier().getEntityIdentifier().getValue();
+            procedureID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getUniversalID().getValue(); //KIS
+            procedureKISID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getEntityIdentifier().getValue(); //OPS
+
+            System.out.println("KISID: " + procedureKISID + "OPS-ID: " + procedureID);
 
 
             ProzedurRecord procedure;
 
             // Überprüfung, ob eine oder zwei IDs gesendet wurden
-            if (procedureCode != null && procedureID != null) {
+            if (procedureKISID != null && procedureID != null) {
                 // Beide IDs vorhanden: Prozedur existiert -> Aktualisieren
                 procedure = db.fetchOne(Prozedur.PROZEDUR,
-                        Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())
-                                .and(Prozedur.PROZEDUR.OPS_CODE.eq(procedureCode)));
+                        Prozedur.PROZEDUR.OP_ID.eq(Integer.valueOf(procedureID)));
 
                 if (procedure == null) {
                     System.out.println("Error: Procedure with code " + procedureCode + " not found.");
@@ -437,20 +442,23 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 }
 
                 System.out.println("Updating existing procedure with code: " + procedureCode);
-            } else if (procedureCode != null) {
+            } else if (procedureKISID != null) {
                 // Nur eine ID vorhanden: Neue Prozedur erstellen
                 System.out.println("Creating a new procedure with code: " + procedureCode);
                 procedure = db.newRecord(Prozedur.PROZEDUR);
+                mapProcedureData(adt, procedure, op, i);
+                procedure.store();
+
             } else {
                 // Keine gültige ID -> Fehler werfen
                 throw new IllegalArgumentException("No valid procedure ID provided in the HL7 message.");
             }
 
             // Mappe die Daten der Prozedur
-            mapProcedureData(adt, procedure, op, i);
+            //mapProcedureData(adt, procedure, op, i);
 
             // Speichern oder Aktualisieren der Prozedur
-            procedure.store();
+            //procedure.store();
         }
         // Neuen Eintrag in der Prozedur_IDs-Tabelle mit der KIS-ID erstellen
         if (procedureKISID != null && procedureID != null) {

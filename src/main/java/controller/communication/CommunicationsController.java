@@ -539,6 +539,7 @@ public class CommunicationsController {
                     int diagIDKIS = diagID.getKisDiagId();
                     dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagIDKIS)); //KIS-ID (DG1.20.3 - Universal Id)
                 }
+
             }
         }
 
