@@ -265,6 +265,16 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             mapFallData(adt,fall,patient);
             fall.store();
             System.out.println("Updating existing fall with ID: " + alternateVisitID);
+
+            //check if case is already in IDs-Table
+            FallIdsRecord id = db.fetchOne(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)));
+            if(id == null) {
+                //new entry for case_IDs
+                FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
+                caseIDs.setOpsFallId(fall.getFallId());
+                caseIDs.setKisFallId(Integer.valueOf(visitNumber));
+                caseIDs.store();
+            }
         } else if (visitNumber != null) {
             // Nur eine ID vorhanden: Neuer Fall
             System.out.println("Creating a new fall");
@@ -463,8 +473,20 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                     System.out.println("Error: Procedure with code " + procedureCode + " not found.");
                     throw new IllegalArgumentException("Procedure not found");
                 }
-
                 System.out.println("Updating existing procedure with code: " + procedureCode);
+                mapProcedureData(adt, procedure, op, i);
+                procedure.store();
+
+                //check if procedure is in entry table
+                ProzedurIdsRecord id = db.fetchOne(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.OPS_PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
+                if(id == null) {
+                    ProzedurIdsRecord prozedurIds = db.newRecord(ProzedurIds.PROZEDUR_IDS);
+                    prozedurIds.setOpsProzedurId(Integer.valueOf(procedureID)); // OPS-ID
+                    prozedurIds.setKisProzedurId(Integer.valueOf(procedureKISID)); // KIS-ID
+                    prozedurIds.store();
+                    System.out.println("Created new entry for procedure-id");
+                }
+
             } else if (procedureKISID != null) {
                 // Nur eine ID vorhanden: Neue Prozedur erstellen
                 System.out.println("Creating a new procedure with code: " + procedureCode);
@@ -472,23 +494,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 mapProcedureData(adt, procedure, op, i);
                 procedure.store();
 
+                //Neuen Eintrag in der Prozedur_IDs-Tabelle mit der KIS-ID erstellen
+                ProzedurIdsRecord prozedurIds = db.newRecord(ProzedurIds.PROZEDUR_IDS);
+                prozedurIds.setOpsProzedurId(procedure.getProzedurId()); // OPS-ID
+                prozedurIds.setKisProzedurId(Integer.valueOf(procedureKISID)); // KIS-ID
+                prozedurIds.store();
+                System.out.println("Created new entry for procedure-id");
+
             } else {
                 // Keine gültige ID -> Fehler werfen
                 throw new IllegalArgumentException("No valid procedure ID provided in the HL7 message.");
             }
-
-            // Mappe die Daten der Prozedur
-            //mapProcedureData(adt, procedure, op, i);
-
-            // Speichern oder Aktualisieren der Prozedur
-            //procedure.store();
-        }
-        // Neuen Eintrag in der Prozedur_IDs-Tabelle mit der KIS-ID erstellen
-        if (procedureKISID != null && procedureID != null) {
-            ProzedurIdsRecord prozedurIds = db.newRecord(ProzedurIds.PROZEDUR_IDS);
-            prozedurIds.setOpsProzedurId(Integer.valueOf(procedureID)); // OPS-ID
-            prozedurIds.setKisProzedurId(Integer.valueOf(procedureKISID)); // KIS-ID
-            prozedurIds.store();
         }
     }
 
