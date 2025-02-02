@@ -441,7 +441,7 @@ public class DiagnosisController {
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
             newDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
-            newDiagnosis.setDiagnoseStatus("U"); //TODO: default value
+            newDiagnosis.setDiagnoseStatus("1"); //TODO: default value
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");

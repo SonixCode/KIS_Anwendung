@@ -8,10 +8,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Diagnose;
 import model.db.jooq.tables.Fall;
@@ -129,6 +131,13 @@ public class CaseOverviewController{
             Stage stage = new Stage();
             stage.setTitle("Diagnosen für Fall-ID: " + selectedCase.getFallId());
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
+            stage.show();
             stage.show();
 
             System.out.println("Diagnosis window opened for Fall ID: " + selectedCase.getFallId());
@@ -226,6 +235,14 @@ public class CaseOverviewController{
             Stage stage = new Stage();
             stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
+            stage.show();
+
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();

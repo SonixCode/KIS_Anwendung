@@ -7,8 +7,8 @@
 
 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="513.0" prefWidth="827.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.DiagnosisController">
 	<children>
-		<Button layoutX="200.0" layoutY="473.0" mnemonicParsing="false" onAction="#editeDiagnosis" text="Bearbeiten" />
-        <Button layoutX="300.0" layoutY="473.0" onAction="#cancelDiagnosis" mnemonicParsing="false" text="Stornieren" />
+		<Button layoutX="55.0" layoutY="257.0" mnemonicParsing="false" onAction="#editeDiagnosis" text="Bearbeiten" />
+        <Button layoutX="189.0" layoutY="257.0" mnemonicParsing="false" onAction="#cancelDiagnosis" text="Stornieren" />
       <TableView fx:id="diagnosisTable" layoutX="29.0" layoutY="21.0" prefHeight="200.0" prefWidth="763.0">
          <columns>
             <TableColumn fx:id="Diagnose_col" prefWidth="128.0" text="Diagnose" />
