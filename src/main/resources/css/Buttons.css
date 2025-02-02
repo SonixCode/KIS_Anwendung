@@ -1,0 +1,34 @@
+.button {
+    -fx-background-color: #a8e6a2; /* Light green color */
+    -fx-text-fill: #ffffff; /* White text color */
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 16px;
+    -fx-border-color: #6abf69; /* Slightly darker green border */
+    -fx-border-width: 2px;
+}
+
+.button:hover {
+    -fx-background-color: #8edc88; /* Slightly darker green on hover */
+}
+
+.button:pressed {
+    -fx-background-color: #6abf69; /* Even darker green on press */
+}
+
+.button:disabled {
+    -fx-background-color: #c8e6c9; /* Faded green when disabled */
+    -fx-text-fill: #7d997d; /* Muted text color */
+    -fx-border-color: #a8d5a2;
+}
+/* Background styling */
+.hospital-background {
+    /*-fx-background-color: #11d5f0; /* Light green color */
+    /*-fx-background-image: url("/Bilder/Background3.png"); /* Custom background image */
+    -fx-background-size: cover; /* Maintain image quality without stretching */
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+
+}

@@ -116,6 +116,8 @@ public class DicomCFind {
 
                 // Step 3: Query for images within the series
                 List<AttributeList> images = performCFind(
+
+
                         "IMAGE",               // Query Level
                         TagFromName.SeriesInstanceUID, // Filter by SeriesInstanceUID
                         seriesUID              // Filter value

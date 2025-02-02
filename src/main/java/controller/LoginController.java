@@ -10,10 +10,12 @@ import controller.overview.cases.CaseOverviewController;
 import controller.overview.op.OPOverviewController;
 import controller.overview.op.ProcedureOverviewController;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import model.db.jooq.tables.StammdatenPersonal;
 import model.db.jooq.tables.records.StammdatenPersonalRecord;
@@ -110,6 +112,12 @@ public class LoginController {
                 );
                 stage = (Stage) usernameField.getScene().getWindow();
                 stage.setScene(new Scene(root));
+                Screen screen = Screen.getPrimary();
+                Rectangle2D bounds = screen.getVisualBounds();
+                stage.setX(bounds.getMinX());
+                stage.setY(bounds.getMinY());
+                stage.setWidth(bounds.getWidth());
+                stage.setHeight(bounds.getHeight());
                 stage.setTitle("OPS");
                 break;
             }

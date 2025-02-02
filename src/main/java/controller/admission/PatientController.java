@@ -206,9 +206,6 @@ public class PatientController {
                     geschlechtId = "d";
                 }
 
-                if (geschlechtId == null) {
-                    throw new IllegalArgumentException("Invalid gender selection.");
-                }
                 // create a new row in the Dataset with the saved values
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
                 newPatient.setVorname(firstname);

@@ -4,8 +4,10 @@ import controller.overview.OverviewController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
@@ -100,6 +102,12 @@ public class AdmissionController {
             Stage stage = new Stage();
             stage.setTitle("Fall anlegen");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
@@ -122,6 +130,12 @@ public class AdmissionController {
             Stage stage = new Stage();
             stage.setTitle("Diagnose");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
@@ -148,6 +162,12 @@ public class AdmissionController {
             Stage stage = new Stage();
             stage.setTitle("OP anlegen");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
@@ -181,6 +201,12 @@ public class AdmissionController {
             Stage stage = new Stage();
             stage.setTitle("Prozedur anlegen");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
             stage.show();
         } catch (IOException e) {
             System.out.println("Error loading the Procedure window.");
@@ -212,6 +238,12 @@ public class AdmissionController {
             Stage stage = new Stage();
             stage.setTitle("Edit Patient");
             stage.setScene(new Scene(root));
+            Screen screen = Screen.getPrimary();
+            Rectangle2D bounds = screen.getVisualBounds();
+            stage.setX(bounds.getMinX());
+            stage.setY(bounds.getMinY());
+            stage.setWidth(bounds.getWidth());
+            stage.setHeight(bounds.getHeight());
             stage.show();
         } catch (IOException e) {
             e.printStackTrace();
