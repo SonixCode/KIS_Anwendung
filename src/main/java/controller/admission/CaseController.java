@@ -111,9 +111,11 @@ public class CaseController {
 
         System.out.println("Initialize Case-Tab!");
         // Load patient details if patientId is provided
+
         if (patientId != null) {
             loadPatientDetails(patientId);
-
+            loadStations();
+            loadFallTypes();
             // Load case details if caseId is provided (for editing)
             if (caseId != null) {
                 loadCaseDetails(caseId);
@@ -122,45 +124,19 @@ public class CaseController {
             else{
                 loadNextFallID();
                 loadErstellung();
-                loadStations();
-                removeRow(7);
-                removeRow(7);
-            if (patientId != null) {
-                loadPatientDetails(patientId);
-                loadStations();
-                loadFallTypes();
-                // Load case details if caseId is provided (for editing)
-                if (caseId != null) {
-                    loadCaseDetails(caseId);
-                    loadAenderung();
-                }
-                else{
-                    loadNextFallID();
-                    loadErstellung();
-                    removeRow(8);
-                    removeRow(8);
-                }
-            } else {
-                loadNextFallID();
-                loadStations();
-                loadFallTypes();
-                loadErstellung();
                 removeRow(8);
                 removeRow(8);
             }
         } else {
             loadNextFallID();
             loadStations();
+            loadFallTypes();
             loadErstellung();
-            removeRow(7);
-            removeRow(7);
+            removeRow(8);
+            removeRow(8);
         }
 
     }
-    /**
-     * temporary remove a row from the grid
-     * @param rowIndex index of the row in the grid
-     */
     public void removeRow ( int rowIndex){
         gridPane.getChildren().removeIf(child -> {
             Integer row = GridPane.getRowIndex(child);
@@ -234,42 +210,38 @@ public class CaseController {
             e.printStackTrace();
             System.out.println("Failed to load stations.");
         }
-
-
-        /*/**
-         * Loads types into the statusTypeComboBox from the StammdatenTypFall table.
-         */
-        private void loadFallTypes() {
-            try {
-
-                List<String> types = context
-                        .select(StammdatenTypFall.STAMMDATEN_TYP_FALL.STATUSTYP_ID)
-                        .from(model.db.jooq.tables.StammdatenTypFall.STAMMDATEN_TYP_FALL)
-                        .fetchInto(String.class);
-
-                ObservableList<String> observableTypes = FXCollections.observableArrayList(types);
-                caseType.setItems(observableTypes);
-
-                System.out.println("Types loaded into ComboBox.");
-            } catch (Exception e) {
-                e.printStackTrace();
-                System.out.println("Failed to load Types into ComboBox.");
-            }
-        }
-        /**
-         * Loads personnel IDs into the `caseErstellername` ComboBox.
-         */
-        private void loadErstellung () {
-            caseErstellerID.setText(Integer.toString(userID));
-            caseErstellungsdatum.setText(
-                    LocalDateTime.now().format(formatter)
-            );
-
     }
 
     /**
-     * load user ID in case of editing
+     * Loads types into the statusTypeComboBox from the StammdatenTypFall table.
      */
+    private void loadFallTypes() {
+        try {
+
+            List<String> types = context
+                    .select(StammdatenTypFall.STAMMDATEN_TYP_FALL.STATUSTYP_ID)
+                    .from(model.db.jooq.tables.StammdatenTypFall.STAMMDATEN_TYP_FALL)
+                    .fetchInto(String.class);
+
+            ObservableList<String> observableTypes = FXCollections.observableArrayList(types);
+            caseType.setItems(observableTypes);
+
+            System.out.println("Types loaded into ComboBox.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load Types into ComboBox.");
+        }
+    }
+    /**
+     * Loads personnel IDs into the `caseErstellername` ComboBox.
+     */
+    private void loadErstellung () {
+        caseErstellerID.setText(Integer.toString(userID));
+        caseErstellungsdatum.setText(
+                LocalDateTime.now().format(formatter)
+        );
+
+    }
 
     private void loadAenderung() {
         caseNutzer.setText(Integer.toString(userID));
@@ -279,77 +251,21 @@ public class CaseController {
     }
 
 
-        /**
-         * Creates a new case record in the database.
-         */
-        @FXML
-        public void saveCase() {
-            System.out.println("Creating cases...");
-            try {
-                String fallid = caseFallId.getText(); //TODO: wenn Langeweile kann man das kürzen
-                String patientText = casePatientenId.getText();
-                Integer patientenid = Integer.parseInt(patientText.split(":")[0].trim());
-                LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
-                LocalDateTime entlassungsdatum = caseEntlassungsdatum.getLocalDateTime();
-                String station = caseStation.getValue();
-                Integer ersteller_ID = Integer.parseInt(caseErstellerID.getText());
-                String type = caseType.getValue();
-
-                // Correct parsing for erstellungsdatum
-                String erstellungsdatumText = caseErstellungsdatum.getText().replace(" ", "T");
-                LocalDateTime erstellungsdatum = LocalDateTime.parse(erstellungsdatumText);
-
-                if (caseId == null) { // if we don´t have a case, create one
-                    FallRecord newFall = context.newRecord(Fall.FALL);
-                    newFall.setFallId(Integer.valueOf(fallid));
-                    newFall.setPatientenId(patientenid);
-                    newFall.setAufnahmedatum(aufnahmedatum);
-                    newFall.setEntlassungsdatum(entlassungsdatum);
-                    newFall.setStation(station);
-                    newFall.setErstellername(ersteller_ID);
-                    newFall.setErstellungsdatum(erstellungsdatum);
-                    newFall.setNutzer(userID);
-                    newFall.setAenderungsdatum(LocalDateTime.now());
-                    newFall.setTyp(type);
-
-                    newFall.store();
-                    Stage stage = (Stage) caseFallId.getScene().getWindow();
-                    stage.close();
-                    System.out.println("New case record created successfully.");
-                } else {
-                    saveCaseChanges();
-                    Stage stage = (Stage) caseFallId.getScene().getWindow();
-                    stage.close();
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                System.out.println("Error creating case.");
-            }
-        }
-
-
-    /**
-     * Called when the "Save" button is clicked. Creates a new case and clears the input fields.
-
-     */
-    public void saveCaseDetails () {
-        createCase();
-    }
-
     /**
      * Creates a new case record in the database.
      */
     @FXML
-    public void createCase() {
+    public void saveCase() {
         System.out.println("Creating cases...");
         try {
-            String fallid = caseFallId.getText();
+            String fallid = caseFallId.getText(); //TODO: wenn Langeweile kann man das kürzen
             String patientText = casePatientenId.getText();
             Integer patientenid = Integer.parseInt(patientText.split(":")[0].trim());
             LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
             LocalDateTime entlassungsdatum = caseEntlassungsdatum.getLocalDateTime();
             String station = caseStation.getValue();
             Integer ersteller_ID = Integer.parseInt(caseErstellerID.getText());
+            String type = caseType.getValue();
 
             // Correct parsing for erstellungsdatum
             String erstellungsdatumText = caseErstellungsdatum.getText().replace(" ", "T");
@@ -366,6 +282,7 @@ public class CaseController {
                 newFall.setErstellungsdatum(erstellungsdatum);
                 newFall.setNutzer(userID);
                 newFall.setAenderungsdatum(LocalDateTime.now());
+                newFall.setTyp(type);
 
                 newFall.store();
                 Stage stage = (Stage) caseFallId.getScene().getWindow();
@@ -375,25 +292,6 @@ public class CaseController {
                 saveCaseChanges();
                 Stage stage = (Stage) caseFallId.getScene().getWindow();
                 stage.close();
-                    if (caseRecord.getAufnahmedatum() != null) {
-                        caseAufnahmedatum.setLocalDateTime(caseRecord.getAufnahmedatum().toLocalDate().atStartOfDay());
-                    }
-                    if (caseRecord.getEntlassungsdatum() != null) {
-                        caseEntlassungsdatum.setLocalDateTime(caseRecord.getEntlassungsdatum().toLocalDate().atStartOfDay());
-                    }
-                    loadStations(); // TODO: check why null exception
-                    caseStation.setValue(caseRecord.getStation());
-                    caseType.setValue(caseRecord.getTyp());
-                    caseErstellerID.setText(caseRecord.getErstellername().toString());
-                    String formattedDate = caseRecord.getErstellungsdatum().format(formatter);
-                    caseErstellungsdatum.setText(formattedDate);
-                    System.out.println("Case details loaded successfully for Case ID: " + caseId);
-                } else {
-                    System.out.println("No data found for Case ID: " + caseId);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                System.out.println("Error loading case details for Case ID: " + caseId);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -425,7 +323,7 @@ public class CaseController {
                 }
                 loadStations(); // TODO: check why null exception
                 caseStation.setValue(caseRecord.getStation());
-
+                caseType.setValue(caseRecord.getTyp());
                 caseErstellerID.setText(caseRecord.getErstellername().toString());
                 String formattedDate = caseRecord.getErstellungsdatum().format(formatter);
                 caseErstellungsdatum.setText(formattedDate);

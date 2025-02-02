@@ -427,35 +427,6 @@ public class DiagnosisController {
                 updateExistingDiagnosis(formatter); // Call the update method
                 return; // Exit after updating
             }
-
-            // Check if we are editing an existing record
-            if (selectedCaseID != null) {
-                // Fetch the existing DiagnoseRecord using the selected Case ID and OP ID (if applicable)
-                DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
-                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(selectedCaseID)
-                                .and(Diagnose.DIAGNOSE.OP_ID.eq(selectedOpID)))
-                        .fetchOne();
-
-                if (existingDiagnosis != null) {
-                    // Update the existing record with new values
-                    existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
-                    existingDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
-                    existingDiagnosis.setFreitext(freeText.getText());
-                    existingDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
-                    existingDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
-                    existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
-                    existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
-                    existingDiagnosis.setNutzer(userID);
-                    existingDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
-                    // Store the updated record
-                    existingDiagnosis.store();
-
-                    System.out.println("Diagnosis updated successfully.");
-                } else {
-                    System.out.println("No existing diagnosis found for editing. Creating a new one.");
-                }
-            }
-
             // If no existing record is found, create a new one
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
 
@@ -504,7 +475,7 @@ public class DiagnosisController {
                 existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                 existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                 existingDiagnosis.setNutzer(userID);
-                existingDiagnosis.setDiagnoseStatus("U"); //TODO: default value
+                existingDiagnosis.setDiagnoseStatus("0"); //TODO: default value
                 existingDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
 
                 // Store the updated record
