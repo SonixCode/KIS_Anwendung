@@ -155,6 +155,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
             mapPatientData(adt, patient);
             patient.store();
+            //check if patient is already in IDs - table
+            IdsRecord id = db.fetchOne(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(Integer.valueOf(patientID)));
+            if(id == null) {
+                //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+                String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
+                String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
+                IdsRecord patIDs = db.newRecord(Ids.IDS);
+                patIDs.setOpsPatId(Integer.valueOf(patOPSID));
+                patIDs.setKisPatId(Integer.valueOf(patKISID));
+                patIDs.store();
+            }
             return patient;
         }
         else {
@@ -342,6 +353,24 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
 
+                //check if diagnosis is already in IDs - table
+                DiagnoseIdsRecord id = db.fetchOne(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(Integer.valueOf(diagID)));
+                if(id == null) {
+                    //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
+                    String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
+                    String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
+                    DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
+                    diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
+                    diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
+                    diagIDs.store();
+                }
+            }
+            else {
+                //create a new diagnosis
+                DiagnoseRecord diagnosis = db.newRecord(Diagnose.DIAGNOSE);
+                mapDiagnosisData(adt, diagnosis, fall, i);
+                diagnosis.store();
+
                 //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
                 String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
                 String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
@@ -349,12 +378,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
                 diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
                 diagIDs.store();
-            }
-            else {
-                //create a new diagnosis
-                DiagnoseRecord diagnosis = db.newRecord(Diagnose.DIAGNOSE);
-                mapDiagnosisData(adt, diagnosis, fall, i);
-                diagnosis.store();
 
 
             }
