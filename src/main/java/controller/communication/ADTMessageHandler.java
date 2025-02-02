@@ -155,8 +155,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             mapPatientData(adt, patient);
             patient.store();
             //check if patient is already in IDs - table
-            IdsRecord id = db.fetchOne(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(Integer.valueOf(patientID)));
-            if(id == null) {
+            boolean idExists = db.fetchExists(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(Integer.valueOf(patientID)));
+            if(!idExists) {
                 //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
                 String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
                 String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
@@ -255,8 +255,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             System.out.println("Updating existing fall with ID: " + alternateVisitID);
 
             //check if case is already in IDs-Table
-            FallIdsRecord id = db.fetchOne(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)));
-            if(id == null) {
+            boolean idExists = db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)));
+            if(!idExists) {
                 //new entry for case_IDs
                 FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
                 caseIDs.setOpsFallId(fall.getFallId());
@@ -297,7 +297,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             // Define the custom formatter for the date format yyyyMMddHHmmss
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
             // Parse the admit date
-            String admitDateTime = "19000101";
+            String admitDateTime = "19000101000000";
             if(adt.getPV1().getAdmitDateTime().getValue() != null) {
                 admitDateTime = adt.getPV1().getAdmitDateTime().getValue();
             }
@@ -349,8 +349,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 diagnosis.store();
 
                 //check if diagnosis is already in IDs - table
-                DiagnoseIdsRecord id = db.fetchOne(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(Integer.valueOf(diagID)));
-                if(id == null) {
+                boolean idExists = db.fetchExists(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(Integer.valueOf(diagID)));
+                if(!idExists) {
                     //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
                     String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
                     String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
@@ -462,9 +462,9 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 mapProcedureData(adt, procedure, op, i);
                 procedure.store();
 
-                //check if procedure is in entry table
-                ProzedurIdsRecord id = db.fetchOne(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.OPS_PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
-                if(id == null) {
+                //check if procedure exists in id-table
+                boolean idExists = db.fetchExists(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.OPS_PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
+                if(!idExists) {
                     ProzedurIdsRecord prozedurIds = db.newRecord(ProzedurIds.PROZEDUR_IDS);
                     prozedurIds.setOpsProzedurId(Integer.valueOf(procedureID)); // OPS-ID
                     prozedurIds.setKisProzedurId(Integer.valueOf(procedureKISID)); // KIS-ID
@@ -519,7 +519,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         procedure.setProzedurDatum(LocalDateTime.parse(procedureDateValue, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        procedure.setDurchgefuehrtVon(111111);
+        procedure.setDurchgefuehrtVon(111111); //TODO make it flexible?
         procedure.setErstellername(111111);
 
         String procedureDescription = adt.getPROCEDURE(index).getPR1().getProcedureDescription().getValue();

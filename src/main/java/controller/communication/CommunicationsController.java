@@ -480,10 +480,7 @@ public class CommunicationsController {
             pv1.getAlternateVisitID().getAssigningAuthority().getNamespaceID().setValue("KIS");
         }
 
-        // Set Admit Date (PV1.44), ensuring it is never null. Default to the current timestamp if missing
-        pv1.getAdmitDateTime().setValue(fallRecord != null && fallRecord.getAufnahmedatum() != null ?
-                fallRecord.getAufnahmedatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) :
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+        pv1.getAdmitDateTime().setValue(fallRecord.getAufnahmedatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
         // Set Discharge Date (PV1.45)
         if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) pv1.getDischargeDateTime().setValue(fallRecord.getEntlassungsdatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
@@ -510,11 +507,11 @@ public class CommunicationsController {
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
                 dg1.getDg15_DiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
                 dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp()); //DG1.6
-                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15 TODO: muss optional sein(aber in unserem DB erforderlich)
+                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15
                 if (diagnose.getFreitext() != null) dg1.getDiagnosisCodeDG1().getText().setValue(diagnose.getFreitext());
 
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
-                if (diagnosingClinician != null) { //TODO: muss optional sein(aber in unserem DB erforderlich)
+                if (diagnosingClinician != null) {
                     dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
                 }
             }
