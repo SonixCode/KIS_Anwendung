@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import java.util.Optional;
 
 
 /**
@@ -142,14 +143,12 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         System.err.println("Error: " + errorMessage);
     }
 
-
     /**
      * Processes patient information from the HL7 ADT message.
      * @param adt HL7 ADT message.
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-
         if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
@@ -192,17 +191,11 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private void mapPatientData(ADT_A01 adt, PatientRecord patient) {
         // Extract and map patient details
         try {
-            String firstName = "KIS";
-            if (adt.getPID().getPatientName(0).getGivenName().getValue() != null) {
-                firstName = adt.getPID().getPatientName(0).getGivenName().getValue();
-            }
-            patient.setVorname(firstName); //if null, set Default first Name: "KIS"
+            // Set Vorname (First Name) with default "KIS"
+            patient.setVorname(Optional.ofNullable(adt.getPID().getPatientName(0).getGivenName().getValue()).orElse("KIS"));
 
-            String lastName = "KIS";
-            if(adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue() != null) {
-                lastName = adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue();
-            }
-            patient.setNachname(lastName); //Default last name: "KIS"
+            // Set Nachname (Last Name) with default "KIS"
+            patient.setNachname(Optional.ofNullable(adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue()).orElse("KIS"));
 
             String gender = "U";
             if(adt.getPID().getAdministrativeSex().getValue() != null) {
@@ -210,11 +203,9 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             }
             patient.setGeschlecht(gender); //Default Gender: "U"
 
-            String birthDate = "19000101";
-            if(adt.getPID().getDateTimeOfBirth().getValue() != null) {
-                birthDate = adt.getPID().getDateTimeOfBirth().getValue();
-            }
-            patient.setGeburtsdatum(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd"))); //Default birth date: 01.01.1900
+            // Set Geburtsdatum (Birth Date) with default "19000101"
+            String birthDate = Optional.ofNullable(adt.getPID().getDateTimeOfBirth().getValue()).orElse("19000101");
+            patient.setGeburtsdatum(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd")));
 
             if(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue() != null) {   //check for PLZ
                 patient.setPlz(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue());
@@ -229,7 +220,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Fehler beim Mapping der Patientendaten: " + e.getMessage());
-
         }
     }
 
@@ -239,8 +229,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @param patient Associated PatientRecord.
      * @return Processed FallRecord object.
      */
-
-
     private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
 
         // Zugriff auf PV1-Segment der HL7-Nachricht
@@ -286,16 +274,13 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             caseIDs.setOpsFallId(fall.getFallId());
             caseIDs.setKisFallId(Integer.valueOf(visitNumber));
             caseIDs.store();
-
         } else {
             // Keine gültige ID -> Fehler werfen
             throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
         }
-        //mapFallData(adt, fall, patient);
-        //fall.store();
-
+        mapFallData(adt, fall, patient);
+        fall.store();
         return fall;
-
     }
 
     /**

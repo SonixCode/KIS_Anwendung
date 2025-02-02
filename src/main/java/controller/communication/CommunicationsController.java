@@ -436,139 +436,113 @@ public class CommunicationsController {
         BAR_P05 bar = new BAR_P05();
         bar.initQuickstart("BAR", "P05", "P");
 
-        //MSH
+        // MSH
         MSH msh = bar.getMSH();
         msh.getSendingApplication().getNamespaceID().setValue("OPS");
         msh.getReceivingApplication().getNamespaceID().setValue("KIS");
 
-        //PID
+
+        // PID
         PID pid = bar.getPID();
-
-
         pid.getPatientID().getIDNumber().setValue(String.valueOf(patient.getPatientenId())); //OPS-ID (PID.2.1 - Id Number)
         pid.getPatientID().getAssigningAuthority().getNamespaceID().setValue("OPS");
-        pid.getAdministrativeSex().setValue(patient.getGeschlecht());
+
         IdsRecord idsRecord = getIdsDataFromDatabase(patient.getPatientenId()); //KIS-ID (PID.4.1 - Id Number)
-        if(idsRecord != null) {
-            int kisID = idsRecord.getKisPatId();
-            pid.getAlternatePatientIDPID(0).getIDNumber().setValue(String.valueOf(kisID));
-        }
+        if(idsRecord != null) pid.getAlternatePatientIDPID(0).getIDNumber().setValue(String.valueOf(idsRecord.getKisPatId()));
 
         pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
         pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
+        pid.getAdministrativeSex().setValue(patient.getGeschlecht());
+        if (patient.getGeburtsdatum() != null) pid.getDateTimeOfBirth().setValue(patient.getGeburtsdatum().toString().replace("-", ""));
+        if (patient.getStrasse() != null)  pid.getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().setValue(patient.getStrasse());
+        if (patient.getPlz() != null)  pid.getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
+        if (patient.getStadt() != null)  pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
+        if (patient.getLand() != null)  pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
+        if (patient.getKrankenversichertennr() != null) pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
 
-        if (patient.getGeburtsdatum() != null) {
-            String birthDate = patient.getGeburtsdatum().toString().replace("-", "");  // Entfernt das "-"
-            pid.getDateTimeOfBirth().setValue(birthDate);  // Format: YYYYMMDD
-        }
 
-        if (patient.getPlz() != null) {
-            pid.getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
-        }
-        if (patient.getStadt() != null) {
-            pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
-        }
-        if (patient.getStrasse() != null) {
-            pid.getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().setValue(patient.getStrasse());
-        }
-        if (patient.getLand() != null) {
-            pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
-        }
-
-        if (patient.getKrankenversichertennr() != null) {
-            pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
-        }
-
-        //EVN
+        // EVN
         EVN evn = bar.getEVN();
         evn.getEventTypeCode().setValue("A01"); //A01: Patientenaufnahme
-        String recordedDateTime = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        evn.getRecordedDateTime().setValue(recordedDateTime);
+        evn.getRecordedDateTime().setValue(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        //VISIT
-        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
-        //if there are several cases for one patient: send the latest case
+        // Retrieve the latest case (Fall) for the patient
         FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
-        //set statustyp for the case
-        pv1.getPatientClass().setValue(fallRecord.getStatustyp());
 
-
-        int caseID = fallRecord.getFallId();
-        pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(caseID)); //OPS-ID in pv1.19-Visit Number
+        // PV1
+        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
+        pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(fallRecord.getFallId())); //OPS-ID in pv1.19-Visit Number
         pv1.getVisitNumber().getAssigningAuthority().getNamespaceID().setValue("OPS");
+
         FallIdsRecord fallIdRecord = getFallIds(fallRecord.getFallId()); //KIS-ID in alternate Visit ID
-        if(fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
-            int kisID = fallIdRecord.getKisFallId();
-            pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(kisID));
+        if (fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
+            pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(fallIdRecord.getKisFallId()));
             pv1.getAlternateVisitID().getAssigningAuthority().getNamespaceID().setValue("KIS");
         }
-        pv1.getAssignedPatientLocation().getPointOfCare().setValue(fallRecord.getStation());
 
-        //send admit date of the case
-        if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
-            String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-            pv1.getAdmitDateTime().setValue(admitDate);
-        }
-        //send discharge date of case
-        if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) {
-            String dischargeDate = fallRecord.getEntlassungsdatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-            pv1.getDischargeDateTime().setValue(dischargeDate);
-        }
-        //DG1 for diagnoses
+        // Set Admit Date (PV1.44), ensuring it is never null. Default to the current timestamp if missing
+        pv1.getAdmitDateTime().setValue(fallRecord != null && fallRecord.getAufnahmedatum() != null ?
+                fallRecord.getAufnahmedatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) :
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+
+        // Set Discharge Date (PV1.45)
+        if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) pv1.getDischargeDateTime().setValue(fallRecord.getEntlassungsdatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+
+        // Set Station (PV1.3), ensuring it is never null. Default to "UNBEKANNT"
+        pv1.getAssignedPatientLocation().getPointOfCare().setValue(fallRecord != null && fallRecord.getStation() != null ? fallRecord.getStation() : "UNBEKANNT");
+
+        // Set Patient Class (Statustyp) (PV1.2), ensuring it is never null
+        pv1.getPatientClass().setValue(fallRecord != null && fallRecord.getStatustyp() != null ? fallRecord.getStatustyp() : "U");
+
+
+        // DG1 (Diagnosis)
         List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
-        if(diagnosen != null) {
+        if (diagnosen != null) {
             for (int i = 0; i < diagnosen.size(); i++) {
-                //create a new DG1-Segment for every diagnosis
                 DG1 dg1 = bar.getVISIT().insertDG1(i);
-                dg1.getSetIDDG1().setValue(String.valueOf(i));
                 DiagnoseRecord diagnose = diagnosen.get(i);
-                dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
-                dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp());
-                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus());
-                String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-                dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
-                StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
-                if(diagnosingClinician != null) {
-                    //dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
-                    //dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
-                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
-                }
+                dg1.getSetIDDG1().setValue(String.valueOf(i));
+
                 dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
                 DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
-                if(diagID != null) {
-                    int diagIDKIS = diagID.getKisDiagId();
-                    dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagIDKIS)); //KIS-ID (DG1.20.3 - Universal Id)
-                }
+                if (diagID != null) dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
 
+                dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
+                dg1.getDg15_DiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+                dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp()); //DG1.6
+                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15 TODO: muss optional sein(aber in unserem DB erforderlich)
+                if (diagnose.getFreitext() != null) dg1.getDiagnosisCodeDG1().getText().setValue(diagnose.getFreitext());
+
+                StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
+                if (diagnosingClinician != null) { //TODO: muss optional sein(aber in unserem DB erforderlich)
+                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
+                }
             }
         }
 
 
-        //PR1 for procedures
-        PR1 pr1 = bar.getVISIT().getPROCEDURE().getPR1();
-        ROL rol = bar.getVISIT().getPROCEDURE().getROL();
+        // PR1 (Procedure)
         List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
         if(prozeduren != null) {
             for (int j = 0; j < prozeduren.size(); j++) {
-                pr1.getSetIDPR1().setValue(String.valueOf(j)); //set Procedure-ID
+                PR1 pr1 = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps()).getPR1();
                 ProzedurRecord prozedur = prozeduren.get(j);
-                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode()); //set Procedure-Code (OPS-Code)
-                String prozedurDatum = prozedur.getProzedurDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-                pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
+                pr1.getSetIDPR1().setValue(String.valueOf(j));
+
                 pr1.getPr119_ProcedureIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
+                if (prID != null) pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
+
+                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
+                pr1.getProcedureDateTime().setValue(prozedur.getProzedurDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+                if (prozedur.getFreitext() != null) pr1.getPr13_ProcedureCode().getText().setValue(prozedur.getFreitext());
+
+                ROL rol = bar.getVISIT().getPROCEDURE().getROL();
                 rol.getRolePerson(0).getIDNumber().setValue(String.valueOf(prozedur.getDurchgefuehrtVon()));
                 rol.getActionCode().setValue("AD");
                 rol.getRoleROL().getIdentifier().setValue("AT");
-
-                if(prID != null) {
-                    int prIDKIS = prID.getKisProzedurId();
-                    pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prIDKIS));//KIS-ID(PR1.19.3 - Universal Id)
-                }
             }
-        }
-
-        return bar;
+        } return bar;
     }
 
     /**
