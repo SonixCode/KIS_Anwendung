@@ -516,8 +516,6 @@ public class CommunicationsController {
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
                 if (diagnosingClinician != null) { //TODO: muss optional sein(aber in unserem DB erforderlich)
                     dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
-                    dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
-                    dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
                 }
             }
         }
