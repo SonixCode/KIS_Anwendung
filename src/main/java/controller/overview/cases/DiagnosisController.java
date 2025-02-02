@@ -1,6 +1,9 @@
 package controller.overview.cases;
 
 import controller.Refreshable;
+import controller.admission.CaseController;
+import controller.admission.ProcedureController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -19,6 +22,7 @@ import model.db.jooq.tables.records.ProzedurRecord;
 import org.jooq.DSLContext;
 import util.ControllerInjection;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -46,6 +50,9 @@ public class DiagnosisController /*, EditController<POJO>*/{
 
 	@FXML
 	private TableColumn<DiagnoseRecord, String> statusTy_col;
+	@FXML
+	private TableColumn<DiagnoseRecord, String> planung;
+
 	private  DSLContext context;
 	private Integer fall_Id;
 
@@ -65,7 +72,19 @@ public class DiagnosisController /*, EditController<POJO>*/{
 	 * @param event
 	 */
 	@FXML
-	private void createDiagnosis(ActionEvent event){ //TODO: change name to edite
+	private void initialize() {
+		System.out.println("Initialize Diagnosis-Tab!");
+
+		if (fall_Id != null) {
+			configureTableColumns();
+			fetchAndPopulateTable(fall_Id);
+		} else {
+			System.out.println("No Fall ID provided; cannot load diagnoses.");
+		}
+	}
+
+	@FXML
+	private void editeDiagnosis(ActionEvent event){
 		System.out.println("edite Diagnosis!");
 		System.out.println("Diagnose Window!");
 		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
@@ -81,17 +100,6 @@ public class DiagnosisController /*, EditController<POJO>*/{
 		}
 	}
 
-	@FXML
-	private void initialize() {
-		System.out.println("Initialize Diagnosis-Tab!");
-
-		if (fall_Id != null) {
-			configureTableColumns();
-			fetchAndPopulateTable(fall_Id);
-		} else {
-			System.out.println("No Fall ID provided; cannot load diagnoses.");
-		}
-	}
 
 
 	/**
@@ -103,7 +111,36 @@ public class DiagnosisController /*, EditController<POJO>*/{
 		case_col.setCellValueFactory(new PropertyValueFactory<>("fallId"));
 		op_id_col.setCellValueFactory(new PropertyValueFactory<>("opId"));
 		ops_cod_col.setCellValueFactory(new PropertyValueFactory<>("icd10Code"));
-		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
+		statusTy_col.setCellValueFactory(new PropertyValueFactory<>("diagnoseTyp"));
+		planung.setCellValueFactory(cellData -> {
+			int value = cellData.getValue().getStorniert();
+			System.out.println("Storniert: " + value);
+			String displayedValue = (value == 0) ? "planmäßig" : "storniert";
+			return new SimpleStringProperty(displayedValue);
+		});
+	}
+
+	@FXML
+	private void cancelDiagnosis() {
+		diagnoseRecord = diagnosisTable.getSelectionModel().getSelectedItem();
+		if (diagnoseRecord == null){
+			JOptionPane.showMessageDialog(null, "Bitte wähle eine Diagnose aus!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+		}
+		else{
+			if (diagnoseRecord.getStorniert() == 0) {
+				System.out.println("Prozedur: " + diagnoseRecord.getDiagnoseId());
+				diagnoseRecord.setStorniert((byte) 1);
+				diagnoseRecord.store();
+				System.out.println("storniert: " + diagnoseRecord.getStorniert());
+				System.out.println("Cancel Operation!");
+				diagnosisTable.getItems().clear();
+				fetchAndPopulateTable(fall_Id);
+			}
+			else{
+				JOptionPane.showMessageDialog(null, "Die Prozedur ist bereits storniert!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
+			};
+
+		};
 	}
 
 	/**
@@ -128,4 +165,5 @@ public class DiagnosisController /*, EditController<POJO>*/{
 			System.out.println("Error loading diagnoses for Fall ID: " + caseId);
 		}
 	}
+
 }

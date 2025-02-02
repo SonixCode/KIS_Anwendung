@@ -54,20 +54,23 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.columnIndex="0" GridPane.rowIndex="4" />
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.columnIndex="0" GridPane.rowIndex="5" />
-                <Label fx:id="caseErstellerID" prefHeight="34.0" prefWidth="102.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-Typ" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                <ComboBox fx:id="caseType" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="6" />
-                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                <Label fx:id="caseErstellerID" prefHeight="34.0" prefWidth="102.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="7" />
-                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="8" />
-                <Label fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="900" minHeight="50" GridPane.rowIndex="9">
-                    <Button mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="9" />
+                <Label fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+
+                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="900" minHeight="50" GridPane.rowIndex="10">
+                    <Button mnemonicParsing="false" onAction="#saveCase" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
                 </VBox>
             </children>
         </GridPane>

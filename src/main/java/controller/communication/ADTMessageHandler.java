@@ -274,7 +274,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 }
             }
             fall.setStation(stationValue);
-            fall.setStatustyp("U");
+            fall.setTyp("U");
             fall.setErstellername(111111);
         }
         catch (Exception e) {
