@@ -10,11 +10,13 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import model.db.jooq.Indexes;
 import model.db.jooq.Keys;
 import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Ids.IdsPath;
 import model.db.jooq.tables.StammdatenGeschlecht.StammdatenGeschlechtPath;
+import model.db.jooq.tables.StammdatenLand.StammdatenLandPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.records.PatientRecord;
 
@@ -22,6 +24,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.Identity;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -70,22 +73,22 @@ public class Patient extends TableImpl<PatientRecord> {
     /**
      * The column <code>pmiw24ops_v02.Patient.Nachname</code>.
      */
-    public final TableField<PatientRecord, String> NACHNAME = createField(DSL.name("Nachname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
+    public final TableField<PatientRecord, String> NACHNAME = createField(DSL.name("Nachname"), SQLDataType.VARCHAR(100).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Patient.Vorname</code>.
      */
-    public final TableField<PatientRecord, String> VORNAME = createField(DSL.name("Vorname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
+    public final TableField<PatientRecord, String> VORNAME = createField(DSL.name("Vorname"), SQLDataType.VARCHAR(100).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Patient.Geburtsdatum</code>.
      */
-    public final TableField<PatientRecord, LocalDate> GEBURTSDATUM = createField(DSL.name("Geburtsdatum"), SQLDataType.LOCALDATE.nullable(false), this, "");
+    public final TableField<PatientRecord, LocalDate> GEBURTSDATUM = createField(DSL.name("Geburtsdatum"), SQLDataType.LOCALDATE.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.LOCALDATE)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Patient.Geschlecht</code>.
      */
-    public final TableField<PatientRecord, String> GESCHLECHT = createField(DSL.name("Geschlecht"), SQLDataType.VARCHAR(10).nullable(false), this, "");
+    public final TableField<PatientRecord, String> GESCHLECHT = createField(DSL.name("Geschlecht"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>pmiw24ops_v02.Patient.Hinweise</code>.
@@ -220,6 +223,11 @@ public class Patient extends TableImpl<PatientRecord> {
     }
 
     @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.PATIENT_FK_PATIENT_GESCHLECHT, Indexes.PATIENT_LAND);
+    }
+
+    @Override
     public Identity<PatientRecord, Integer> getIdentity() {
         return (Identity<PatientRecord, Integer>) super.getIdentity();
     }
@@ -231,7 +239,7 @@ public class Patient extends TableImpl<PatientRecord> {
 
     @Override
     public List<ForeignKey<PatientRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.FK_PATIENT_ERSTELLER, Keys.FK_PATIENT_GESCHLECHT, Keys.FK_PATIENT_NUTZER);
+        return Arrays.asList(Keys.FK_PATIENT_ERSTELLER, Keys.FK_PATIENT_NUTZER, Keys.PATIENT_IBFK_1, Keys.PATIENT_IBFK_2);
     }
 
     private transient StammdatenPersonalPath _fkPatientErsteller;
@@ -248,19 +256,6 @@ public class Patient extends TableImpl<PatientRecord> {
         return _fkPatientErsteller;
     }
 
-    private transient StammdatenGeschlechtPath _stammdatenGeschlecht;
-
-    /**
-     * Get the implicit join path to the
-     * <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table.
-     */
-    public StammdatenGeschlechtPath stammdatenGeschlecht() {
-        if (_stammdatenGeschlecht == null)
-            _stammdatenGeschlecht = new StammdatenGeschlechtPath(this, Keys.FK_PATIENT_GESCHLECHT, null);
-
-        return _stammdatenGeschlecht;
-    }
-
     private transient StammdatenPersonalPath _fkPatientNutzer;
 
     /**
@@ -273,6 +268,32 @@ public class Patient extends TableImpl<PatientRecord> {
             _fkPatientNutzer = new StammdatenPersonalPath(this, Keys.FK_PATIENT_NUTZER, null);
 
         return _fkPatientNutzer;
+    }
+
+    private transient StammdatenGeschlechtPath _stammdatenGeschlecht;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table.
+     */
+    public StammdatenGeschlechtPath stammdatenGeschlecht() {
+        if (_stammdatenGeschlecht == null)
+            _stammdatenGeschlecht = new StammdatenGeschlechtPath(this, Keys.PATIENT_IBFK_1, null);
+
+        return _stammdatenGeschlecht;
+    }
+
+    private transient StammdatenLandPath _stammdatenLand;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Land</code> table.
+     */
+    public StammdatenLandPath stammdatenLand() {
+        if (_stammdatenLand == null)
+            _stammdatenLand = new StammdatenLandPath(this, Keys.PATIENT_IBFK_2, null);
+
+        return _stammdatenLand;
     }
 
     private transient FallPath _fallIbfk_1;

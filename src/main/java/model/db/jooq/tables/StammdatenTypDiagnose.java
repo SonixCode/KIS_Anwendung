@@ -149,7 +149,7 @@ public class StammdatenTypDiagnose extends TableImpl<StammdatenTypDiagnoseRecord
      */
     public DiagnosePath diagnose() {
         if (_diagnose == null)
-            _diagnose = new DiagnosePath(this, null, Keys.FK_DIAGNOSE_TYP.getInverseKey());
+            _diagnose = new DiagnosePath(this, null, Keys.DIAGNOSE_IBFK_2.getInverseKey());
 
         return _diagnose;
     }

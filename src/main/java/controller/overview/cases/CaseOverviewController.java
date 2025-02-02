@@ -187,10 +187,7 @@ public class CaseOverviewController{
             }
         });
     }
-    /**
-     * Updates the case table for a given patient ID.
-     * @param patID the patient ID
-     */
+
     @FXML
     public void updateCaseTable(FallRecord selectedCase){
         opOverviewController.updateOperationTable(selectedCase.getFallId()); //TODO: beim stornieren des Patienten wird die OP Tabelle nicht aktualisiert, aber die Daten korrekt in die OP Tabelle geladen

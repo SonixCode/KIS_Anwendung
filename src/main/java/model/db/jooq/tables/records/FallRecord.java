@@ -177,14 +177,14 @@ public class FallRecord extends UpdatableRecordImpl<FallRecord> {
     /**
      * Setter for <code>pmiw24ops_v02.Fall.Statustyp</code>.
      */
-    public void setTyp(String value) {
+    public void setStatustyp(String value) {
         set(11, value);
     }
 
     /**
      * Getter for <code>pmiw24ops_v02.Fall.Statustyp</code>.
      */
-    public String getTyp() {
+    public String getStatustyp() {
         return (String) get(11);
     }
 
@@ -225,7 +225,7 @@ public class FallRecord extends UpdatableRecordImpl<FallRecord> {
         setAenderungsdatum(aenderungsdatum);
         setGeaendert(geaendert);
         setStorniert(storniert);
-        setTyp(statustyp);
+        setStatustyp(statustyp);
         resetChangedOnNotNull();
     }
 }

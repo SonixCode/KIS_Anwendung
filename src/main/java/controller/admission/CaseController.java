@@ -282,7 +282,7 @@ public class CaseController {
                 newFall.setErstellungsdatum(erstellungsdatum);
                 newFall.setNutzer(userID);
                 newFall.setAenderungsdatum(LocalDateTime.now());
-                newFall.setTyp(type);
+                newFall.setStatustyp(type);
 
                 newFall.store();
                 Stage stage = (Stage) caseFallId.getScene().getWindow();
@@ -323,7 +323,7 @@ public class CaseController {
                 }
                 loadStations(); // TODO: check why null exception
                 caseStation.setValue(caseRecord.getStation());
-                caseType.setValue(caseRecord.getTyp());
+                caseType.setValue(caseRecord.getStatustyp());
                 caseErstellerID.setText(caseRecord.getErstellername().toString());
                 String formattedDate = caseRecord.getErstellungsdatum().format(formatter);
                 caseErstellungsdatum.setText(formattedDate);

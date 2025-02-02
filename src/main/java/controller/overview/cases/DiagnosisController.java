@@ -67,10 +67,7 @@ public class DiagnosisController /*, EditController<POJO>*/{
 		this.fall_Id = fall_Id;
 	}
 
-	/**
-	 * create new Diagnosis record
-	 * @param event
-	 */
+
 	@FXML
 	private void initialize() {
 		System.out.println("Initialize Diagnosis-Tab!");
