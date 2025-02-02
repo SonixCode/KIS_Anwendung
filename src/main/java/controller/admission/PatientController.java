@@ -1,17 +1,22 @@
 package controller.admission;
 
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import model.db.jooq.tables.Patient;
+import model.db.jooq.tables.StammdatenGeschlecht;
+import model.db.jooq.tables.StammdatenLand;
 import model.db.jooq.tables.records.PatientRecord;
 import org.jooq.DSLContext;
+import util.DBComboBox;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static controller.LoginController.userID;
 import static org.jooq.impl.DSL.max;
@@ -46,22 +51,18 @@ public class PatientController {
     private DatePicker patientBirthdate;
 
     @FXML
-    private TextField patientBirthplace;
-
-    @FXML
     private TextField patientCellphone;
 
     @FXML
     private TextField patientCity;
 
     @FXML
-    private TextField patientCountry;
+    private ComboBox<String> patientCountry;
+    @FXML
+    private TextField patientBirthplace;
 
     @FXML
-    private RadioButton patientDiv;
-
-    @FXML
-    private RadioButton patientFemale;
+    private ComboBox<String> genderComboBox;
 
     @FXML
     private TextField patientFirstname;
@@ -70,15 +71,10 @@ public class PatientController {
     private TextField patientLastname;
 
     @FXML
-    private RadioButton patientMale;
-
-    @FXML
     private TextField patientPostcode;
 
     @FXML
     private TextField patientStreet;
-
-    private ToggleGroup genderGroup;
 
 
     private AdmissionController admissionController;
@@ -112,10 +108,8 @@ public class PatientController {
     @FXML
     private void initialize() {
 
-        genderGroup = new ToggleGroup();
-        patientDiv.setToggleGroup(genderGroup);
-        patientFemale.setToggleGroup(genderGroup);
-        patientMale.setToggleGroup(genderGroup);
+        loadGenderOptions();  // Load gender data from DB
+        loadCountries();    // Load birthplace data from DB
         System.out.println("Initializing PatientController...");
 
         if (patientId != null) {
@@ -155,11 +149,42 @@ public class PatientController {
         );
 
     }
+    /**
+     * Loads gender options from "Stammdaten_Geschlecht" table.
+     */
+    private void loadGenderOptions() {
+        try {
+            List<String> genderList = context.select(StammdatenGeschlecht.STAMMDATEN_GESCHLECHT.GESCHLECHT_ID)
+                    .from(model.db.jooq.tables.StammdatenGeschlecht.STAMMDATEN_GESCHLECHT)
+                    .fetchInto(String.class);
+
+            genderComboBox.setItems(FXCollections.observableArrayList(genderList));
+            System.out.println("Genders loaded successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading gender options.");
+        }
+    }
+    /**
+     * Loads country list from "Stammdaten_Land" into ComboBox.
+     */
+    private void loadCountries() {
+        try {
+            List<String> countries = context.select(StammdatenLand.STAMMDATEN_LAND.LAND_ID)
+                    .from(StammdatenLand.STAMMDATEN_LAND)
+                    .fetchInto(String.class);
+
+            patientCountry.setItems(FXCollections.observableArrayList(countries));
+            System.out.println("Countries loaded successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error loading countries.");
+        }
+    }
 
     /**
      * load the pat id of the newly created patient
      */
-
     private void loadNextPatientID() {
         try {
 
@@ -180,111 +205,90 @@ public class PatientController {
     }
 
     /**
-     * create a new patient record
+     * Create a new patient record
      */
     @FXML
     private void createPatient() {
-
-        if (patientId == null) { // wenn eine PatId nicht vorhanden ist --> erstellen neues Record
-
+        if (patientId == null) {
             System.out.println("Creating patient!");
             try {
                 String firstname = patientFirstname.getText();
                 String lastname = patientLastname.getText();
                 LocalDate birthdate = patientBirthdate.getValue();
-                String birthplace = patientBirthplace.getText();
+                String birthplace = patientBirthplace.getText(); // Manual input
+                String country = patientCountry.getValue(); // Selected from ComboBox
                 String street = patientStreet.getText();
                 String postcode = patientPostcode.getText();
                 String cellphone = patientCellphone.getText();
-                String geschlechtId = null;
+                String gender = genderComboBox.getValue(); // Selected from ComboBox
 
-                if (patientMale.isSelected()) {
-                    geschlechtId = "m";
-                } else if (patientFemale.isSelected()) {
-                    geschlechtId = "w";
-                } else if (patientDiv.isSelected()) {
-                    geschlechtId = "d";
-                }
-
-                // create a new row in the Dataset with the saved values
+                // Create a new patient record
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
                 newPatient.setVorname(firstname);
                 newPatient.setNachname(lastname);
                 newPatient.setGeburtsdatum(birthdate);
                 newPatient.setStadt(birthplace);
+                newPatient.setLand(country);
                 newPatient.setStrasse(street);
                 newPatient.setPlz(postcode);
                 newPatient.setTelefon(cellphone);
-                newPatient.setGeschlecht(geschlechtId);
-                // static value here
+                newPatient.setGeschlecht(gender);
                 newPatient.setErstellername(userID);
                 newPatient.setErstellungsdatum(LocalDateTime.now());
-                // store the row in the database
                 newPatient.store();
                 System.out.println("Patient created successfully.");
-                // Close the stage
+
                 Stage stage = (Stage) patientFirstname.getScene().getWindow();
                 stage.close();
             } catch (Exception e) {
                 e.printStackTrace();
                 System.out.println("Error creating patient.");
             }
-        }
-        else {
-            savePatientChanges(); // save changes if only data edited
+        } else {
+            savePatientChanges();
             Stage stage = (Stage) patientFirstname.getScene().getWindow();
             stage.close();
         }
     }
 
     /**
-     * the  rest of the methodes is needs to be adjusted later as well. For now only focus on creating
+     * Load patient details into the form
      */
-
-
     private void loadPatientDetails() {
         try {
-            // Fetch the patient's details from the database
             PatientRecord patientRecord = context.selectFrom(Patient.PATIENT)
                     .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
                     .fetchOne();
 
             if (patientRecord != null) {
                 patId.setText(patientRecord.getPatientenId().toString());
-                // Populate the fields with the patient's data
+
                 patientFirstname.setText(patientRecord.getVorname());
                 patientLastname.setText(patientRecord.getNachname());
                 if (patientRecord.getGeburtsdatum() != null) {
                     patientBirthdate.setValue(patientRecord.getGeburtsdatum());
                 }
-                patientBirthplace.setText(patientRecord.getLand());
 
-                // Set gender
-                if ("w".equals(patientRecord.getGeschlecht())) {
-                    patientFemale.setSelected(true);
-                } else if ("m".equals(patientRecord.getGeschlecht())) {
-                    patientMale.setSelected(true);
-                } else if ("d".equals(patientRecord.getGeschlecht())) {
-                    patientDiv.setSelected(true);
-                }
+                patientBirthplace.setText(patientRecord.getStadt());
+                patientCountry.setValue(patientRecord.getLand());
+                genderComboBox.setValue(patientRecord.getGeschlecht());
 
                 patientStreet.setText(patientRecord.getStrasse());
                 patientPostcode.setText(patientRecord.getPlz());
                 patientCellphone.setText(patientRecord.getTelefon());
                 insuranceNumber.setText(patientRecord.getKrankenversichertennr());
                 patientCity.setText(patientRecord.getStadt());
-                patientCountry.setText(patientRecord.getLand());
+
                 creatorName.setText(patientRecord.getErstellername() != null ? patientRecord.getErstellername().toString() : "");
                 creationDate.setText(patientRecord.getErstellungsdatum() != null ? patientRecord.getErstellungsdatum().toString() : "");
                 changeUser.setText(Integer.toString(userID));
                 changeDate.setText(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
                 Hints.setText(patientRecord.getHinweise());
+
                 System.out.println("Patient data loaded successfully.");
             } else {
                 System.out.println("Patient not found in the database.");
             }
-
-
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error loading patient details.");
@@ -292,7 +296,7 @@ public class PatientController {
     }
 
     /**
-     *  save the changes made after editing
+     * Save changes made to the patient details
      */
     @FXML
     private void savePatientChanges() {
@@ -304,41 +308,37 @@ public class PatientController {
                     .fetchOne();
 
             if (patientRecord != null && patientId != null) {
-                // Update the patient record with new values from the input fields
+                // Update the patient record with new values
                 patientRecord.setVorname(patientFirstname.getText());
                 patientRecord.setNachname(patientLastname.getText());
                 if (patientBirthdate.getValue() != null) {
                     patientRecord.setGeburtsdatum(patientBirthdate.getValue());
                 }
-                patientRecord.setLand(patientBirthplace.getText());
 
-                // Update gender
-                if (patientFemale.isSelected()) {
-                    patientRecord.setGeschlecht("w");
-                } else if (patientMale.isSelected()) {
-                    patientRecord.setGeschlecht("m");
-                } else if (patientDiv.isSelected()) {
-                    patientRecord.setGeschlecht("d");
-                }
+                patientRecord.setStadt(patientBirthplace.getText()); // Save birthplace from TextField
+                patientRecord.setLand(patientCountry.getValue()); // Save country from ComboBox
+                patientRecord.setGeschlecht(genderComboBox.getValue());
 
                 patientRecord.setStrasse(patientStreet.getText());
                 patientRecord.setPlz(patientPostcode.getText());
                 patientRecord.setTelefon(patientCellphone.getText());
                 patientRecord.setKrankenversichertennr(insuranceNumber.getText());
                 patientRecord.setStadt(patientCity.getText());
-                patientRecord.setLand(patientCountry.getText());
+
                 patientRecord.setErstellername(creatorName.getText() != null && !creatorName.getText().isEmpty() ? Integer.valueOf(creatorName.getText()) : null);
                 patientRecord.setErstellungsdatum(creationDate.getText() != null && !creationDate.getText().isEmpty() ? LocalDateTime.parse(creationDate.getText()) : null);
                 patientRecord.setNutzer(userID);
                 patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());
 
-                // Save the changes to the database
+                // Store updated record
                 patientRecord.store();
-                //update the GUI
+
+                // Update GUI
                 admissionController.loadPatients();
                 admissionController.updateOverview(0);
-                // Close the stage
+
+                // Close the window
                 Stage stage = (Stage) patientFirstname.getScene().getWindow();
                 stage.close();
                 System.out.println("Patient data updated successfully.");
@@ -350,5 +350,6 @@ public class PatientController {
             System.out.println("Error saving patient changes.");
         }
     }
+
 }
 

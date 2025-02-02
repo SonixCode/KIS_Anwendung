@@ -43,8 +43,8 @@
       <Pane prefHeight="50.0" prefWidth="1030.0" style="-fx-background-color: #B0C4DE" BorderPane.alignment="CENTER">
          <children>
             <Button fx:id="btnLogout" layoutX="950.0" layoutY="9.0" mnemonicParsing="false" onAction="#logOut" text="Log Out" />
-            <Label fx:id="employeeId" layoutX="900.0" layoutY="16.0" prefWidth="150.0" />
-            <Label fx:id="systemMessage" layoutX="845.0" layoutY="16.0" text="User-ID:" />
+            <Label fx:id="employeeId" layoutX="859.0" layoutY="21.0" prefHeight="17.0" prefWidth="91.0" />
+            <Label fx:id="systemMessage" layoutX="805.0" layoutY="21.0" text="User-ID:" />
          </children>
       </Pane>
    </bottom>

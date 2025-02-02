@@ -25,7 +25,7 @@
 }
 /* Background styling */
 .hospital-background {
-    /*-fx-background-color: #11d5f0; /* Light green color */
+     -fx-background-color: #E0E2DC; /* Light grey color
     /*-fx-background-image: url("/Bilder/Background3.png"); /* Custom background image */
     -fx-background-size: cover; /* Maintain image quality without stretching */
     -fx-background-repeat: no-repeat;
