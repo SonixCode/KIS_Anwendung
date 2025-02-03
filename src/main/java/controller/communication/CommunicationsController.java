@@ -13,7 +13,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.Table;
+
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 
@@ -36,6 +40,8 @@ public class CommunicationsController {
     private TextField communicationsPort;      // Field for target port
     @FXML
     private ComboBox<String> communicationsObject; // Dropdown for selecting patients
+    @FXML
+    private ComboBox<String> fallSelection; // Dropdown for selecting a Fall (case)
     @FXML
     private TableView<MessageLog> ts;
     @FXML
@@ -114,10 +120,32 @@ public class CommunicationsController {
                             record.get(Patient.PATIENT.VORNAME));
 
             communicationsObject.getItems().addAll(patients);
+            communicationsObject.setOnAction(event -> loadFallsForPatient());
             System.out.println("Patients loaded successfully.");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Failed to load patients.");
+        }
+    }
+
+    private void loadFallsForPatient() {
+        fallSelection.getItems().clear();
+        String selectedPatient = communicationsObject.getValue();
+        if (selectedPatient == null) return;
+
+        int patientId = Integer.parseInt(selectedPatient.split(" - ")[0].trim());
+
+        try {
+            List<String> falls = context.select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM)
+                    .from(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .fetch(record -> record.get(Fall.FALL.FALL_ID) + " - " +
+                            record.get(Fall.FALL.AUFNAHMEDATUM).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+            fallSelection.getItems().addAll(falls);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load fall cases for patient.");
         }
     }
 
@@ -130,24 +158,27 @@ public class CommunicationsController {
             String targetAddress = communicationsIpAddress.getText();
             String portText = communicationsPort.getText();
             String selectedObject = communicationsObject.getValue();
+            String selectedFall = fallSelection.getValue();
 
-            if (targetAddress.isEmpty() || portText.isEmpty() || selectedObject == null) {
+            if (targetAddress.isEmpty() || portText.isEmpty() || selectedObject == null || selectedFall == null) {
                 System.out.println("Please fill in all fields.");
                 return;
             }
 
             int port = Integer.parseInt(portText);
             String patientId = selectedObject.split(" - ")[0].trim();
+            int fallId = Integer.parseInt(selectedFall.split(" - ")[0].trim());
 
             PatientRecord patientData = getPatientDataFromDatabase(Integer.parseInt(patientId));
+            FallRecord fallData = getFallDataFromDatabaseById(fallId);
+
             if (patientData == null) {
-                System.out.println("Patient not found in database.");
+                System.out.println("Patient or Fall not found in database.");
                 return;
             }
 
-            attemptMessageWithRetries(targetAddress, port, patientData);
+            attemptMessageWithRetries(targetAddress, port, patientData, fallData);
             //sendBARMessage(targetAddress, port, patientData);
-
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during message sending.");
@@ -164,7 +195,7 @@ public class CommunicationsController {
      * @param port The port of the target server.
      * @param patientData The patient data to include in the message.
      */
-    private void attemptMessageWithRetries(String targetAddress, int port, PatientRecord patientData) {
+    private void attemptMessageWithRetries(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) {
         int attempts = 0;
         boolean success = false;
 
@@ -172,7 +203,7 @@ public class CommunicationsController {
             try {
                 attempts++;
                 System.out.println("Attempt " + attempts + " to send the message...");
-                sendBARMessage(targetAddress, port, patientData);
+                sendBARMessage(targetAddress, port, patientData, fallData);
                 success = true;
             } catch (Exception e) {
                 System.err.println("Attempt " + attempts + " failed: " + e.getMessage());
@@ -212,47 +243,29 @@ public class CommunicationsController {
         }
     }
 
-    /**
-     * Retrieves patient data from the database by patient ID.
-     *
-     * @param patientId The patient ID.
-     * @return The PatientRecord object or null if not found.
-     */
+
+
     private PatientRecord getPatientDataFromDatabase(int patientId) {
-        try {
-            return context.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(patientId));
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error fetching patient data.");
-            return null;
-        }
+        return fetchRecord(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(patientId));
+    }
+
+    private FallRecord getFallDataFromDatabaseById(int fallId) {
+        return fetchRecord(Fall.FALL, Fall.FALL.FALL_ID.eq(fallId));
+    }
+
+    private IdsRecord getIdsDataFromDatabase(int patientId) {
+        return fetchRecord(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(patientId));
     }
 
     /**
-     * Retrieve case-data from the database.
+     * Method to fetch a record from the database.
      */
-    private FallRecord getFallDataFromDatabase(int patientID) {
+    private <R extends Record> R fetchRecord(Table<R> table, Condition condition) {
         try {
-            //retrieve the case for the given patientID with the latest admit date
-            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchAny();
+            return context.fetchOne(table, condition);
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching fall data.");
-            return null;
-        }
-    }
-
-    /**
-     * Retrieve the ids for a patient from the IDs-table in the database
-     * @param patientID the patient we want to retrieve the IDs for
-     * @return the ID-Record for the given patient
-     */
-    private IdsRecord getIdsDataFromDatabase(int patientID) {
-        try {
-            return context.selectFrom(Ids.IDS).where(Ids.IDS.OPS_PAT_ID.eq(patientID)).fetchAny();
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error fetching IDs data.");
+            System.out.println("Error fetching data from " + table.getName());
             return null;
         }
     }
@@ -314,26 +327,13 @@ public class CommunicationsController {
     /**
      * Retrieve diagnose-data from the database.
      */
-    private List<DiagnoseRecord> getDiagnosenFromDatabase(int patientId) {
+    private List<DiagnoseRecord> getDiagnosenFromDatabase(int fallId) {
         try {
-            // get the current case
-            FallRecord fall = context.selectFrom(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
-                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchAny(); //fetch the latest case
-
-            if (fall != null) {
-                // fetch all diagnosises for this case
-                return context.selectFrom(Diagnose.DIAGNOSE)
-                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(fall.getFallId()))
-                        .fetch(); // returns a list of the diagnosises
-            } else {
-                System.out.println("Found no case for the patient.");
-                return null;
-            }
+            return context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.FALL_ID.eq(fallId))
+                    .fetch();
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching diagnose data.");
             return null;
         }
     }
@@ -341,27 +341,17 @@ public class CommunicationsController {
     /**
      * Retrieve procedure-data from the database.
      */
-    private List<ProzedurRecord> getProceduresFromDatabase(int patientId) {
+    private List<ProzedurRecord> getProceduresFromDatabase(int fallId) {
         try {
-            //get the latest case for the patient ID
-            FallRecord fall = context.selectFrom(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
-                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchAny();
-
-            // get the latest OP from the latest case
-            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.OP_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
-
-            // get a list with procedures with this op-id
-            if (op != null) {
-                return context.selectFrom(Prozedur.PROZEDUR).where(Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())).fetch();
-            } else {
-                System.out.println("Found no operation for the patient.");
-                return null;
-            }
+            return context.selectFrom(Prozedur.PROZEDUR)
+                    .where(Prozedur.PROZEDUR.OP_ID.in(
+                            context.select(Operation.OPERATION.OP_ID)
+                                    .from(Operation.OPERATION)
+                                    .where(Operation.OPERATION.FALL_ID.eq(fallId))
+                    ))
+                    .fetch();
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching procedur data.");
             return null;
         }
     }
@@ -395,12 +385,12 @@ public class CommunicationsController {
      * @param port The server port.
      * @param patientData The patient data for the BAR message.
      */
-    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData) {
+    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) {
         try (HapiContext hl7Context = new DefaultHapiContext()) {
             Connection connection = hl7Context.newClient(targetAddress, port, false);
             Initiator initiator = connection.getInitiator();
 
-            BAR_P05 barMessage = createBARMessage(patientData);
+            BAR_P05 barMessage = createBARMessage(patientData, fallData);
             //System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
 
             var response = initiator.sendAndReceive(barMessage);
@@ -414,7 +404,6 @@ public class CommunicationsController {
             String ackContent = new PipeParser().encode(response);
 
             System.out.println("Received Response:\n" + ackContent);
-
 
             addBarMessageToTable(barMessageContent, extractMsaSegment(ackContent));
             connection.close();
@@ -432,7 +421,7 @@ public class CommunicationsController {
      * @return The BAR P05 message.
      * @throws Exception If message creation fails.
      */
-    private BAR_P05 createBARMessage(PatientRecord patient) throws Exception {
+    private BAR_P05 createBARMessage(PatientRecord patient, FallRecord fallRecord) throws Exception {
         BAR_P05 bar = new BAR_P05();
         bar.initQuickstart("BAR", "P05", "P");
 
@@ -467,7 +456,7 @@ public class CommunicationsController {
         evn.getRecordedDateTime().setValue(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
         // Retrieve the latest case (Fall) for the patient
-        FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
+        //FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
 
         // PV1
         PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
@@ -496,7 +485,7 @@ public class CommunicationsController {
 
 
         // DG1 (Diagnosis)
-        List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
+        List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(fallRecord.getFallId());
         if (diagnosen != null) {
             for (int i = 0; i < diagnosen.size(); i++) {
                 DG1 dg1 = bar.getVISIT().insertDG1(i);
@@ -522,7 +511,7 @@ public class CommunicationsController {
 
 
         // PR1 (Procedure)
-        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
+        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(fallRecord.getFallId());
         if(prozeduren != null) {
             for (int j = 0; j < prozeduren.size(); j++) {
                 PR1 pr1 = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps()).getPR1();

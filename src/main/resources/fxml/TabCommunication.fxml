@@ -23,10 +23,13 @@
         <Text layoutX="486.0" layoutY="101.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient/OP" />
         <ComboBox fx:id="communicationsObject" layoutX="556.0" layoutY="84.0" prefHeight="25.0" prefWidth="195.0" />
 
+        <Text layoutX="770.0" layoutY="101.0" text="Fall" />
+        <ComboBox fx:id="fallSelection" layoutX="820.0" layoutY="84.0" prefHeight="25.0" prefWidth="195.0" />
+
         <Button layoutX="40.0" layoutY="40.0" mnemonicParsing="false" onAction="#send" text="Senden" />
 
-        <Text layoutX="770.0" layoutY="94.0" text="Aktuelle Server-Details:" />
-        <Label fx:id="serverDetailsLabel" layoutX="770.0" layoutY="100.0" text="Server Details" />
+        <Text layoutX="770.0" layoutY="54.0" text="Aktuelle Server-Details:" />
+        <Label fx:id="serverDetailsLabel" layoutX="770.0" layoutY="60.0" text="Server Details" />
 
         <!-- ScrollPane für die Tabellen -->
         <ScrollPane layoutX="26.0" layoutY="150.0" prefHeight="500.0" prefWidth="1440.0" fitToWidth="true">
