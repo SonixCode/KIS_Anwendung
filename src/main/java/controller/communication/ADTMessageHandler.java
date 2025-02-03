@@ -150,7 +150,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      */
     private PatientRecord processPatient(ADT_A01 adt) {
         if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
-            System.out.println("Found an OPS- PATID");
+            System.out.println("Found an OPS- PATID: Updating Patient");
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
             mapPatientData(adt, patient);
@@ -244,12 +244,14 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         String visitNumber = pv1.getVisitNumber().getIDNumber().getValue(); // PV1-19 KIS-ID
         String alternateVisitID = pv1.getAlternateVisitID().getIDNumber().getValue(); // PV1-50 OPS-ID
 
+        System.out.println("KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
+
         FallRecord fall;
 
         // Überprüfung, ob eine oder zwei IDs gesendet wurden
         if (visitNumber != null && alternateVisitID != null) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
-            System.out.println("Found both IDs for case");
+            System.out.println("Found both IDs for case: KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
             fall = db.fetchOne(Fall.FALL,
                     Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
@@ -375,9 +377,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
                 //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
                 String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
-                String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
                 DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
-                diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
+                diagIDs.setOpsDiagId(diagnosis.getDiagnoseId());
                 diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
                 diagIDs.store();
 

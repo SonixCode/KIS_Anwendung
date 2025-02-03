@@ -522,9 +522,10 @@ public class CommunicationsController {
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
                 if (prID != null) pr1.getPr119_ProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
 
-                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
+                pr1.getProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
+
                 pr1.getProcedureDateTime().setValue(prozedur.getProzedurDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
-                if (prozedur.getFreitext() != null) pr1.getPr13_ProcedureCode().getText().setValue(prozedur.getFreitext());
+                if (prozedur.getFreitext() != null) pr1.getProcedureCode().getText().setValue(prozedur.getFreitext());
 
                 ROL rol = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps() - 1).getROL();
                 //ROL rol = bar.getVISIT().getPROCEDURE().getROL();
