@@ -263,6 +263,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             fall.store();
             System.out.println("Updating existing fall with ID: " + alternateVisitID);
 
+
             //check if case is already in IDs-Table
             boolean idExists = db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)));
             if(!idExists) {
@@ -353,6 +354,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
             if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null) {
                 String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue());
+                System.out.println("Found DiagnosisID for updating: " + diagID);
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
                 mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
@@ -399,6 +401,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
         diagnosis.setFallId(fall.getFallId());
         diagnosis.setIcd10Code(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getIdentifier().getValue());
+
         String freitext ="Diese Diagnose wurde vom KIS geschickt"; //Default if no text was sent
         if(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue() != null) {
             freitext = adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue();
@@ -411,10 +414,24 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        diagnosis.setDiagnoseStatus(adt.getDG1().getDiagnosisPriority().getValue());
-        diagnosis.setDiagnoseTyp(adt.getDG1().getDiagnosisType().getValue());
+        String diagStatus = "0";
+        if(adt.getDG1().getDiagnosisPriority().getValue() != null) {
+            diagStatus = adt.getDG1().getDiagnosisPriority().getValue();
+        }
+        diagnosis.setDiagnoseStatus(diagStatus);
 
-        diagnosis.setDiagnoseStellerId(Integer.valueOf(adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue()));
+        String diagTyp = "U";
+        if(adt.getDG1().getDiagnosisType().getValue() != null) {
+            diagTyp = adt.getDG1().getDiagnosisType().getValue();
+        }
+        diagnosis.setDiagnoseTyp(diagTyp);
+
+        String diagSteller = "1111111";
+        if(adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue() != null) {
+            diagSteller = adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue();
+        }
+        diagnosis.setDiagnoseStellerId(Integer.valueOf(diagSteller));
+
         diagnosis.setErstellername(111111);
     }
 
