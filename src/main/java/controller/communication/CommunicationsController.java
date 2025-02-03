@@ -455,9 +455,6 @@ public class CommunicationsController {
         evn.getEventTypeCode().setValue("A01"); //A01: Patientenaufnahme
         evn.getRecordedDateTime().setValue(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        // Retrieve the latest case (Fall) for the patient
-        //FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
-
         // PV1
         PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
         pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(fallRecord.getFallId())); //OPS-ID in pv1.19-Visit Number
@@ -492,19 +489,19 @@ public class CommunicationsController {
                 DiagnoseRecord diagnose = diagnosen.get(i);
                 dg1.getSetIDDG1().setValue(String.valueOf(i));
 
-                dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
+                dg1.getDiagnosisIdentifier().getEntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
                 DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
-                if (diagID != null) dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
+                if (diagID != null) dg1.getDiagnosisIdentifier().getUniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
 
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
-                dg1.getDg15_DiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+                dg1.getDiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
                 dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp()); //DG1.6
-                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15 TODO: muss optional sein(aber in unserem DB erforderlich)
+                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15
                 if (diagnose.getFreitext() != null) dg1.getDiagnosisCodeDG1().getText().setValue(diagnose.getFreitext());
 
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
-                if (diagnosingClinician != null) { //TODO: muss optional sein(aber in unserem DB erforderlich)
-                    dg1.getDg116_DiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
+                if (diagnosingClinician != null) {
+                    dg1.getDiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
                 }
             }
         }
@@ -518,9 +515,9 @@ public class CommunicationsController {
                 ProzedurRecord prozedur = prozeduren.get(j);
                 pr1.getSetIDPR1().setValue(String.valueOf(j));
 
-                pr1.getPr119_ProcedureIdentifier().getEntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
+                pr1.getProcedureIdentifier().getEntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
-                if (prID != null) pr1.getPr119_ProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
+                if (prID != null) pr1.getProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
 
                 pr1.getProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
 
@@ -599,26 +596,4 @@ public class CommunicationsController {
         }
         return "";
     }
-
-    /**
-     * Add the extracted MSA segment of an ACK message to the BAR Table.
-
-    public void addAckMessageToTable(String ackMessageContent) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String formattedDate = LocalDateTime.now().format(formatter);
-
-        String msaSegment = extractMsaSegment(ackMessageContent);
-
-        if (!ts.getItems().isEmpty()) {
-            MessageLog log = ts.getItems().get(0);
-            log.setAckMessage(msaSegment);
-        } else {
-            MessageLog log = new MessageLog(null, null, msaSegment, formattedDate);
-            ts.getItems().add(log);
-        }
-
-    }
-     */
-
-
 }
