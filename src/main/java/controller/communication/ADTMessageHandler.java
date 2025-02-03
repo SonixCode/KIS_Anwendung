@@ -536,7 +536,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         procedure.setDurchgefuehrtVon(Integer.valueOf(durchgefuehrtVon));
         procedure.setErstellername(111111);
 
-        String procedureDescription = adt.getPROCEDURE(index).getPR1().getProcedureDescription().getValue();
+        String procedureDescription = adt.getPROCEDURE(index).getPR1().getProcedureCode().getText().getValue();
         if (procedureDescription != null) {
             procedure.setFreitext(procedureDescription);
         }
