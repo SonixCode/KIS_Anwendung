@@ -151,17 +151,22 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private PatientRecord processPatient(ADT_A01 adt) {
         if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
             System.out.println("Found an OPS- PATID: Updating Patient");
+
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
+
             mapPatientData(adt, patient);
             patient.store();
-            //check if patient is already in IDs - table
+
+            // Check if patient is already in IDs table
             boolean idExists = db.fetchExists(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(Integer.valueOf(patientID)));
             if(!idExists) {
-                //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+                /// Create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
                 System.out.println("Create a new entry in IDs table");
-                String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
-                String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
+
+                String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); // KIS-ID
+                String patOPSID = String.valueOf(patient.getPatientenId()); // OPS-ID
+
                 IdsRecord patIDs = db.newRecord(Ids.IDS);
                 patIDs.setOpsPatId(Integer.valueOf(patOPSID));
                 patIDs.setKisPatId(Integer.valueOf(patKISID));
@@ -170,18 +175,22 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             return patient;
         }
         else {
-            //create a new patient
+            // Create a new patient
             System.out.println("Create a new patient");
+
             PatientRecord patient = db.newRecord(Patient.PATIENT);
             mapPatientData(adt, patient);
             patient.store();
-            //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
-            String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
-            String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
+
+            // Create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+            String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); // KIS-ID
+            String patOPSID = String.valueOf(patient.getPatientenId()); // OPS-ID
+
             IdsRecord patIDs = db.newRecord(Ids.IDS);
             patIDs.setOpsPatId(Integer.valueOf(patOPSID));
             patIDs.setKisPatId(Integer.valueOf(patKISID));
             patIDs.store();
+
             return patient;
         }
     }
@@ -192,37 +201,34 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @param patient PatientRecord to populate.
      */
     private void mapPatientData(ADT_A01 adt, PatientRecord patient) {
-        // Extract and map patient details
         try {
-            // Set Vorname (First Name) with default "KIS"
             patient.setVorname(Optional.ofNullable(adt.getPID().getPatientName(0).getGivenName().getValue()).orElse("KIS"));
-
-            // Set Nachname (Last Name) with default "KIS"
             patient.setNachname(Optional.ofNullable(adt.getPID().getPatientName(0).getFamilyName().getSurname().getValue()).orElse("KIS"));
+            patient.setGeschlecht(Optional.ofNullable(adt.getPID().getAdministrativeSex().getValue()).orElse("U"));
 
-            String gender = "U";
-            if(adt.getPID().getAdministrativeSex().getValue() != null) {
-                gender = adt.getPID().getAdministrativeSex().getValue();
-            }
-            patient.setGeschlecht(gender); //Default Gender: "U"
-
-            // Set Geburtsdatum (Birth Date) with default "19000101"
+            // Set Geburtsdatum (Birth Date), default "19000101"
             String birthDate = Optional.ofNullable(adt.getPID().getDateTimeOfBirth().getValue()).orElse("19000101");
             patient.setGeburtsdatum(LocalDate.parse(birthDate, DateTimeFormatter.ofPattern("yyyyMMdd")));
 
-            if(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue() != null) {   //check for PLZ
-                patient.setPlz(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue());
-            }
-            if(adt.getPID().getPatientAddress(0).getCity().getValue() != null) { //check for city
-                patient.setStadt(adt.getPID().getPatientAddress(0).getCity().getValue());
-            }
-            if(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue() != null) { //check for street name
+            // Set Adresse
+            if (adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue() != null) {
                 patient.setStrasse(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue());
             }
-            if(adt.getPID().getPatientAddress(0).getCountry().getValue() != null) { //check for country name
+            if (adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue() != null) {
+                patient.setPlz(adt.getPID().getPatientAddress(0).getZipOrPostalCode().getValue());
+            }
+            if (adt.getPID().getPatientAddress(0).getCity().getValue() != null) {
+                patient.setStadt(adt.getPID().getPatientAddress(0).getCity().getValue());
+            }
+            if (adt.getPID().getPatientAddress(0).getCountry().getValue() != null) {
                 patient.setLand(adt.getPID().getPatientAddress(0).getCountry().getValue());
             }
-            patient.setErstellername(111111); //set Erstellername to 111111
+
+            // Set Krankenversichertennummer
+            if (adt.getPID().getSSNNumberPatient().getValue() != null) patient.setKrankenversichertennr(adt.getPID().getSSNNumberPatient().getValue());
+            //TODO Hinweise hinzufügen
+
+            patient.setErstellername(111111);
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Fehler beim Mapping der Patientendaten: " + e.getMessage());
@@ -236,11 +242,10 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed FallRecord object.
      */
     private FallRecord processFall(ADT_A01 adt, PatientRecord patient) {
-
-        // Zugriff auf PV1-Segment der HL7-Nachricht
+        // Access PV1 segment from HL7 message
         PV1 pv1 = adt.getPV1();
 
-        // IDs aus der HL7-Nachricht auslesen
+        // Extract IDs from HL7 message
         String visitNumber = pv1.getVisitNumber().getIDNumber().getValue(); // PV1-19 KIS-ID
         String alternateVisitID = pv1.getAlternateVisitID().getIDNumber().getValue(); // PV1-50 OPS-ID
 
@@ -248,47 +253,47 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
         FallRecord fall;
 
-        // Überprüfung, ob eine oder zwei IDs gesendet wurden
         if (visitNumber != null && alternateVisitID != null) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
             System.out.println("Found both IDs for case: KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
-            fall = db.fetchOne(Fall.FALL,
-                    Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
+
+            fall = db.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
             if (fall == null) {
-                System.out.println("Error: Fall with ID " + alternateVisitID + " not found.");
-                throw new IllegalArgumentException("Fall not found");
+                throw new IllegalArgumentException("Error: Fall with ID " + alternateVisitID + " not found.");
             }
+
             mapFallData(adt,fall,patient);
             fall.store();
             System.out.println("Updating existing fall with ID: " + alternateVisitID);
 
-            //check if case is already in IDs-Table
-            boolean idExists = db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)));
-            if(!idExists) {
-                //new entry for case_IDs
+            // Check if case already exists in IDs table, if not, insert a new record
+            if (!db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.OPS_FALL_ID.eq(Integer.valueOf(alternateVisitID)))) {
                 FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
                 caseIDs.setOpsFallId(fall.getFallId());
                 caseIDs.setKisFallId(Integer.valueOf(visitNumber));
                 caseIDs.store();
             }
+
         } else if (visitNumber != null) {
-            // Nur eine ID vorhanden: Neuer Fall
+            // Only KIS-ID exists: Create a new fall record
             System.out.println("Creating a new fall");
+
             fall = db.newRecord(Fall.FALL);
-            mapFallData(adt,fall,patient);
+            mapFallData(adt, fall, patient);
             fall.store();
-            //new entry for case_IDs
+
+            // Insert new entry into Fall-IDs table
             FallIdsRecord caseIDs = db.newRecord(FallIds.FALL_IDS);
             caseIDs.setOpsFallId(fall.getFallId());
             caseIDs.setKisFallId(Integer.valueOf(visitNumber));
             caseIDs.store();
+
         } else {
-            // Keine gültige ID -> Fehler werfen
+            // No valid visit ID found, throw an error
             throw new IllegalArgumentException("No valid visit ID provided in the HL7 message.");
         }
-        mapFallData(adt, fall, patient);
-        fall.store();
+
         return fall;
     }
 
@@ -299,41 +304,25 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @param patient Associated PatientRecord.
      */
     private void mapFallData(ADT_A01 adt, FallRecord fall, PatientRecord patient) {
-
         try {
-
-            fall.setPatientenId(patient.getPatientenId()); //set PatID for FallID
-            // Define the custom formatter for the date format yyyyMMddHHmmss
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-            // Parse the admit date
-            String admitDateTime = "19000101000000";
-            if(adt.getPV1().getAdmitDateTime().getValue() != null) {
-                admitDateTime = adt.getPV1().getAdmitDateTime().getValue();
-            }
-            fall.setAufnahmedatum(LocalDateTime.parse(admitDateTime, formatter)); //Default if not in message: 01.01.1900
 
-            if(adt.getPV1().getDischargeDateTime().getValue() != null) {
-                fall.setEntlassungsdatum(LocalDateTime.parse(adt.getPV1().getDischargeDateTime().getValue(), formatter));
-            }
+            // Set Patient ID for the Fall
+            fall.setPatientenId(patient.getPatientenId());
 
-            // Get station value from the message
-            String stationValue = "Unbekannt"; //Default if no station is sent
-            if(adt.getPV1().getAssignedPatientLocation().getPointOfCare().getValue() != null) {
-                stationValue = adt.getPV1().getAssignedPatientLocation().getPointOfCare().getValue();
-                // Check if the station already exists in the database
-                model.db.jooq.tables.records.StammdatenStationRecord station = db.fetchOne(model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION,
-                        model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION.STATION.eq(stationValue));
+            String admitDateTime = Optional.ofNullable(adt.getPV1().getAdmitDateTime().getValue()).orElse("19000101000000"); //Default if not in message: 01.01.1900
+            fall.setAufnahmedatum(LocalDateTime.parse(admitDateTime, formatter));
 
-                if (station == null) {
-                    // If the station doesn't exist, create a new station
-                    station = db.newRecord(model.db.jooq.tables.StammdatenStation.STAMMDATEN_STATION);
-                    station.setStation(stationValue);
-                    station.setBezeichnung("vom KIS übernommen");
-                    station.store();  // Store the new station
-                }
-            }
-            fall.setStation(stationValue);
-            fall.setStatustyp(adt.getPV1().getPatientClass().getValue()); //Statustyp = Patient Class?
+            // Set discharge date if available
+            if(adt.getPV1().getDischargeDateTime().getValue() != null) fall.setEntlassungsdatum(LocalDateTime.parse(adt.getPV1().getDischargeDateTime().getValue(), formatter));
+
+
+            // Set station, defaulting to "Unbekannt" if missing
+            fall.setStation(Optional.ofNullable(adt.getPV1().getAssignedPatientLocation().getPointOfCare().getValue())
+                    .orElse("Unbekannt"));
+
+            // Set status type, defaulting to "U" if missing
+            fall.setStatustyp(Optional.ofNullable(adt.getPV1().getPatientClass().getValue()).orElse("U"));
             fall.setErstellername(111111);
         }
         catch (Exception e) {
