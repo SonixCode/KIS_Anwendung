@@ -351,7 +351,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 boolean idExists = db.fetchExists(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(Integer.valueOf(diagID)));
                 if(!idExists) {
                     //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
-                    String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
+                    String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
                     String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
                     DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
                     diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
@@ -366,7 +366,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 diagnosis.store();
 
                 //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
-                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEi1_EntityIdentifier().getValue()); //KIS-ID
+                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
                 DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
                 diagIDs.setOpsDiagId(diagnosis.getDiagnoseId());
                 diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
@@ -388,17 +388,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private void mapDiagnosisData(ADT_A01 adt, DiagnoseRecord diagnosis, FallRecord fall, int index) throws HL7Exception {
 
         diagnosis.setFallId(fall.getFallId());
-        diagnosis.setIcd10Code(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getIdentifier().getValue());
+        diagnosis.setIcd10Code(adt.getDG1(index).getDiagnosisCodeDG1().getIdentifier().getValue());
 
         String freitext ="Diese Diagnose wurde vom KIS geschickt"; //Default if no text was sent
-        if(adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue() != null) {
-            freitext = adt.getDG1(index).getDg13_DiagnosisCodeDG1().getText().getValue();
+        if(adt.getDG1(index).getDiagnosisCodeDG1().getText().getValue() != null) {
+            freitext = adt.getDG1(index).getDiagnosisCodeDG1().getText().getValue();
         }
         diagnosis.setFreitext(freitext);
 
         String diagnoseDate = "19000101000000";
-        if(adt.getDG1().getDg15_DiagnosisDateTime().getValue() != null) {
-            diagnoseDate = adt.getDG1().getDg15_DiagnosisDateTime().getValue();
+        if(adt.getDG1().getDiagnosisDateTime().getValue() != null) {
+            diagnoseDate = adt.getDG1().getDiagnosisDateTime().getValue();
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
@@ -452,7 +452,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         for (int i = 0; i < adt.getPROCEDUREReps(); i++) { // Gehe alle Prozeduren durch
 
             // IDs aus der HL7-Nachricht auslesen
-            String procedureCode = adt.getPROCEDURE(i).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
+            String procedureCode = adt.getPROCEDURE(i).getPR1().getProcedureCode().getIdentifier().getValue();
             procedureID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getUniversalID().getValue();
             procedureKISID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getEntityIdentifier().getValue();
 
@@ -515,7 +515,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
         // Extract procedure details
         procedure.setOpId(op.getOpId()); //set OP-ID
-        String opsCode = adt.getPROCEDURE(index).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
+        String opsCode = adt.getPROCEDURE(index).getPR1().getProcedureCode().getIdentifier().getValue();
         if (opsCode != null) {
             procedure.setOpsCode(opsCode);
         } else {
@@ -529,7 +529,11 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         procedure.setProzedurDatum(LocalDateTime.parse(procedureDateValue, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        procedure.setDurchgefuehrtVon(111111); //TODO make it flexible?
+        String durchgefuehrtVon = "111111";
+        if(adt.getPROCEDURE(index).getROL().getRolePerson(0).getIDNumber() != null) {
+            durchgefuehrtVon = adt.getPROCEDURE(index).getROL().getRolePerson(0).getIDNumber().getValue();
+        }
+        procedure.setDurchgefuehrtVon(Integer.valueOf(durchgefuehrtVon));
         procedure.setErstellername(111111);
 
         String procedureDescription = adt.getPROCEDURE(index).getPR1().getProcedureDescription().getValue();
