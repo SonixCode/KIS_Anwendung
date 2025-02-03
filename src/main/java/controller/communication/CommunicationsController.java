@@ -349,8 +349,14 @@ public class CommunicationsController {
                     .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
                     .fetchAny();
 
+            if (fall == null) {
+                System.out.println("No case found for patient ID: " + patientId);
+                return null;
+            }
+            System.out.println("Fall-ID for procedure: " + fall.getFallId());
+
             // get the latest OP from the latest case
-            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.OP_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
+            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.FALL_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
 
             // get a list with procedures with this op-id
             if (op != null) {
@@ -500,9 +506,9 @@ public class CommunicationsController {
                 DiagnoseRecord diagnose = diagnosen.get(i);
                 dg1.getSetIDDG1().setValue(String.valueOf(i));
 
-                dg1.getDg120_DiagnosisIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
+                dg1.getDg120_DiagnosisIdentifier().getEntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
                 DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
-                if (diagID != null) dg1.getDg120_DiagnosisIdentifier().getEi3_UniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
+                if (diagID != null) dg1.getDg120_DiagnosisIdentifier().getUniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
 
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
                 dg1.getDg15_DiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
@@ -517,18 +523,21 @@ public class CommunicationsController {
             }
         }
 
-
         // PR1 (Procedure)
         List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
-        if(prozeduren != null) {
+        if(prozeduren == null || prozeduren.isEmpty() ) {
+            System.out.println("Es wurden keine Prozeduren gefunden.");
+        }
+        else {
+            System.out.println("Anzahl der Prozeduren: " + prozeduren.size());
             for (int j = 0; j < prozeduren.size(); j++) {
                 PR1 pr1 = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps()).getPR1();
                 ProzedurRecord prozedur = prozeduren.get(j);
                 pr1.getSetIDPR1().setValue(String.valueOf(j));
 
-                pr1.getPr119_ProcedureIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
+                pr1.getPr119_ProcedureIdentifier().getEntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
-                if (prID != null) pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
+                if (prID != null) pr1.getPr119_ProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
 
                 pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
                 pr1.getProcedureDateTime().setValue(prozedur.getProzedurDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));

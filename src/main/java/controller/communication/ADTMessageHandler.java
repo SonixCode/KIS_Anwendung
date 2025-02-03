@@ -216,6 +216,9 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             if(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue() != null) { //check for street name
                 patient.setStrasse(adt.getPID().getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().getValue());
             }
+            if(adt.getPID().getPatientAddress(0).getCountry().getValue() != null) { //check for country name
+                patient.setLand(adt.getPID().getPatientAddress(0).getCountry().getValue());
+            }
             patient.setErstellername(111111); //set Erstellername to 111111
         } catch (Exception e) {
             e.printStackTrace();
@@ -440,8 +443,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // IDs aus der HL7-Nachricht auslesen
             String procedureCode = adt.getPROCEDURE(i).getPR1().getPr13_ProcedureCode().getIdentifier().getValue();
-            procedureID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getUniversalID().getValue(); //KIS
-            procedureKISID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getEntityIdentifier().getValue(); //OPS
+            procedureID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getUniversalID().getValue();
+            procedureKISID = adt.getPROCEDURE(i).getPR1().getProcedureIdentifier().getEntityIdentifier().getValue();
 
             System.out.println("KISID: " + procedureKISID + "OPS-ID: " + procedureID);
 
