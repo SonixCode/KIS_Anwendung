@@ -518,15 +518,16 @@ public class CommunicationsController {
                 ProzedurRecord prozedur = prozeduren.get(j);
                 pr1.getSetIDPR1().setValue(String.valueOf(j));
 
-                pr1.getPr119_ProcedureIdentifier().getEi1_EntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
+                pr1.getPr119_ProcedureIdentifier().getEntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
                 ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
-                if (prID != null) pr1.getPr119_ProcedureIdentifier().getEi3_UniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
+                if (prID != null) pr1.getPr119_ProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
 
                 pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
                 pr1.getProcedureDateTime().setValue(prozedur.getProzedurDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
                 if (prozedur.getFreitext() != null) pr1.getPr13_ProcedureCode().getText().setValue(prozedur.getFreitext());
 
-                ROL rol = bar.getVISIT().getPROCEDURE().getROL();
+                ROL rol = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps() - 1).getROL();
+                //ROL rol = bar.getVISIT().getPROCEDURE().getROL();
                 rol.getRolePerson(0).getIDNumber().setValue(String.valueOf(prozedur.getDurchgefuehrtVon()));
                 rol.getActionCode().setValue("AD");
                 rol.getRoleROL().getIdentifier().setValue("AT");

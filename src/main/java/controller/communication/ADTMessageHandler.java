@@ -150,6 +150,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      */
     private PatientRecord processPatient(ADT_A01 adt) {
         if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
+            System.out.println("Found an OPS- PATID");
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
             mapPatientData(adt, patient);
@@ -158,6 +159,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             boolean idExists = db.fetchExists(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(Integer.valueOf(patientID)));
             if(!idExists) {
                 //create a new entry for the IDs-Table with the KIS-ID (PID.2.1 - Id Number)
+                System.out.println("Create a new entry in IDs table");
                 String patKISID = String.valueOf(adt.getPID().getPatientID().getIDNumber().getValue()); //KIS-ID
                 String patOPSID = String.valueOf(patient.getPatientenId()); //OPS-ID
                 IdsRecord patIDs = db.newRecord(Ids.IDS);
@@ -169,6 +171,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         }
         else {
             //create a new patient
+            System.out.println("Create a new patient");
             PatientRecord patient = db.newRecord(Patient.PATIENT);
             mapPatientData(adt, patient);
             patient.store();
@@ -246,6 +249,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         // Überprüfung, ob eine oder zwei IDs gesendet wurden
         if (visitNumber != null && alternateVisitID != null) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
+            System.out.println("Found both IDs for case");
             fall = db.fetchOne(Fall.FALL,
                     Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
@@ -448,14 +452,11 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             System.out.println("KISID: " + procedureKISID + "OPS-ID: " + procedureID);
 
-
-            ProzedurRecord procedure;
-
             // Überprüfung, ob eine oder zwei IDs gesendet wurden
             if (procedureKISID != null && procedureID != null) {
                 // Beide IDs vorhanden: Prozedur existiert -> Aktualisieren
-                procedure = db.fetchOne(Prozedur.PROZEDUR,
-                        Prozedur.PROZEDUR.OP_ID.eq(Integer.valueOf(procedureID)));
+                ProzedurRecord procedure = db.fetchOne(Prozedur.PROZEDUR,
+                        Prozedur.PROZEDUR.PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
 
                 if (procedure == null) {
                     System.out.println("Error: Procedure with code " + procedureCode + " not found.");
@@ -478,7 +479,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             } else if (procedureKISID != null) {
                 // Nur eine ID vorhanden: Neue Prozedur erstellen
                 System.out.println("Creating a new procedure with code: " + procedureCode);
-                procedure = db.newRecord(Prozedur.PROZEDUR);
+                ProzedurRecord procedure = db.newRecord(Prozedur.PROZEDUR);
                 mapProcedureData(adt, procedure, op, i);
                 procedure.store();
 
