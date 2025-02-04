@@ -1,25 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.DatePicker?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
+<?import util.DateTimeSelector?>
 
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Spinner?>
-<?import javafx.scene.layout.HBox?>
-<AnchorPane prefHeight="684.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
+<AnchorPane minWidth="900.0" prefHeight="684.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.CaseController">
     <children>
-        <Button layoutX="120.0" layoutY="614.0" mnemonicParsing="false" onAction="#saveCaseDetails" prefHeight="25.0" prefWidth="106.0" text="Speichern" />
-
-        <GridPane layoutX="54.0" layoutY="14.0" prefHeight="586.0" prefWidth="424.0">
+        <GridPane fx:id="gridPane" hgap="20" layoutX="20.0" layoutY="20.0" maxWidth="-Infinity" prefHeight="586.0" prefWidth="900.0" vgap="20">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="217.0" minWidth="10.0" prefWidth="217.0" />
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="365.0" minWidth="10.0" prefWidth="364.0" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="268.8000122070313" minWidth="10.0" prefWidth="155.5999755859375" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="544.0000244140625" minWidth="10.0" prefWidth="544.0000244140625" />
             </columnConstraints>
             <rowConstraints>
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
@@ -29,44 +27,53 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="50.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="50.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            <RowConstraints />
+            <RowConstraints />
             </rowConstraints>
-
             <children>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <Label fx:id="caseFallId" prefHeight="32.0" prefWidth="194.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall_ID" />
-                <TextField fx:id="caseFallId" GridPane.columnIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten-ID" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <Label fx:id="casePatientenId" prefHeight="34.0" prefWidth="250.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Patienten_ID" GridPane.rowIndex="1"/>
-                <ComboBox fx:id="casePatientenId" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <DateTimeSelector fx:id="caseAufnahmedatum" prefHeight="45.0" prefWidth="460.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                    <GridPane.margin>
+                        <Insets top="15.0" />
+                    </GridPane.margin>
+                </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aufnahmedatum" GridPane.rowIndex="2"/>
-                <DatePicker fx:id="caseAufnahmedatum" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Entlassungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <DateTimeSelector fx:id="caseEntlassungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                    <GridPane.margin>
+                        <Insets top="15.0" />
+                    </GridPane.margin>
+                </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Entlassungsdatum" GridPane.rowIndex="3" />
-                <DatePicker fx:id="caseEntlassungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station*" GridPane.columnIndex="0" GridPane.rowIndex="4" />
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellername" GridPane.rowIndex="5" />
-                <ComboBox fx:id="caseErstellername" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-Typ*" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                <ComboBox fx:id="caseType" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="6" />
-                <DatePicker fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                <Label fx:id="caseErstellerID" prefHeight="34.0" prefWidth="102.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="7" />
-                <ComboBox fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+                <Label fx:id="caseErstellungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Aenderungsdatum" GridPane.rowIndex="8" />
-                <DatePicker fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+                <Label fx:id="caseNutzer" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geaendert" GridPane.rowIndex="9" />
-                <TextField fx:id="caseGeaendert" prefHeight="26.0" prefWidth="166.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.columnIndex="0" GridPane.rowIndex="9" />
+                <Label fx:id="caseAenderungsdatum" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Storniert" GridPane.rowIndex="10" />
-                <TextField fx:id="caseStorniert" prefHeight="26.0" prefWidth="305.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="50" minWidth="900" GridPane.rowIndex="10">
+                    <Button mnemonicParsing="false" onAction="#saveCase" prefHeight="26.0" prefWidth="100.0" text="Speichern" />
+                </VBox>
             </children>
         </GridPane>
     </children>

@@ -1,27 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
-
 <?import util.DBComboBox?>
-<AnchorPane prefHeight="712.0" prefWidth="876.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.AdmissionController">
+
+<AnchorPane prefHeight="712.0" prefWidth="876.0" styleClass="hospital-background" stylesheets="@../css/Buttons.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.admission.AdmissionController">
 	<children>
       <Pane prefHeight="109.0" prefWidth="876.0" AnchorPane.topAnchor="0.0">
          <children>
           <AnchorPane minWidth="-Infinity" prefHeight="110.0" prefWidth="876.0">
                <children>
-            		<Text layoutX="234.0" layoutY="48.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Patient auswählen" />
-                  <DBComboBox fx:id="selectPatient" layoutX="346.0" layoutY="31.0" prefWidth="150.0" />
+            		<Text layoutX="197.0" layoutY="60.0" strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="131.5395050048828">
+                     <font>
+                        <Font size="16.0" />
+                     </font></Text>
+                  <DBComboBox fx:id="selectPatient" layoutX="324.0" layoutY="34.0" prefHeight="42.0" prefWidth="227.0" />
+                  <Button layoutX="609.0" layoutY="34.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#editPatient" prefHeight="42.0" prefWidth="176.0" stylesheets="@../css/Buttons.css" text="Patienten bearbeiten">
+                     <font>
+                        <Font size="7.0" />
+                     </font>
+                  </Button>
                </children>
             </AnchorPane>
          </children>
       </Pane>
       <Pane layoutY="286.0" prefHeight="65.0" prefWidth="876.0" />
-      <Button layoutX="602.0" layoutY="116.0" mnemonicParsing="false" onAction="#editPatient" prefHeight="34.0" prefWidth="114.0" text="Bearbeiten" />
-      <Button layoutX="93.0" layoutY="124.0" mnemonicParsing="false" onAction="#createCase" prefHeight="34.0" prefWidth="136.0" text="Fall/OP anlegen" />
-      <Button layoutX="93.0" layoutY="221.0" mnemonicParsing="false" onAction="#createDiagnosis" prefHeight="34.0" prefWidth="136.0" text="Diagnose anlegen" />
+      <Button layoutX="93.0" layoutY="132.0" mnemonicParsing="false" onAction="#createCase" prefHeight="41.0" prefWidth="162.0" stylesheets="@../css/Buttons.css" text="Fall anlegen" />
+      <Button layoutX="93.0" layoutY="220.0" mnemonicParsing="false" onAction="#createDiagnosis" prefHeight="41.0" prefWidth="162.0" stylesheets="@../css/Buttons.css" text="Diagnose anlegen" />
+      <Button layoutX="616.0" layoutY="131.0" mnemonicParsing="false" onAction="#createOP" prefHeight="42.0" prefWidth="162.0" stylesheets="@../css/Buttons.css" text="OP anlegen" />
+      <Button layoutX="616.0" layoutY="220.0" mnemonicParsing="false" onAction="#createProcedure" prefHeight="41.0" prefWidth="162.0" stylesheets="@../css/Buttons.css" text="Prozedur anlegen" />
 	</children>
 </AnchorPane>

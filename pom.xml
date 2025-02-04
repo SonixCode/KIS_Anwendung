@@ -11,10 +11,10 @@
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <db.name>pmiw24ops_v01</db.name>
+        <db.name>pmiw24ops_v02</db.name>
         <db.username>pmiw24ops</db.username>
         <db.password>]LGK)EnlV9vKzd63</db.password>
-        <db.url>jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v01</db.url>
+        <db.url>jdbc:mariadb://dbstudents01.imi.uni-luebeck.de:3306/pmiw24ops_v02</db.url>
         <skip.jooq.generation>false</skip.jooq.generation>
         <jooq.version>3.19.13</jooq.version>
         <javafx.version>23.0.1</javafx.version>
@@ -22,6 +22,13 @@
         <hapi.version>2.5.1</hapi.version>
         <mariadb.version>3.4.1</mariadb.version>
     </properties>
+    <repositories>
+        <repository>
+            <id>imi-projeh-repository-releases</id>
+            <name>IMI ProjEH Maven Repository</name>
+            <url>https://empolis.imi.uni-luebeck.de/maven/releases</url>
+        </repository>
+    </repositories>
     <build>
         <plugins>
             <plugin>
@@ -134,6 +141,11 @@
             <version>${hapi.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.pixelmed</groupId>
+            <artifactId>pixelmed-dicom</artifactId>
+            <version>20241016</version>
+        </dependency>
+        <dependency>
             <groupId>ca.uhn.hapi</groupId>
             <artifactId>hapi-structures-v26</artifactId>
             <version>${hapi.version}</version>
@@ -194,6 +206,12 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
             <version>5.11.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

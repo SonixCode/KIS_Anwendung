@@ -4,23 +4,29 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
 
-<Pane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.CaseOverviewController">
+<Pane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.CaseOverviewController">
     <VBox alignment="CENTER" spacing="15.0">
-        <TableView fx:id="caseOPTable" prefHeight="400.0" minWidth="375.0">
+        <TableView fx:id="caseOPTable" minWidth="500.0" prefHeight="400.0">
             <columns>
                 <TableColumn fx:id="fallId" prefWidth="75.0" text="Fall-ID" />
-                <TableColumn fx:id="aufnahme" prefWidth= "150.0" text="Aufnahme" />
+                <TableColumn fx:id="aufnahme" prefWidth="150.0" text="Aufnahme" />
                 <TableColumn fx:id="entlassung" prefWidth="150.0" text="Entlassung" />
+                <TableColumn fx:id="statustyp" prefWidth="75.0" text="Fall-Typ" />
+                <TableColumn fx:id="planung" prefWidth="100.0" text="Planung" />
             </columns>
         </TableView>
-        <HBox alignment="CENTER" layoutY="370.0" prefWidth="275.0" spacing="45.0">
-            <children>
-                <Button fx:id="case_editing" minWidth="100" mnemonicParsing="false" text="Bearbeiten" VBox.vgrow="NEVER" />
-                <Button fx:id="btnDiag" minWidth="100" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen" HBox.hgrow="ALWAYS" />
-            </children>
-        </HBox>
+        <VBox alignment="CENTER" spacing="15.0">
+            <HBox alignment="CENTER" layoutY="370.0" prefWidth="275.0" spacing="45.0">
+                <children>
+                    <Button fx:id="case_editing" minWidth="100" mnemonicParsing="false" onAction="#EditeCase" text="Fall bearbeiten" VBox.vgrow="NEVER" />
+                    <Button fx:id="case_cancel" onAction="#cancelCase" minWidth="100"  mnemonicParsing="false" text="Fall stornieren" HBox.hgrow="ALWAYS" />
+                </children>
+            </HBox>
+            <Button fx:id="listDiagnosis" minWidth="100" mnemonicParsing="false" onAction="#createAndShowDiagnosisWindow" text="Diagnosen anzeigen" HBox.hgrow="ALWAYS" />
+        </VBox>
+
     </VBox>
 </Pane>

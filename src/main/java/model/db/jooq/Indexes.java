@@ -5,7 +5,9 @@ package model.db.jooq;
 
 
 import model.db.jooq.tables.Diagnose;
+import model.db.jooq.tables.Fall;
 import model.db.jooq.tables.Operation;
+import model.db.jooq.tables.Patient;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -14,7 +16,7 @@ import org.jooq.impl.Internal;
 
 
 /**
- * A class modelling indexes of tables in pmiw24ops_v01.
+ * A class modelling indexes of tables in pmiw24ops_v02.
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Indexes {
@@ -23,8 +25,11 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
-    public static final Index OPERATION_FK_OPERATION_OP_SAAL = Internal.createIndex(DSL.name("fk_operation_op_saal"), Operation.OPERATION, new OrderField[] { Operation.OPERATION.OP_SAAL }, false);
+    public static final Index DIAGNOSE_DIAGNOSE_STATUS = Internal.createIndex(DSL.name("Diagnose_Status"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.DIAGNOSE_STATUS }, false);
+    public static final Index DIAGNOSE_DIAGNOSE_TYP = Internal.createIndex(DSL.name("Diagnose_Typ"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.DIAGNOSE_TYP }, false);
+    public static final Index PATIENT_FK_PATIENT_GESCHLECHT = Internal.createIndex(DSL.name("fk_patient_geschlecht"), Patient.PATIENT, new OrderField[] { Patient.PATIENT.GESCHLECHT }, false);
+    public static final Index PATIENT_LAND = Internal.createIndex(DSL.name("Land"), Patient.PATIENT, new OrderField[] { Patient.PATIENT.LAND }, false);
     public static final Index DIAGNOSE_OP_ID = Internal.createIndex(DSL.name("OP_ID"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.OP_ID }, false);
-    public static final Index DIAGNOSE_STATUSTYP = Internal.createIndex(DSL.name("Statustyp"), Diagnose.DIAGNOSE, new OrderField[] { Diagnose.DIAGNOSE.STATUSTYP }, false);
-    public static final Index OPERATION_STATUSTYP = Internal.createIndex(DSL.name("Statustyp"), Operation.OPERATION, new OrderField[] { Operation.OPERATION.STATUSTYP }, false);
+    public static final Index OPERATION_OP_SAAL = Internal.createIndex(DSL.name("OP_Saal"), Operation.OPERATION, new OrderField[] { Operation.OPERATION.OP_SAAL }, false);
+    public static final Index FALL_STATUSTYP = Internal.createIndex(DSL.name("Statustyp"), Fall.FALL, new OrderField[] { Fall.FALL.STATUSTYP }, false);
 }

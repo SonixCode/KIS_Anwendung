@@ -19,168 +19,168 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Personal_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Personal_ID</code>.
      */
     public void setPersonalId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Personal_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Personal_ID</code>.
      */
     public Integer getPersonalId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Nachname</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Nachname</code>.
      */
     public void setNachname(String value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Nachname</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Nachname</code>.
      */
     public String getNachname() {
         return (String) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Vorname</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Vorname</code>.
      */
     public void setVorname(String value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Vorname</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Vorname</code>.
      */
     public String getVorname() {
         return (String) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Titel</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Titel</code>.
      */
     public void setTitel(String value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Titel</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Titel</code>.
      */
     public String getTitel() {
         return (String) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Anrede</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Anrede</code>.
      */
     public void setAnrede(String value) {
         set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Anrede</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Anrede</code>.
      */
     public String getAnrede() {
         return (String) get(4);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Strasse</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Strasse</code>.
      */
     public void setStrasse(String value) {
         set(5, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Strasse</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Strasse</code>.
      */
     public String getStrasse() {
         return (String) get(5);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Strasse2</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Strasse2</code>.
      */
     public void setStrasse2(String value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Strasse2</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Strasse2</code>.
      */
     public String getStrasse2() {
         return (String) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Land</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Land</code>.
      */
     public void setLand(String value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Land</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Land</code>.
      */
     public String getLand() {
         return (String) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.PLZ</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.PLZ</code>.
      */
     public void setPlz(String value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.PLZ</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.PLZ</code>.
      */
     public String getPlz() {
         return (String) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Stadt</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Stadt</code>.
      */
     public void setStadt(String value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Stadt</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Stadt</code>.
      */
     public String getStadt() {
         return (String) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Telefon</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Telefon</code>.
      */
     public void setTelefon(String value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Telefon</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Telefon</code>.
      */
     public String getTelefon() {
         return (String) get(10);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung</code>.
      */
     public void setFachrichtung(String value) {
         set(11, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung</code>.
      */
     public String getFachrichtung() {
         return (String) get(11);
@@ -188,7 +188,7 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung_kurz</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung_kurz</code>.
      */
     public void setFachrichtungKurz(String value) {
         set(12, value);
@@ -196,17 +196,25 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Personal.Fachrichtung_kurz</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Personal.Fachrichtung_kurz</code>.
      */
     public String getFachrichtungKurz() {
         return (String) get(12);
     }
 
+    /**
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Personal.Passwort</code>.
+     */
+    public void setPasswort(Integer value) {
+        set(13, value);
+    }
 
+    /**
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Personal.Passwort</code>.
+     */
     public Integer getPasswort() {
         return (Integer) get(13);
     }
-
 
     // -------------------------------------------------------------------------
     // Primary key information
@@ -231,7 +239,7 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
     /**
      * Create a detached, initialised StammdatenPersonalRecord
      */
-    public StammdatenPersonalRecord(Integer personalId, String nachname, String vorname, String titel, String anrede, String strasse, String strasse2, String land, String plz, String stadt, String telefon, String fachrichtung, String fachrichtungKurz) {
+    public StammdatenPersonalRecord(Integer personalId, String nachname, String vorname, String titel, String anrede, String strasse, String strasse2, String land, String plz, String stadt, String telefon, String fachrichtung, String fachrichtungKurz, Integer passwort) {
         super(StammdatenPersonal.STAMMDATEN_PERSONAL);
 
         setPersonalId(personalId);
@@ -247,6 +255,7 @@ public class StammdatenPersonalRecord extends UpdatableRecordImpl<StammdatenPers
         setTelefon(telefon);
         setFachrichtung(fachrichtung);
         setFachrichtungKurz(fachrichtungKurz);
+        setPasswort(passwort);
         resetChangedOnNotNull();
     }
 }

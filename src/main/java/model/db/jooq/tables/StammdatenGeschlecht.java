@@ -7,7 +7,7 @@ package model.db.jooq.tables;
 import java.util.Collection;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Patient.PatientPath;
 import model.db.jooq.tables.records.StammdatenGeschlechtRecord;
 
@@ -43,7 +43,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
 
     /**
      * The reference instance of
-     * <code>pmiw24ops_v01.Stammdaten_Geschlecht</code>
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht</code>
      */
     public static final StammdatenGeschlecht STAMMDATEN_GESCHLECHT = new StammdatenGeschlecht();
 
@@ -57,12 +57,12 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_Geschlecht.Geschlecht_ID</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht.Geschlecht_ID</code>.
      */
     public final TableField<StammdatenGeschlechtRecord, String> GESCHLECHT_ID = createField(DSL.name("Geschlecht_ID"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_Geschlecht.Text</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_Geschlecht.Text</code>.
      */
     public final TableField<StammdatenGeschlechtRecord, String> TEXT = createField(DSL.name("Text"), SQLDataType.VARCHAR(50).nullable(false), this, "");
 
@@ -75,7 +75,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Geschlecht</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table
      * reference
      */
     public StammdatenGeschlecht(String alias) {
@@ -83,7 +83,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_Geschlecht</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table
      * reference
      */
     public StammdatenGeschlecht(Name alias) {
@@ -91,7 +91,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_Geschlecht</code> table reference
+     * Create a <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table reference
      */
     public StammdatenGeschlecht() {
         this(DSL.name("Stammdaten_Geschlecht"), null);
@@ -132,7 +132,7 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -144,11 +144,11 @@ public class StammdatenGeschlecht extends TableImpl<StammdatenGeschlechtRecord> 
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Patient</code> table
+     * <code>pmiw24ops_v02.Patient</code> table
      */
     public PatientPath patient() {
         if (_patient == null)
-            _patient = new PatientPath(this, null, Keys.FK_PATIENT_GESCHLECHT.getInverseKey());
+            _patient = new PatientPath(this, null, Keys.PATIENT_IBFK_1.getInverseKey());
 
         return _patient;
     }

@@ -9,7 +9,7 @@
 
     <!-- Benutzername -->
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label text="Personal_ID:" minWidth="100" />
+        <Label text="User-ID:" minWidth="100" />
         <TextField fx:id="usernameField" promptText="Gib 101040 ein!" />
     </HBox>
 

@@ -21,199 +21,213 @@ public class DiagnoseRecord extends UpdatableRecordImpl<DiagnoseRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Diagnose_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Diagnose_ID</code>.
      */
     public void setDiagnoseId(Integer value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Diagnose_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Diagnose_ID</code>.
      */
     public Integer getDiagnoseId() {
         return (Integer) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Fall_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Fall_ID</code>.
      */
     public void setFallId(Integer value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Fall_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Fall_ID</code>.
      */
     public Integer getFallId() {
         return (Integer) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.OP_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.OP_ID</code>.
      */
     public void setOpId(Integer value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.OP_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.OP_ID</code>.
      */
     public Integer getOpId() {
         return (Integer) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Statustyp</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.ICD10_Code</code>.
      */
-    public void setStatustyp(String value) {
+    public void setIcd10Code(String value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Statustyp</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.ICD10_Code</code>.
      */
-    public String getStatustyp() {
+    public String getIcd10Code() {
         return (String) get(3);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.ICD10_Code</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Diagnose_Datum</code>.
      */
-    public void setIcd10Code(String value) {
+    public void setDiagnoseDatum(LocalDateTime value) {
         set(4, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.ICD10_Code</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Diagnose_Datum</code>.
      */
-    public String getIcd10Code() {
-        return (String) get(4);
+    public LocalDateTime getDiagnoseDatum() {
+        return (LocalDateTime) get(4);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Diagnose_Datum</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Diagnose_Steller_ID</code>.
      */
-    public void setDiagnoseDatum(LocalDateTime value) {
+    public void setDiagnoseStellerId(Integer value) {
         set(5, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Diagnose_Datum</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Diagnose_Steller_ID</code>.
      */
-    public LocalDateTime getDiagnoseDatum() {
-        return (LocalDateTime) get(5);
+    public Integer getDiagnoseStellerId() {
+        return (Integer) get(5);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Diagnose_Steller_ID</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Erstellername</code>.
      */
-    public void setDiagnoseStellerId(Integer value) {
+    public void setErstellername(Integer value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Diagnose_Steller_ID</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Erstellername</code>.
      */
-    public Integer getDiagnoseStellerId() {
+    public Integer getErstellername() {
         return (Integer) get(6);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Erstellername</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Erstellungsdatum</code>.
      */
-    public void setErstellername(Integer value) {
+    public void setErstellungsdatum(LocalDateTime value) {
         set(7, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Erstellername</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Erstellungsdatum</code>.
      */
-    public Integer getErstellername() {
-        return (Integer) get(7);
+    public LocalDateTime getErstellungsdatum() {
+        return (LocalDateTime) get(7);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Erstellungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Nutzer</code>.
      */
-    public void setErstellungsdatum(LocalDateTime value) {
+    public void setNutzer(Integer value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Erstellungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Nutzer</code>.
      */
-    public LocalDateTime getErstellungsdatum() {
-        return (LocalDateTime) get(8);
+    public Integer getNutzer() {
+        return (Integer) get(8);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Nutzer</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Aenderungsdatum</code>.
      */
-    public void setNutzer(Integer value) {
+    public void setAenderungsdatum(LocalDateTime value) {
         set(9, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Nutzer</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Aenderungsdatum</code>.
      */
-    public Integer getNutzer() {
-        return (Integer) get(9);
+    public LocalDateTime getAenderungsdatum() {
+        return (LocalDateTime) get(9);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Aenderungsdatum</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Geaendert</code>.
      */
-    public void setAenderungsdatum(LocalDateTime value) {
+    public void setGeaendert(Byte value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Aenderungsdatum</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Geaendert</code>.
      */
-    public LocalDateTime getAenderungsdatum() {
-        return (LocalDateTime) get(10);
+    public Byte getGeaendert() {
+        return (Byte) get(10);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Geaendert</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Storniert</code>.
      */
-    public void setGeaendert(Byte value) {
+    public void setStorniert(Byte value) {
         set(11, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Geaendert</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Storniert</code>.
      */
-    public Byte getGeaendert() {
+    public Byte getStorniert() {
         return (Byte) get(11);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Storniert</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Freitext</code>.
      */
-    public void setStorniert(Byte value) {
+    public void setFreitext(String value) {
         set(12, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Storniert</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Freitext</code>.
      */
-    public Byte getStorniert() {
-        return (Byte) get(12);
+    public String getFreitext() {
+        return (String) get(12);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Diagnose.Freitext</code>.
+     * Setter for <code>pmiw24ops_v02.Diagnose.Diagnose_Status</code>.
      */
-    public void setFreitext(String value) {
+    public void setDiagnoseStatus(String value) {
         set(13, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Diagnose.Freitext</code>.
+     * Getter for <code>pmiw24ops_v02.Diagnose.Diagnose_Status</code>.
      */
-    public String getFreitext() {
+    public String getDiagnoseStatus() {
         return (String) get(13);
+    }
+
+    /**
+     * Setter for <code>pmiw24ops_v02.Diagnose.Diagnose_Typ</code>.
+     */
+    public void setDiagnoseTyp(String value) {
+        set(14, value);
+    }
+
+    /**
+     * Getter for <code>pmiw24ops_v02.Diagnose.Diagnose_Typ</code>.
+     */
+    public String getDiagnoseTyp() {
+        return (String) get(14);
     }
 
     // -------------------------------------------------------------------------
@@ -239,13 +253,12 @@ public class DiagnoseRecord extends UpdatableRecordImpl<DiagnoseRecord> {
     /**
      * Create a detached, initialised DiagnoseRecord
      */
-    public DiagnoseRecord(Integer diagnoseId, Integer fallId, Integer opId, String statustyp, String icd10Code, LocalDateTime diagnoseDatum, Integer diagnoseStellerId, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String freitext) {
+    public DiagnoseRecord(Integer diagnoseId, Integer fallId, Integer opId, String icd10Code, LocalDateTime diagnoseDatum, Integer diagnoseStellerId, Integer erstellername, LocalDateTime erstellungsdatum, Integer nutzer, LocalDateTime aenderungsdatum, Byte geaendert, Byte storniert, String freitext, String diagnoseStatus, String diagnoseTyp) {
         super(Diagnose.DIAGNOSE);
 
         setDiagnoseId(diagnoseId);
         setFallId(fallId);
         setOpId(opId);
-        setStatustyp(statustyp);
         setIcd10Code(icd10Code);
         setDiagnoseDatum(diagnoseDatum);
         setDiagnoseStellerId(diagnoseStellerId);
@@ -256,6 +269,8 @@ public class DiagnoseRecord extends UpdatableRecordImpl<DiagnoseRecord> {
         setGeaendert(geaendert);
         setStorniert(storniert);
         setFreitext(freitext);
+        setDiagnoseStatus(diagnoseStatus);
+        setDiagnoseTyp(diagnoseTyp);
         resetChangedOnNotNull();
     }
 }

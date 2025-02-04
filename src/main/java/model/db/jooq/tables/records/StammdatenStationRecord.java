@@ -19,28 +19,28 @@ public class StammdatenStationRecord extends UpdatableRecordImpl<StammdatenStati
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Station.Station</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Station.Station</code>.
      */
     public void setStation(String value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Station.Station</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Station.Station</code>.
      */
     public String getStation() {
         return (String) get(0);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung</code>.
      */
     public void setBezeichnung(String value) {
         set(1, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung</code>.
      */
     public String getBezeichnung() {
         return (String) get(1);
@@ -48,7 +48,7 @@ public class StammdatenStationRecord extends UpdatableRecordImpl<StammdatenStati
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung_Lang</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung_Lang</code>.
      */
     public void setBezeichnungLang(String value) {
         set(2, value);
@@ -56,21 +56,21 @@ public class StammdatenStationRecord extends UpdatableRecordImpl<StammdatenStati
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_Station.Bezeichnung_Lang</code>.
+     * <code>pmiw24ops_v02.Stammdaten_Station.Bezeichnung_Lang</code>.
      */
     public String getBezeichnungLang() {
         return (String) get(2);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_Station.Stationstyp</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_Station.Stationstyp</code>.
      */
     public void setStationstyp(String value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_Station.Stationstyp</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_Station.Stationstyp</code>.
      */
     public String getStationstyp() {
         return (String) get(3);

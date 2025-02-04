@@ -7,7 +7,7 @@ package model.db.jooq.tables;
 import java.util.Collection;
 
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Prozedur.ProzedurPath;
 import model.db.jooq.tables.records.StammdatenOpsKatalogRecord;
 
@@ -43,7 +43,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
 
     /**
      * The reference instance of
-     * <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code>
+     * <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code>
      */
     public static final StammdatenOpsKatalog STAMMDATEN_OPS_KATALOG = new StammdatenOpsKatalog();
 
@@ -56,18 +56,18 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.OPS_Code</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.OPS_Code</code>.
      */
     public final TableField<StammdatenOpsKatalogRecord, String> OPS_CODE = createField(DSL.name("OPS_Code"), SQLDataType.VARCHAR(10).nullable(false), this, "");
 
     /**
      * The column
-     * <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.Beschreibung</code>.
      */
     public final TableField<StammdatenOpsKatalogRecord, String> BESCHREIBUNG = createField(DSL.name("Beschreibung"), SQLDataType.VARCHAR(255).nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.endstaendig</code>.
+     * The column <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.endstaendig</code>.
      */
     public final TableField<StammdatenOpsKatalogRecord, Byte> ENDSTAENDIG = createField(DSL.name("endstaendig"), SQLDataType.TINYINT.defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
@@ -80,7 +80,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code> table
      * reference
      */
     public StammdatenOpsKatalog(String alias) {
@@ -88,7 +88,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code> table
+     * Create an aliased <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code> table
      * reference
      */
     public StammdatenOpsKatalog(Name alias) {
@@ -96,7 +96,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Stammdaten_OPS_Katalog</code> table
+     * Create a <code>pmiw24ops_v02.Stammdaten_OPS_Katalog</code> table
      * reference
      */
     public StammdatenOpsKatalog() {
@@ -138,7 +138,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class StammdatenOpsKatalog extends TableImpl<StammdatenOpsKatalogRecord> 
 
     /**
      * Get the implicit to-many join path to the
-     * <code>pmiw24ops_v01.Prozedur</code> table
+     * <code>pmiw24ops_v02.Prozedur</code> table
      */
     public ProzedurPath prozedur() {
         if (_prozedur == null)

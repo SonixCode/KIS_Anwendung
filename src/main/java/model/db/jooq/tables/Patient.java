@@ -10,11 +10,13 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import model.db.jooq.Indexes;
 import model.db.jooq.Keys;
-import model.db.jooq.Pmiw24opsV01;
+import model.db.jooq.Pmiw24opsV02;
 import model.db.jooq.tables.Fall.FallPath;
 import model.db.jooq.tables.Ids.IdsPath;
 import model.db.jooq.tables.StammdatenGeschlecht.StammdatenGeschlechtPath;
+import model.db.jooq.tables.StammdatenLand.StammdatenLandPath;
 import model.db.jooq.tables.StammdatenPersonal.StammdatenPersonalPath;
 import model.db.jooq.tables.records.PatientRecord;
 
@@ -22,6 +24,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.Identity;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -50,7 +53,7 @@ public class Patient extends TableImpl<PatientRecord> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The reference instance of <code>pmiw24ops_v01.Patient</code>
+     * The reference instance of <code>pmiw24ops_v02.Patient</code>
      */
     public static final Patient PATIENT = new Patient();
 
@@ -63,92 +66,92 @@ public class Patient extends TableImpl<PatientRecord> {
     }
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Patienten_ID</code>.
+     * The column <code>pmiw24ops_v02.Patient.Patienten_ID</code>.
      */
     public final TableField<PatientRecord, Integer> PATIENTEN_ID = createField(DSL.name("Patienten_ID"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Nachname</code>.
+     * The column <code>pmiw24ops_v02.Patient.Nachname</code>.
      */
-    public final TableField<PatientRecord, String> NACHNAME = createField(DSL.name("Nachname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
+    public final TableField<PatientRecord, String> NACHNAME = createField(DSL.name("Nachname"), SQLDataType.VARCHAR(100).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Vorname</code>.
+     * The column <code>pmiw24ops_v02.Patient.Vorname</code>.
      */
-    public final TableField<PatientRecord, String> VORNAME = createField(DSL.name("Vorname"), SQLDataType.VARCHAR(100).nullable(false), this, "");
+    public final TableField<PatientRecord, String> VORNAME = createField(DSL.name("Vorname"), SQLDataType.VARCHAR(100).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Geburtsdatum</code>.
+     * The column <code>pmiw24ops_v02.Patient.Geburtsdatum</code>.
      */
-    public final TableField<PatientRecord, LocalDate> GEBURTSDATUM = createField(DSL.name("Geburtsdatum"), SQLDataType.LOCALDATE.nullable(false), this, "");
+    public final TableField<PatientRecord, LocalDate> GEBURTSDATUM = createField(DSL.name("Geburtsdatum"), SQLDataType.LOCALDATE.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.LOCALDATE)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Geschlecht</code>.
+     * The column <code>pmiw24ops_v02.Patient.Geschlecht</code>.
      */
-    public final TableField<PatientRecord, String> GESCHLECHT = createField(DSL.name("Geschlecht"), SQLDataType.VARCHAR(10).nullable(false), this, "");
+    public final TableField<PatientRecord, String> GESCHLECHT = createField(DSL.name("Geschlecht"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Hinweise</code>.
+     * The column <code>pmiw24ops_v02.Patient.Hinweise</code>.
      */
     public final TableField<PatientRecord, String> HINWEISE = createField(DSL.name("Hinweise"), SQLDataType.VARCHAR(100).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Erstellername</code>.
+     * The column <code>pmiw24ops_v02.Patient.Erstellername</code>.
      */
     public final TableField<PatientRecord, Integer> ERSTELLERNAME = createField(DSL.name("Erstellername"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Erstellungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Patient.Erstellungsdatum</code>.
      */
     public final TableField<PatientRecord, LocalDateTime> ERSTELLUNGSDATUM = createField(DSL.name("Erstellungsdatum"), SQLDataType.LOCALDATETIME(0).nullable(false).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Nutzer</code>.
+     * The column <code>pmiw24ops_v02.Patient.Nutzer</code>.
      */
     public final TableField<PatientRecord, Integer> NUTZER = createField(DSL.name("Nutzer"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.INTEGER)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Aenderungsdatum</code>.
+     * The column <code>pmiw24ops_v02.Patient.Aenderungsdatum</code>.
      */
     public final TableField<PatientRecord, LocalDateTime> AENDERUNGSDATUM = createField(DSL.name("Aenderungsdatum"), SQLDataType.LOCALDATETIME(0).defaultValue(DSL.field(DSL.raw("current_timestamp()"), SQLDataType.LOCALDATETIME)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Geaendert</code>.
+     * The column <code>pmiw24ops_v02.Patient.Geaendert</code>.
      */
     public final TableField<PatientRecord, Byte> GEAENDERT = createField(DSL.name("Geaendert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Storniert</code>.
+     * The column <code>pmiw24ops_v02.Patient.Storniert</code>.
      */
     public final TableField<PatientRecord, Byte> STORNIERT = createField(DSL.name("Storniert"), SQLDataType.TINYINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.TINYINT)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.KrankenversichertenNr</code>.
+     * The column <code>pmiw24ops_v02.Patient.KrankenversichertenNr</code>.
      */
     public final TableField<PatientRecord, String> KRANKENVERSICHERTENNR = createField(DSL.name("KrankenversichertenNr"), SQLDataType.VARCHAR(11).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Telefon</code>.
+     * The column <code>pmiw24ops_v02.Patient.Telefon</code>.
      */
     public final TableField<PatientRecord, String> TELEFON = createField(DSL.name("Telefon"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Strasse</code>.
+     * The column <code>pmiw24ops_v02.Patient.Strasse</code>.
      */
     public final TableField<PatientRecord, String> STRASSE = createField(DSL.name("Strasse"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.PLZ</code>.
+     * The column <code>pmiw24ops_v02.Patient.PLZ</code>.
      */
     public final TableField<PatientRecord, String> PLZ = createField(DSL.name("PLZ"), SQLDataType.VARCHAR(10).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Stadt</code>.
+     * The column <code>pmiw24ops_v02.Patient.Stadt</code>.
      */
     public final TableField<PatientRecord, String> STADT = createField(DSL.name("Stadt"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
     /**
-     * The column <code>pmiw24ops_v01.Patient.Land</code>.
+     * The column <code>pmiw24ops_v02.Patient.Land</code>.
      */
     public final TableField<PatientRecord, String> LAND = createField(DSL.name("Land"), SQLDataType.VARCHAR(50).defaultValue(DSL.field(DSL.raw("NULL"), SQLDataType.VARCHAR)), this, "");
 
@@ -161,21 +164,21 @@ public class Patient extends TableImpl<PatientRecord> {
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Patient</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Patient</code> table reference
      */
     public Patient(String alias) {
         this(DSL.name(alias), PATIENT);
     }
 
     /**
-     * Create an aliased <code>pmiw24ops_v01.Patient</code> table reference
+     * Create an aliased <code>pmiw24ops_v02.Patient</code> table reference
      */
     public Patient(Name alias) {
         this(alias, PATIENT);
     }
 
     /**
-     * Create a <code>pmiw24ops_v01.Patient</code> table reference
+     * Create a <code>pmiw24ops_v02.Patient</code> table reference
      */
     public Patient() {
         this(DSL.name("Patient"), null);
@@ -216,7 +219,12 @@ public class Patient extends TableImpl<PatientRecord> {
 
     @Override
     public Schema getSchema() {
-        return aliased() ? null : Pmiw24opsV01.PMIW24OPS_V01;
+        return aliased() ? null : Pmiw24opsV02.PMIW24OPS_V02;
+    }
+
+    @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.PATIENT_FK_PATIENT_GESCHLECHT, Indexes.PATIENT_LAND);
     }
 
     @Override
@@ -231,14 +239,14 @@ public class Patient extends TableImpl<PatientRecord> {
 
     @Override
     public List<ForeignKey<PatientRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.FK_PATIENT_ERSTELLER, Keys.FK_PATIENT_GESCHLECHT, Keys.FK_PATIENT_NUTZER);
+        return Arrays.asList(Keys.FK_PATIENT_ERSTELLER, Keys.FK_PATIENT_NUTZER, Keys.PATIENT_IBFK_1, Keys.PATIENT_IBFK_2);
     }
 
     private transient StammdatenPersonalPath _fkPatientErsteller;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_patient_ersteller</code> key.
      */
     public StammdatenPersonalPath fkPatientErsteller() {
@@ -248,24 +256,11 @@ public class Patient extends TableImpl<PatientRecord> {
         return _fkPatientErsteller;
     }
 
-    private transient StammdatenGeschlechtPath _stammdatenGeschlecht;
-
-    /**
-     * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Geschlecht</code> table.
-     */
-    public StammdatenGeschlechtPath stammdatenGeschlecht() {
-        if (_stammdatenGeschlecht == null)
-            _stammdatenGeschlecht = new StammdatenGeschlechtPath(this, Keys.FK_PATIENT_GESCHLECHT, null);
-
-        return _stammdatenGeschlecht;
-    }
-
     private transient StammdatenPersonalPath _fkPatientNutzer;
 
     /**
      * Get the implicit join path to the
-     * <code>pmiw24ops_v01.Stammdaten_Personal</code> table, via the
+     * <code>pmiw24ops_v02.Stammdaten_Personal</code> table, via the
      * <code>fk_patient_nutzer</code> key.
      */
     public StammdatenPersonalPath fkPatientNutzer() {
@@ -275,10 +270,36 @@ public class Patient extends TableImpl<PatientRecord> {
         return _fkPatientNutzer;
     }
 
+    private transient StammdatenGeschlechtPath _stammdatenGeschlecht;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Geschlecht</code> table.
+     */
+    public StammdatenGeschlechtPath stammdatenGeschlecht() {
+        if (_stammdatenGeschlecht == null)
+            _stammdatenGeschlecht = new StammdatenGeschlechtPath(this, Keys.PATIENT_IBFK_1, null);
+
+        return _stammdatenGeschlecht;
+    }
+
+    private transient StammdatenLandPath _stammdatenLand;
+
+    /**
+     * Get the implicit join path to the
+     * <code>pmiw24ops_v02.Stammdaten_Land</code> table.
+     */
+    public StammdatenLandPath stammdatenLand() {
+        if (_stammdatenLand == null)
+            _stammdatenLand = new StammdatenLandPath(this, Keys.PATIENT_IBFK_2, null);
+
+        return _stammdatenLand;
+    }
+
     private transient FallPath _fallIbfk_1;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.Fall</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.Fall</code>
      * table, via the <code>Fall_ibfk_1</code> key
      */
     public FallPath fallIbfk_1() {
@@ -291,7 +312,7 @@ public class Patient extends TableImpl<PatientRecord> {
     private transient FallPath _fkFallPatient;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.Fall</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.Fall</code>
      * table, via the <code>fk_fall_patient</code> key
      */
     public FallPath fkFallPatient() {
@@ -304,7 +325,7 @@ public class Patient extends TableImpl<PatientRecord> {
     private transient IdsPath _ids;
 
     /**
-     * Get the implicit to-many join path to the <code>pmiw24ops_v01.IDs</code>
+     * Get the implicit to-many join path to the <code>pmiw24ops_v02.IDs</code>
      * table
      */
     public IdsPath ids() {

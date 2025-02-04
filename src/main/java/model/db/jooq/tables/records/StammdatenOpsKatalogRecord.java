@@ -19,14 +19,14 @@ public class StammdatenOpsKatalogRecord extends UpdatableRecordImpl<StammdatenOp
     private static final long serialVersionUID = 1L;
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.OPS_Code</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.OPS_Code</code>.
      */
     public void setOpsCode(String value) {
         set(0, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.OPS_Code</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.OPS_Code</code>.
      */
     public String getOpsCode() {
         return (String) get(0);
@@ -34,7 +34,7 @@ public class StammdatenOpsKatalogRecord extends UpdatableRecordImpl<StammdatenOp
 
     /**
      * Setter for
-     * <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.Beschreibung</code>.
      */
     public void setBeschreibung(String value) {
         set(1, value);
@@ -42,21 +42,21 @@ public class StammdatenOpsKatalogRecord extends UpdatableRecordImpl<StammdatenOp
 
     /**
      * Getter for
-     * <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.Beschreibung</code>.
+     * <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.Beschreibung</code>.
      */
     public String getBeschreibung() {
         return (String) get(1);
     }
 
     /**
-     * Setter for <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.endstaendig</code>.
+     * Setter for <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.endstaendig</code>.
      */
     public void setEndstaendig(Byte value) {
         set(2, value);
     }
 
     /**
-     * Getter for <code>pmiw24ops_v01.Stammdaten_OPS_Katalog.endstaendig</code>.
+     * Getter for <code>pmiw24ops_v02.Stammdaten_OPS_Katalog.endstaendig</code>.
      */
     public Byte getEndstaendig() {
         return (Byte) get(2);
