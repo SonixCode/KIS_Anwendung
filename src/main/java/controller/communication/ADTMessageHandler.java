@@ -149,7 +149,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
-        if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
+        boolean idInTable= db.fetchExists(Ids.IDS, Ids.IDS.KIS_PAT_ID.eq(Integer.valueOf(adt.getPID().getPatientID().getIDNumber().getValue())));
+        if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null || idInTable) { //extract OPS-ID (PID.4.1 - Id Number)
             System.out.println("Found an OPS- PATID: Updating Patient");
 
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
@@ -253,7 +254,9 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
         FallRecord fall;
 
-        if (visitNumber != null && alternateVisitID != null) {
+        boolean idInTable= db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.KIS_FALL_ID.eq(Integer.valueOf(visitNumber)));
+
+        if (visitNumber != null && alternateVisitID != null || idInTable) {
             // Beide IDs vorhanden: Fall existiert -> Aktualisieren
             System.out.println("Found both IDs for case: KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
 
@@ -340,7 +343,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private void handleDiagnoses(ADT_A01 adt, FallRecord fall) throws HL7Exception {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
             //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
-            if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null) {
+            boolean idInTable= db.fetchExists(DiagnoseIds.DIAGNOSE_IDS,DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue())));
+            if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null || idInTable) {
                 String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue());
                 System.out.println("Found DiagnosisID for updating: " + diagID);
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
@@ -459,7 +463,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
             System.out.println("KISID: " + procedureKISID + "OPS-ID: " + procedureID);
 
             // Überprüfung, ob eine oder zwei IDs gesendet wurden
-            if (procedureKISID != null && procedureID != null) {
+            boolean idInTable = db.fetchExists(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.KIS_PROZEDUR_ID.eq(Integer.valueOf(procedureKISID)));
+            if (procedureKISID != null && procedureID != null || idInTable) {
                 // Beide IDs vorhanden: Prozedur existiert -> Aktualisieren
                 ProzedurRecord procedure = db.fetchOne(Prozedur.PROZEDUR,
                         Prozedur.PROZEDUR.PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
