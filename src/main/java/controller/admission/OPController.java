@@ -346,12 +346,9 @@ public class OPController /*implements EditController<POJO>*/ {
         );
     }
 
-    /**
-     Method to create a new OP
-     */
-    @FXML
     public void saveOpDetails() {
         System.out.println("Creating operation!");
+
         OperationRecord operationRecord;
         if (operationID != null) {
             operationRecord = context.selectFrom(Operation.OPERATION)
@@ -361,58 +358,83 @@ public class OPController /*implements EditController<POJO>*/ {
             operationRecord = context.newRecord(Operation.OPERATION);
         }
 
-        Integer opId = Integer.parseInt(opID.getText());
-        Integer fall_ID = Fall_ID.getValue();
-        String station = Station.getValue();
-        Integer oP_Saal = OP_Saal.getValue();
-        Integer anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText())
-                ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText())
-                : null);
-        Integer anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText())
-                ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText())
-                : null);
-        LocalDate datum = Datum.getValue();
-        LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
-        LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
-        LocalDateTime nahtzeitbeginn = (Nahtzeitbeginn.getLocalDateTime() != null ? Nahtzeitbeginn.getLocalDateTime() : null);
-        LocalDateTime nachbereitungsbeginn = (Nachbereitungsbeginn.getLocalDateTime() != null ? Nachbereitungsbeginn.getLocalDateTime() : null);
-        LocalDateTime oP_Ende = (OP_Ende.getLocalDateTime() != null ? OP_Ende.getLocalDateTime() : null);
-        Integer erstellername = Integer.parseInt(creationName.getText());
-        String inputErstellungsdatum = creationDate.getText().replace(" ", "T");
-        LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
-        String hinweise = Hinweise.getText();
-        String oP_Bericht = OP_bericht.getText();
+        try {
+            Integer opId = Integer.parseInt(opID.getText());
+            Integer fall_ID = Fall_ID.getValue();
+            String station = Station.getValue();
+            Integer oP_Saal = OP_Saal.getValue();
 
-        operationRecord.setOpId(opId);
-        operationRecord.setFallId(fall_ID);
-        operationRecord.setStation(station);
-        operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
-        operationRecord.setHinweise(hinweise);
-        operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
-        operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
-        operationRecord.setDatum(datum);
-        operationRecord.setVorbereitungsbeginn(vorbereitungsbeginn);
-        operationRecord.setSchnittzeitbeginn(schnittzeitbeginn);
-        operationRecord.setNahtzeitbeginn(nahtzeitbeginn);
-        operationRecord.setNachbereitungsbeginn(nachbereitungsbeginn);
-        operationRecord.setOpEnde(oP_Ende);
-        operationRecord.setErstellername(erstellername);
-        operationRecord.setErstellungsdatum(erstellungsdatum);
-        operationRecord.setOpBericht(oP_Bericht);
-        operationRecord.setNutzer(userID);
-        operationRecord.setAenderungsdatum(LocalDateTime.now());
+            Integer anzahl_Bauchtuecher_Beginn;
+            Integer anzahl_Bauchtuecher_Ende;
 
-        operationRecord.store();
-        Stage stage = (Stage) Fall_ID.getScene().getWindow();
+            try {
+                anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText()))
+                        ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText())
+                        : null;
+                anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText()))
+                        ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText())
+                        : null;
+            } catch (NumberFormatException e) {
+                showErrorPopup("Ungültiger Eintrag!", "Bitte geben Sie eine gültige Zahl für die Anzahl der Bauchtücher ein.");
+                return; // Stop execution if invalid input
+            }
 
-        if (opOverviewController != null) {
-            opOverviewController.updateOperationTable(fall_ID);
+            LocalDate datum = Datum.getValue();
+            LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
+            LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
+            LocalDateTime nahtzeitbeginn = (Nahtzeitbeginn.getLocalDateTime() != null ? Nahtzeitbeginn.getLocalDateTime() : null);
+            LocalDateTime nachbereitungsbeginn = (Nachbereitungsbeginn.getLocalDateTime() != null ? Nachbereitungsbeginn.getLocalDateTime() : null);
+            LocalDateTime oP_Ende = (OP_Ende.getLocalDateTime() != null ? OP_Ende.getLocalDateTime() : null);
+            Integer erstellername = Integer.parseInt(creationName.getText());
+            String inputErstellungsdatum = creationDate.getText().replace(" ", "T");
+            LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
+            String hinweise = Hinweise.getText();
+            String oP_Bericht = OP_bericht.getText();
+
+            operationRecord.setOpId(opId);
+            operationRecord.setFallId(fall_ID);
+            operationRecord.setStation(station);
+            operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
+            operationRecord.setHinweise(hinweise);
+            operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
+            operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
+            operationRecord.setDatum(datum);
+            operationRecord.setVorbereitungsbeginn(vorbereitungsbeginn);
+            operationRecord.setSchnittzeitbeginn(schnittzeitbeginn);
+            operationRecord.setNahtzeitbeginn(nahtzeitbeginn);
+            operationRecord.setNachbereitungsbeginn(nachbereitungsbeginn);
+            operationRecord.setOpEnde(oP_Ende);
+            operationRecord.setErstellername(erstellername);
+            operationRecord.setErstellungsdatum(erstellungsdatum);
+            operationRecord.setOpBericht(oP_Bericht);
+            operationRecord.setNutzer(userID);
+            operationRecord.setAenderungsdatum(LocalDateTime.now());
+
+            operationRecord.store();
+            Stage stage = (Stage) Fall_ID.getScene().getWindow();
+
+            if (opOverviewController != null) {
+                opOverviewController.updateOperationTable(fall_ID);
+            } else {
+                admissionController.updateOverview(fall_ID);
+            }
+            stage.close();
+            System.out.println("OP saved successfully.");
+
+        } catch (NumberFormatException e) {
+            showErrorPopup("Ungültiger Eintrag!", "Bitte geben Sie gültige Zahlenwerte ein.");
         }
-        else{
-            admissionController.updateOverview(fall_ID);
-        }
-        stage.close();
-        System.out.println("OP saved successfully.");
-
+    }
+    /**
+     * Displays an error popup with the given title and message.
+     */
+    private void showErrorPopup(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Fehler");
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.setHeight(400);
+        alert.setWidth(600);
+        alert.showAndWait();
     }
 }
