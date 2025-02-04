@@ -13,7 +13,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.Table;
+
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 
@@ -36,6 +40,8 @@ public class CommunicationsController {
     private TextField communicationsPort;      // Field for target port
     @FXML
     private ComboBox<String> communicationsObject; // Dropdown for selecting patients
+    @FXML
+    private ComboBox<String> fallSelection; // Dropdown for selecting a Fall (case)
     @FXML
     private TableView<MessageLog> ts;
     @FXML
@@ -114,10 +120,32 @@ public class CommunicationsController {
                             record.get(Patient.PATIENT.VORNAME));
 
             communicationsObject.getItems().addAll(patients);
+            communicationsObject.setOnAction(event -> loadFallsForPatient());
             System.out.println("Patients loaded successfully.");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Failed to load patients.");
+        }
+    }
+
+    private void loadFallsForPatient() {
+        fallSelection.getItems().clear();
+        String selectedPatient = communicationsObject.getValue();
+        if (selectedPatient == null) return;
+
+        int patientId = Integer.parseInt(selectedPatient.split(" - ")[0].trim());
+
+        try {
+            List<String> falls = context.select(Fall.FALL.FALL_ID, Fall.FALL.AUFNAHMEDATUM)
+                    .from(Fall.FALL)
+                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
+                    .fetch(record -> record.get(Fall.FALL.FALL_ID) + " - " +
+                            record.get(Fall.FALL.AUFNAHMEDATUM).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+            fallSelection.getItems().addAll(falls);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load fall cases for patient.");
         }
     }
 
@@ -130,24 +158,27 @@ public class CommunicationsController {
             String targetAddress = communicationsIpAddress.getText();
             String portText = communicationsPort.getText();
             String selectedObject = communicationsObject.getValue();
+            String selectedFall = fallSelection.getValue();
 
-            if (targetAddress.isEmpty() || portText.isEmpty() || selectedObject == null) {
+            if (targetAddress.isEmpty() || portText.isEmpty() || selectedObject == null || selectedFall == null) {
                 System.out.println("Please fill in all fields.");
                 return;
             }
 
             int port = Integer.parseInt(portText);
             String patientId = selectedObject.split(" - ")[0].trim();
+            int fallId = Integer.parseInt(selectedFall.split(" - ")[0].trim());
 
             PatientRecord patientData = getPatientDataFromDatabase(Integer.parseInt(patientId));
+            FallRecord fallData = getFallDataFromDatabaseById(fallId);
+
             if (patientData == null) {
-                System.out.println("Patient not found in database.");
+                System.out.println("Patient or Fall not found in database.");
                 return;
             }
 
-            attemptMessageWithRetries(targetAddress, port, patientData);
+            attemptMessageWithRetries(targetAddress, port, patientData, fallData);
             //sendBARMessage(targetAddress, port, patientData);
-
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during message sending.");
@@ -164,7 +195,7 @@ public class CommunicationsController {
      * @param port The port of the target server.
      * @param patientData The patient data to include in the message.
      */
-    private void attemptMessageWithRetries(String targetAddress, int port, PatientRecord patientData) {
+    private void attemptMessageWithRetries(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) {
         int attempts = 0;
         boolean success = false;
 
@@ -172,7 +203,7 @@ public class CommunicationsController {
             try {
                 attempts++;
                 System.out.println("Attempt " + attempts + " to send the message...");
-                sendBARMessage(targetAddress, port, patientData);
+                sendBARMessage(targetAddress, port, patientData, fallData);
                 success = true;
             } catch (Exception e) {
                 System.err.println("Attempt " + attempts + " failed: " + e.getMessage());
@@ -212,32 +243,83 @@ public class CommunicationsController {
         }
     }
 
-    /**
-     * Retrieves patient data from the database by patient ID.
-     *
-     * @param patientId The patient ID.
-     * @return The PatientRecord object or null if not found.
-     */
+
+
     private PatientRecord getPatientDataFromDatabase(int patientId) {
+        return fetchRecord(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(patientId));
+    }
+
+    private FallRecord getFallDataFromDatabaseById(int fallId) {
+        return fetchRecord(Fall.FALL, Fall.FALL.FALL_ID.eq(fallId));
+    }
+
+    private IdsRecord getIdsDataFromDatabase(int patientId) {
+        return fetchRecord(Ids.IDS, Ids.IDS.OPS_PAT_ID.eq(patientId));
+    }
+
+    /**
+     * Method to fetch a record from the database.
+     */
+    private <R extends Record> R fetchRecord(Table<R> table, Condition condition) {
         try {
-            return context.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(patientId));
+            return context.fetchOne(table, condition);
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching patient data.");
+            System.out.println("Error fetching data from " + table.getName());
+            return null;
+        }
+    }
+    /**
+     * Retrieve the ids for our case-ID from the fallIds-table in the database
+     */
+    private FallIdsRecord getFallIds(int fallID) {
+        try {
+            FallIdsRecord record = context.selectFrom(FallIds.FALL_IDS).where(FallIds.FALL_IDS.OPS_FALL_ID.eq(fallID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in FallIDs for this case ID");
+            }
+            return record;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching fallIDs data.");
             return null;
         }
     }
 
     /**
-     * Retrieve case-data from the database.
+     * Retrieve the IDs for our diagnosis-id from the diagnoseIds-table in the database
+     * @param diagnoseID the diagnosis we want to retrieve the IDs for
+     * @return the diagnoseID-Record
      */
-    private FallRecord getFallDataFromDatabase(int patientID) {
+    private DiagnoseIdsRecord getDiagnoseIds(int diagnoseID) {
         try {
-            //retrieve the case for the given patientID with the latest admit date
-            return context.selectFrom(Fall.FALL).where(Fall.FALL.PATIENTEN_ID.eq(patientID)).orderBy(Fall.FALL.AUFNAHMEDATUM.desc()).fetchAny();
+            DiagnoseIdsRecord record = context.selectFrom(DiagnoseIds.DIAGNOSE_IDS).where(DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(diagnoseID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in DiagnoseIDs for this diagnosis ID");
+            }
+            return record;
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching fall data.");
+            System.out.println("Error fetching diagnosisIDs data.");
+            return null;
+        }
+    }
+
+    /**
+     * Retrieve the IDs for our procedure-Id from the procedureIDs-table in the database
+     * @param procedureID
+     * @return
+     */
+    private ProzedurIdsRecord getProcedureIds(int procedureID) {
+        try {
+            ProzedurIdsRecord record = context.selectFrom(ProzedurIds.PROZEDUR_IDS).where(ProzedurIds.PROZEDUR_IDS.OPS_PROZEDUR_ID.eq(procedureID)).fetchAny();
+            if(record == null) {
+                System.out.println("Found no entry in ProzedurIDs for this procedure ID");
+            }
+            return record;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error fetching procedurIDs data.");
             return null;
         }
     }
@@ -245,26 +327,13 @@ public class CommunicationsController {
     /**
      * Retrieve diagnose-data from the database.
      */
-    private List<DiagnoseRecord> getDiagnosenFromDatabase(int patientId) {
+    private List<DiagnoseRecord> getDiagnosenFromDatabase(int fallId) {
         try {
-            // get the current case
-            FallRecord fall = context.selectFrom(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
-                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchAny(); //fetch the latest case
-
-            if (fall != null) {
-                // fetch all diagnosises for this case
-                return context.selectFrom(Diagnose.DIAGNOSE)
-                        .where(Diagnose.DIAGNOSE.FALL_ID.eq(fall.getFallId()))
-                        .fetch(); // returns a list of the diagnosises
-            } else {
-                System.out.println("Found no case for the patient.");
-                return null;
-            }
+            return context.selectFrom(Diagnose.DIAGNOSE)
+                    .where(Diagnose.DIAGNOSE.FALL_ID.eq(fallId))
+                    .fetch();
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching diagnose data.");
             return null;
         }
     }
@@ -272,27 +341,17 @@ public class CommunicationsController {
     /**
      * Retrieve procedure-data from the database.
      */
-    private List<ProzedurRecord> getProceduresFromDatabase(int patientId) {
+    private List<ProzedurRecord> getProceduresFromDatabase(int fallId) {
         try {
-            //get the latest case for the patient ID
-            FallRecord fall = context.selectFrom(Fall.FALL)
-                    .where(Fall.FALL.PATIENTEN_ID.eq(patientId))
-                    .orderBy(Fall.FALL.AUFNAHMEDATUM.desc())
-                    .fetchAny();
-
-            // get the latest OP from the latest case
-            OperationRecord op = context.selectFrom(Operation.OPERATION).where(Operation.OPERATION.OP_ID.eq(fall.getFallId())).orderBy(Operation.OPERATION.DATUM.desc()).fetchAny();
-
-            // get a list with procedures with this op-id
-            if (op != null) {
-                return context.selectFrom(Prozedur.PROZEDUR).where(Prozedur.PROZEDUR.OP_ID.eq(op.getOpId())).fetch();
-            } else {
-                System.out.println("Found no operation for the patient.");
-                return null;
-            }
+            return context.selectFrom(Prozedur.PROZEDUR)
+                    .where(Prozedur.PROZEDUR.OP_ID.in(
+                            context.select(Operation.OPERATION.OP_ID)
+                                    .from(Operation.OPERATION)
+                                    .where(Operation.OPERATION.FALL_ID.eq(fallId))
+                    ))
+                    .fetch();
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error fetching procedur data.");
             return null;
         }
     }
@@ -326,12 +385,12 @@ public class CommunicationsController {
      * @param port The server port.
      * @param patientData The patient data for the BAR message.
      */
-    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData) {
+    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) {
         try (HapiContext hl7Context = new DefaultHapiContext()) {
             Connection connection = hl7Context.newClient(targetAddress, port, false);
             Initiator initiator = connection.getInitiator();
 
-            BAR_P05 barMessage = createBARMessage(patientData);
+            BAR_P05 barMessage = createBARMessage(patientData, fallData);
             //System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
 
             var response = initiator.sendAndReceive(barMessage);
@@ -345,7 +404,6 @@ public class CommunicationsController {
             String ackContent = new PipeParser().encode(response);
 
             System.out.println("Received Response:\n" + ackContent);
-
 
             addBarMessageToTable(barMessageContent, extractMsaSegment(ackContent));
             connection.close();
@@ -363,96 +421,116 @@ public class CommunicationsController {
      * @return The BAR P05 message.
      * @throws Exception If message creation fails.
      */
-    private BAR_P05 createBARMessage(PatientRecord patient) throws Exception {
+    private BAR_P05 createBARMessage(PatientRecord patient, FallRecord fallRecord) throws Exception {
         BAR_P05 bar = new BAR_P05();
         bar.initQuickstart("BAR", "P05", "P");
 
-        //MSH
+        // MSH
         MSH msh = bar.getMSH();
         msh.getSendingApplication().getNamespaceID().setValue("OPS");
         msh.getReceivingApplication().getNamespaceID().setValue("KIS");
 
-        //PID
+
+        // PID
         PID pid = bar.getPID();
-        pid.getPatientIdentifierList(0).getIDNumber().setValue(String.valueOf(patient.getPatientenId()));
+        pid.getPatientID().getIDNumber().setValue(String.valueOf(patient.getPatientenId())); //OPS-ID (PID.2.1 - Id Number)
+        pid.getPatientID().getAssigningAuthority().getNamespaceID().setValue("OPS");
+
+        IdsRecord idsRecord = getIdsDataFromDatabase(patient.getPatientenId()); //KIS-ID (PID.4.1 - Id Number)
+        if(idsRecord != null) pid.getAlternatePatientIDPID(0).getIDNumber().setValue(String.valueOf(idsRecord.getKisPatId()));
+
         pid.getPatientName(0).getFamilyName().getSurname().setValue(patient.getNachname());
         pid.getPatientName(0).getGivenName().setValue(patient.getVorname());
+        pid.getAdministrativeSex().setValue(patient.getGeschlecht());
+        if (patient.getGeburtsdatum() != null) pid.getDateTimeOfBirth().setValue(patient.getGeburtsdatum().toString().replace("-", ""));
+        if (patient.getStrasse() != null)  pid.getPatientAddress(0).getStreetAddress().getStreetOrMailingAddress().setValue(patient.getStrasse());
+        if (patient.getPlz() != null)  pid.getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
+        if (patient.getStadt() != null)  pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
+        if (patient.getLand() != null)  pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
+        if (patient.getKrankenversichertennr() != null) pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
 
-        if (patient.getGeburtsdatum() != null) {
-            String birthDate = patient.getGeburtsdatum().toString().replace("-", "");  // Entfernt das "-"
-            pid.getDateTimeOfBirth().setValue(birthDate);  // Format: YYYYMMDD
-        }
 
-        if (patient.getPlz() != null) {
-            pid.getPatientAddress(0).getZipOrPostalCode().setValue(patient.getPlz());
-        }
-        if (patient.getStadt() != null) {
-            pid.getPatientAddress(0).getCity().setValue(patient.getStadt());
-        }
-        if (patient.getStrasse() != null) {
-            pid.getPatientAddress(0).getStreetAddress().getStreetName().setValue(patient.getStrasse());
-        }
-        if (patient.getLand() != null) {
-            pid.getPatientAddress(0).getCountry().setValue(patient.getLand());
-        }
-
-        if (patient.getKrankenversichertennr() != null) {
-            pid.getSSNNumberPatient().setValue(patient.getKrankenversichertennr());
-        }
-
-        //EVN
+        // EVN
         EVN evn = bar.getEVN();
         evn.getEventTypeCode().setValue("A01"); //A01: Patientenaufnahme
-        String recordedDateTime = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        evn.getRecordedDateTime().setValue(recordedDateTime);
+        evn.getRecordedDateTime().setValue(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
-        //VISIT
-        //TODO: make Statustyp dynamic
-        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information) -> Statustyp??
-        pv1.getPatientClass().setValue("I"); //first Default-Value "I" for inpatient
-        //PV1.44/PV1.45 for Admit date and Discharge Date
-        //if there are several cases for one patient: send the latest case
-        FallRecord fallRecord = getFallDataFromDatabase(patient.getPatientenId());
-        if (fallRecord != null && fallRecord.getAufnahmedatum() != null) {
-            String admitDate = fallRecord.getAufnahmedatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-            pv1.getAdmitDateTime().setValue(admitDate);
+        // PV1
+        PV1 pv1 = bar.getVISIT().getPV1(); //PV1.1.2 -Segment (Patient Visit Information)
+        pv1.getVisitNumber().getIDNumber().setValue(String.valueOf(fallRecord.getFallId())); //OPS-ID in pv1.19-Visit Number
+        pv1.getVisitNumber().getAssigningAuthority().getNamespaceID().setValue("OPS");
+
+        FallIdsRecord fallIdRecord = getFallIds(fallRecord.getFallId()); //KIS-ID in alternate Visit ID
+        if (fallIdRecord != null && fallIdRecord.getKisFallId() != null) {
+            pv1.getAlternateVisitID().getIDNumber().setValue(String.valueOf(fallIdRecord.getKisFallId()));
+            pv1.getAlternateVisitID().getAssigningAuthority().getNamespaceID().setValue("KIS");
         }
-        if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) {
-            String dischargeDate = fallRecord.getEntlassungsdatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-            pv1.getDischargeDateTime().setValue(dischargeDate);
-        }
-        //DG1 for diagnoses
-        List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(patient.getPatientenId());
-        if(diagnosen != null) {
+
+        // Set Admit Date (PV1.44), ensuring it is never null. Default to the current timestamp if missing
+        pv1.getAdmitDateTime().setValue(fallRecord != null && fallRecord.getAufnahmedatum() != null ?
+                fallRecord.getAufnahmedatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) :
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+
+        // Set Discharge Date (PV1.45)
+        if (fallRecord != null && fallRecord.getEntlassungsdatum() != null) pv1.getDischargeDateTime().setValue(fallRecord.getEntlassungsdatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+
+        // Set Station (PV1.3), ensuring it is never null. Default to "UNBEKANNT"
+        pv1.getAssignedPatientLocation().getPointOfCare().setValue(fallRecord != null && fallRecord.getStation() != null ? fallRecord.getStation() : "UNBEKANNT");
+
+        // Set Patient Class (Statustyp) (PV1.2), ensuring it is never null
+        pv1.getPatientClass().setValue(fallRecord != null && fallRecord.getStatustyp() != null ? fallRecord.getStatustyp() : "U");
+
+
+        // DG1 (Diagnosis)
+        List<DiagnoseRecord> diagnosen = getDiagnosenFromDatabase(fallRecord.getFallId());
+        if (diagnosen != null) {
             for (int i = 0; i < diagnosen.size(); i++) {
-                //create a new DG1-Segment for every diagnosis
                 DG1 dg1 = bar.getVISIT().insertDG1(i);
-                dg1.getSetIDDG1().setValue(String.valueOf(i));
                 DiagnoseRecord diagnose = diagnosen.get(i);
+                dg1.getSetIDDG1().setValue(String.valueOf(i));
+
+                dg1.getDiagnosisIdentifier().getEntityIdentifier().setValue(String.valueOf(diagnose.getDiagnoseId())); //OPS-ID (DG1.20.1 - Entity Identifier)
+                DiagnoseIdsRecord diagID = getDiagnoseIds(diagnose.getDiagnoseId());
+                if (diagID != null) dg1.getDiagnosisIdentifier().getUniversalID().setValue(String.valueOf(diagID.getKisDiagId())); //KIS-ID (DG1.20.3 - Universal Id)
+
                 dg1.getDiagnosisCodeDG1().getIdentifier().setValue(diagnose.getIcd10Code());
-                String diagnoseDatum = diagnose.getDiagnoseDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-                dg1.getDg15_DiagnosisDateTime().setValue(diagnoseDatum);
+                dg1.getDiagnosisDateTime().setValue(diagnose.getDiagnoseDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+                dg1.getDiagnosisType().setValue(diagnose.getDiagnoseTyp()); //DG1.6
+                dg1.getDiagnosisPriority().setValue(diagnose.getDiagnoseStatus()); //DG1.15
+                if (diagnose.getFreitext() != null) dg1.getDiagnosisCodeDG1().getText().setValue(diagnose.getFreitext());
+
                 StammdatenPersonalRecord diagnosingClinician = getDiagnosingClinicianFromDatabase(diagnose.getDiagnoseId());
-                if(diagnosingClinician != null) {
-                    dg1.getDg116_DiagnosingClinician(0).getGivenName().setValue(diagnosingClinician.getVorname());
-                    dg1.getDg116_DiagnosingClinician(0).getFamilyName().getSurname().setValue(diagnosingClinician.getNachname());
+                if (diagnosingClinician != null) {
+                    dg1.getDiagnosingClinician(0).getIDNumber().setValue(String.valueOf(diagnosingClinician.getPersonalId()));
                 }
             }
         }
 
-        //PR1 for procedures
-        PR1 pr1 = bar.getVISIT().getPROCEDURE().getPR1();
-        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(patient.getPatientenId());
+
+        // PR1 (Procedure)
+        List<ProzedurRecord> prozeduren = getProceduresFromDatabase(fallRecord.getFallId());
         if(prozeduren != null) {
             for (int j = 0; j < prozeduren.size(); j++) {
-                pr1.getSetIDPR1().setValue(String.valueOf(j)); //set Procedure-ID
+                PR1 pr1 = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps()).getPR1();
                 ProzedurRecord prozedur = prozeduren.get(j);
-                pr1.getPr13_ProcedureCode().getIdentifier().setValue(prozedur.getOpsCode()); //set Procedure-Code (OPS-Code)
-                String prozedurDatum = prozedur.getProzedurDatum().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-                pr1.getProcedureDateTime().setValue(prozedurDatum); //set Procedure-Date
+                pr1.getSetIDPR1().setValue(String.valueOf(j));
+
+                pr1.getProcedureIdentifier().getEntityIdentifier().setValue(String.valueOf(prozedur.getProzedurId())); //OPS-ID (PR1.19.1 - Entity Identifier)
+                ProzedurIdsRecord prID = getProcedureIds(prozedur.getProzedurId());
+                if (prID != null) pr1.getProcedureIdentifier().getUniversalID().setValue(String.valueOf(prID.getKisProzedurId())); //KIS-ID(PR1.19.3 - Universal Id)
+
+                pr1.getProcedureCode().getIdentifier().setValue(prozedur.getOpsCode());
+
+                pr1.getProcedureDateTime().setValue(prozedur.getProzedurDatum().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+                if (prozedur.getFreitext() != null) pr1.getProcedureCode().getText().setValue(prozedur.getFreitext());
+
+                ROL rol = bar.getVISIT().getPROCEDURE(bar.getVISIT().getPROCEDUREReps() - 1).getROL();
+                //ROL rol = bar.getVISIT().getPROCEDURE().getROL();
+                rol.getRolePerson(0).getIDNumber().setValue(String.valueOf(prozedur.getDurchgefuehrtVon()));
+                rol.getActionCode().setValue("AD");
+                rol.getRoleROL().getIdentifier().setValue("AT");
             }
-        }
-        return bar;
+        } return bar;
     }
 
     /**
@@ -518,25 +596,4 @@ public class CommunicationsController {
         }
         return "";
     }
-
-    /**
-     * Add the extracted MSA segment of an ACK message to the BAR Table.
-     */
-    public void addAckMessageToTable(String ackMessageContent) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String formattedDate = LocalDateTime.now().format(formatter);
-
-        String msaSegment = extractMsaSegment(ackMessageContent);
-
-        if (!ts.getItems().isEmpty()) {
-            MessageLog log = ts.getItems().get(0);
-            log.setAckMessage(msaSegment);
-        } else {
-            MessageLog log = new MessageLog(null, null, msaSegment, formattedDate);
-            ts.getItems().add(log);
-        }
-    }
-
-
-
 }
