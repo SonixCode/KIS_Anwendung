@@ -149,9 +149,21 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
      * @return Processed PatientRecord object.
      */
     private PatientRecord processPatient(ADT_A01 adt) {
+
         boolean idInTable= db.fetchExists(Ids.IDS, Ids.IDS.KIS_PAT_ID.eq(Integer.valueOf(adt.getPID().getPatientID().getIDNumber().getValue())));
-        if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null || idInTable) { //extract OPS-ID (PID.4.1 - Id Number)
-            System.out.println("Found an OPS- PATID: Updating Patient");
+        System.out.println("Pat Id vorhanden: "+ idInTable);
+        if (idInTable) {
+            System.out.println("Updating patient based on ID entry");
+            IdsRecord iD = db.fetchOne(Ids.IDS, Ids.IDS.KIS_PAT_ID.eq(Integer.valueOf(adt.getPID().getPatientID().getIDNumber().getValue())));
+            PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(iD.getOpsPatId()));
+            mapPatientData(adt, patient);
+            patient.store();
+
+            return patient;
+        }
+
+        else if(adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue() != null) { //extract OPS-ID (PID.4.1 - Id Number)
+            System.out.println("Updating Patient based on sent OPS-ID");
 
             String patientID = adt.getPID().getAlternatePatientIDPID(0).getIDNumber().getValue();
             PatientRecord patient = db.fetchOne(Patient.PATIENT, Patient.PATIENT.PATIENTEN_ID.eq(Integer.valueOf(patientID)));
@@ -255,10 +267,18 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         FallRecord fall;
 
         boolean idInTable= db.fetchExists(FallIds.FALL_IDS, FallIds.FALL_IDS.KIS_FALL_ID.eq(Integer.valueOf(visitNumber)));
+        System.out.println("Fall Id bereits vorhanden: " + idInTable);
+        if(idInTable) {
+            System.out.println("Updating case based on ID entry");
+            FallIdsRecord iD = db.fetchOne(FallIds.FALL_IDS, FallIds.FALL_IDS.KIS_FALL_ID.eq(Integer.valueOf(visitNumber)));
+            fall = db.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(iD.getOpsFallId()));
+            mapFallData(adt,fall,patient);
+            fall.store();
+        }
 
-        if (visitNumber != null && alternateVisitID != null || idInTable) {
-            // Beide IDs vorhanden: Fall existiert -> Aktualisieren
-            System.out.println("Found both IDs for case: KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
+        else if (visitNumber != null && alternateVisitID != null) {
+            // Beide IDs vorhanden oder ID bereits in Tabelle: Fall existiert -> Aktualisieren
+            System.out.println("KIS-ID: "+ visitNumber + " OPS-ID: "+ alternateVisitID);
 
             fall = db.fetchOne(Fall.FALL, Fall.FALL.FALL_ID.eq(Integer.valueOf(alternateVisitID)));
 
@@ -344,7 +364,15 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
             //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
             boolean idInTable= db.fetchExists(DiagnoseIds.DIAGNOSE_IDS,DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue())));
-            if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null || idInTable) {
+            if(idInTable) {
+                System.out.println("Updating diagnosis based on ID entry");
+                DiagnoseIdsRecord iD = db.fetchOne(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue())));
+                DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE, Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(iD.getOpsDiagId()));
+                mapDiagnosisData(adt, diagnosis, fall, i);
+                diagnosis.store();
+            }
+
+            else if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null) {
                 String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue());
                 System.out.println("Found DiagnosisID for updating: " + diagID);
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
@@ -464,7 +492,16 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // Überprüfung, ob eine oder zwei IDs gesendet wurden
             boolean idInTable = db.fetchExists(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.KIS_PROZEDUR_ID.eq(Integer.valueOf(procedureKISID)));
-            if (procedureKISID != null && procedureID != null || idInTable) {
+            System.out.println("Prozedur Id bereits vorhanden: " + idInTable);
+            if(idInTable) {
+                System.out.println("Updating procedure based on ID entry");
+                ProzedurIdsRecord iD = db.fetchOne(ProzedurIds.PROZEDUR_IDS, ProzedurIds.PROZEDUR_IDS.KIS_PROZEDUR_ID.eq(Integer.valueOf(procedureKISID)));
+                ProzedurRecord procedure = db.fetchOne(Prozedur.PROZEDUR, Prozedur.PROZEDUR.PROZEDUR_ID.eq(iD.getOpsProzedurId()));
+                mapProcedureData(adt, procedure, op, i);
+                procedure.store();
+            }
+
+            else if (procedureKISID != null && procedureID != null) {
                 // Beide IDs vorhanden: Prozedur existiert -> Aktualisieren
                 ProzedurRecord procedure = db.fetchOne(Prozedur.PROZEDUR,
                         Prozedur.PROZEDUR.PROZEDUR_ID.eq(Integer.valueOf(procedureID)));
