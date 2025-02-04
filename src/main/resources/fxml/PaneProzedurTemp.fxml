@@ -41,19 +41,19 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-ID" GridPane.rowIndex="0" />
                 <Label fx:id="prozedurId" prefHeight="29.0" prefWidth="78.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID*" GridPane.rowIndex="1" />
                 <ComboBox fx:id="caseIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID*" GridPane.rowIndex="2" />
                 <ComboBox fx:id="opId" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS-Code" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OPS-Code*" GridPane.rowIndex="3" />
                 <ComboBox fx:id="opsCode" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-Datum" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Prozedur-Datum*" GridPane.rowIndex="4" />
                 <DateTimeSelector fx:id="prozedurDatum" prefHeight="26.0" prefWidth="375.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt von" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt von*" GridPane.rowIndex="5" />
                 <DBComboBox fx:id="durchgefuehrtVon" prefWidth="300.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="6" />

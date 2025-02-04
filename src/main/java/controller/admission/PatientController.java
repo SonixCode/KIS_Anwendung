@@ -58,8 +58,6 @@ public class PatientController {
 
     @FXML
     private ComboBox<String> patientCountry;
-    @FXML
-    private TextField patientBirthplace;
 
     @FXML
     private ComboBox<String> genderComboBox;
@@ -215,19 +213,17 @@ public class PatientController {
                 String firstname = patientFirstname.getText();
                 String lastname = patientLastname.getText();
                 LocalDate birthdate = patientBirthdate.getValue();
-                String birthplace = patientBirthplace.getText(); // Manual input
-                String country = patientCountry.getValue(); // Selected from ComboBox
+                String country = patientCountry.getValue();
                 String street = patientStreet.getText();
                 String postcode = patientPostcode.getText();
                 String cellphone = patientCellphone.getText();
-                String gender = genderComboBox.getValue(); // Selected from ComboBox
+                String gender = genderComboBox.getValue();
 
                 // Create a new patient record
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
                 newPatient.setVorname(firstname);
                 newPatient.setNachname(lastname);
                 newPatient.setGeburtsdatum(birthdate);
-                newPatient.setStadt(birthplace);
                 newPatient.setLand(country);
                 newPatient.setStrasse(street);
                 newPatient.setPlz(postcode);
@@ -269,7 +265,6 @@ public class PatientController {
                     patientBirthdate.setValue(patientRecord.getGeburtsdatum());
                 }
 
-                patientBirthplace.setText(patientRecord.getStadt());
                 patientCountry.setValue(patientRecord.getLand());
                 genderComboBox.setValue(patientRecord.getGeschlecht());
 
@@ -315,8 +310,7 @@ public class PatientController {
                     patientRecord.setGeburtsdatum(patientBirthdate.getValue());
                 }
 
-                patientRecord.setStadt(patientBirthplace.getText()); // Save birthplace from TextField
-                patientRecord.setLand(patientCountry.getValue()); // Save country from ComboBox
+                patientRecord.setLand(patientCountry.getValue());
                 patientRecord.setGeschlecht(genderComboBox.getValue());
 
                 patientRecord.setStrasse(patientStreet.getText());
@@ -331,14 +325,11 @@ public class PatientController {
                 patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());
 
-                // Store updated record
                 patientRecord.store();
 
-                // Update GUI
                 admissionController.loadPatients();
                 admissionController.updateOverview(0);
 
-                // Close the window
                 Stage stage = (Stage) patientFirstname.getScene().getWindow();
                 stage.close();
                 System.out.println("Patient data updated successfully.");
