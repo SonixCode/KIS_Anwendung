@@ -363,17 +363,17 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
     private void handleDiagnoses(ADT_A01 adt, FallRecord fall) throws HL7Exception {
         for (int i = 0; i < adt.getDG1Reps(); i++) {
             //DG1.20.3 - Universal Id for the OPS-ID sent by KIS
-            boolean idInTable= db.fetchExists(DiagnoseIds.DIAGNOSE_IDS,DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue())));
+            boolean idInTable= db.fetchExists(DiagnoseIds.DIAGNOSE_IDS,DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getEntityIdentifier().getValue())));
             if(idInTable) {
                 System.out.println("Updating diagnosis based on ID entry");
-                DiagnoseIdsRecord iD = db.fetchOne(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue())));
+                DiagnoseIdsRecord iD = db.fetchOne(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.KIS_DIAG_ID.eq(Integer.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getEntityIdentifier().getValue())));
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE, Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(iD.getOpsDiagId()));
                 mapDiagnosisData(adt, diagnosis, fall, i);
                 diagnosis.store();
             }
 
-            else if(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue() != null) {
-                String diagID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue());
+            else if(adt.getDG1(i).getDiagnosisIdentifier().getUniversalID().getValue() != null) {
+                String diagID = String.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getUniversalID().getValue());
                 System.out.println("Found DiagnosisID for updating: " + diagID);
                 DiagnoseRecord diagnosis = db.fetchOne(Diagnose.DIAGNOSE,Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(Integer.valueOf(diagID)));
                 mapDiagnosisData(adt, diagnosis, fall, i);
@@ -383,8 +383,8 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 boolean idExists = db.fetchExists(DiagnoseIds.DIAGNOSE_IDS, DiagnoseIds.DIAGNOSE_IDS.OPS_DIAG_ID.eq(Integer.valueOf(diagID)));
                 if(!idExists) {
                     //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
-                    String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
-                    String diagOPSID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
+                    String diagKISID = String.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
+                    String diagOPSID = String.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getUniversalID().getValue()); //OPS - ID
                     DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
                     diagIDs.setOpsDiagId(Integer.valueOf(diagOPSID));
                     diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
@@ -398,7 +398,7 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
                 diagnosis.store();
 
                 //create a new entry for the Diagnose_IDs-table with the KIS-ID (DG1.20.1 - Entity Identifier)
-                String diagKISID = String.valueOf(adt.getDG1().getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
+                String diagKISID = String.valueOf(adt.getDG1(i).getDiagnosisIdentifier().getEntityIdentifier().getValue()); //KIS-ID
                 DiagnoseIdsRecord diagIDs = db.newRecord(DiagnoseIds.DIAGNOSE_IDS);
                 diagIDs.setOpsDiagId(diagnosis.getDiagnoseId());
                 diagIDs.setKisDiagId(Integer.valueOf(diagKISID));
@@ -429,26 +429,26 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
         diagnosis.setFreitext(freitext);
 
         String diagnoseDate = "19000101000000";
-        if(adt.getDG1().getDiagnosisDateTime().getValue() != null) {
-            diagnoseDate = adt.getDG1().getDiagnosisDateTime().getValue();
+        if(adt.getDG1(index).getDiagnosisDateTime().getValue() != null) {
+            diagnoseDate = adt.getDG1(index).getDiagnosisDateTime().getValue();
         }
         diagnosis.setDiagnoseDatum(LocalDateTime.parse(diagnoseDate, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
         String diagStatus = "0";
-        if(adt.getDG1().getDiagnosisPriority().getValue() != null) {
-            diagStatus = adt.getDG1().getDiagnosisPriority().getValue();
+        if(adt.getDG1(index).getDiagnosisPriority().getValue() != null) {
+            diagStatus = adt.getDG1(index).getDiagnosisPriority().getValue();
         }
         diagnosis.setDiagnoseStatus(diagStatus);
 
         String diagTyp = "U";
-        if(adt.getDG1().getDiagnosisType().getValue() != null) {
-            diagTyp = adt.getDG1().getDiagnosisType().getValue();
+        if(adt.getDG1(index).getDiagnosisType().getValue() != null) {
+            diagTyp = adt.getDG1(index).getDiagnosisType().getValue();
         }
         diagnosis.setDiagnoseTyp(diagTyp);
 
         String diagSteller = "1111111";
-        if(adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue() != null) {
-            diagSteller = adt.getDG1().getDiagnosingClinician(0).getIDNumber().getValue();
+        if(adt.getDG1(index).getDiagnosingClinician(0).getIDNumber().getValue() != null) {
+            diagSteller = adt.getDG1(index).getDiagnosingClinician(0).getIDNumber().getValue();
         }
         diagnosis.setDiagnoseStellerId(Integer.valueOf(diagSteller));
 
