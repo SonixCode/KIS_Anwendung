@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.jooq.DSLContext;
@@ -92,7 +93,12 @@ public class AdmissionController {
             // Get the selected patient from the ComboBox
             patient = selectPatient.getSelectionModel().getSelectedItem();
             if (patient == null) {
-                System.out.println("No patient selected!");
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Fehler");
+                alert.setHeaderText(null);
+                alert.setContentText("Kein Patient ausgewählt!");
+                alert.showAndWait();
+
                 return;
             }
 
@@ -124,7 +130,18 @@ public class AdmissionController {
     private void createDiagnosis() {
         System.out.println("Diagnose Window!");
         patient = selectPatient.getSelectionModel().getSelectedItem();
+        if (patient == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Fehler");
+            alert.setHeaderText(null);
+            alert.setContentText("Kein Patient ausgewählt!");
+            alert.showAndWait();
+
+            return;
+        }
+
         try {
+
             root = ControllerInjection.load("/fxml/PaneDiagnoseTemp.fxml",
                     DiagnosisController.class, () -> new DiagnosisController(patient.getPatientenId(),context));
             Stage stage = new Stage();
@@ -150,7 +167,12 @@ public class AdmissionController {
         patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
             if (patient == null) {
-                System.out.println("No patient selected!");
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Fehler");
+                alert.setHeaderText(null);
+                alert.setContentText("Kein Patient ausgewählt!");
+                alert.showAndWait();
+
                 return;
             }
 
@@ -185,9 +207,13 @@ public class AdmissionController {
         System.out.println("Create Procedure...");
         patient = selectPatient.getSelectionModel().getSelectedItem();
         try {
-            // Get the selected patient from the ComboBox
             if (patient == null) {
-                System.out.println("No patient selected!");
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Fehler");
+                alert.setHeaderText(null);
+                alert.setContentText("Kein Patient ausgewählt!");
+                alert.showAndWait();
+
                 return;
             }
 
@@ -223,12 +249,16 @@ public class AdmissionController {
     private void editPatient() {
         System.out.println("Editing patient...");
         patient = selectPatient.getSelectionModel().getSelectedItem();
+        if (patient == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Fehler");
+            alert.setHeaderText(null);
+            alert.setContentText("Kein Patient ausgewählt!");
+            alert.showAndWait();
+
+            return;
+        }
         try {
-            // Get the selected patient from the ComboBox
-            if (patient == null) {
-                System.out.println("No patient selected!");
-                return;
-            }
 
             root = ControllerInjection.load("/fxml/PanePatient.fxml",
 

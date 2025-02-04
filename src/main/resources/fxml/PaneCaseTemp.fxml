@@ -53,10 +53,10 @@
                     </GridPane.margin>
                 </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station*" GridPane.columnIndex="0" GridPane.rowIndex="4" />
                 <ComboBox fx:id="caseStation" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-Typ" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-Typ*" GridPane.columnIndex="0" GridPane.rowIndex="5" />
                 <ComboBox fx:id="caseType" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.columnIndex="0" GridPane.rowIndex="6" />

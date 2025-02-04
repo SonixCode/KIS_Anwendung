@@ -1,6 +1,6 @@
 .button {
     -fx-background-color: #d3e0ec; /* Light green color */
-    -fx-text-fill: #ffffff; /* White text color */
+    -fx-text-fill: #000000; /* Black text color */
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-border-radius: 5px;

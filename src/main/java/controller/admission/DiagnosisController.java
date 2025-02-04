@@ -64,6 +64,8 @@ public class DiagnosisController {
 
     @FXML
     private ComboBox<String> statusTypeComboBox;
+    @FXML
+    private ComboBox<String> DiagnosisStatusComboBox;
 
 
     private final DSLContext context;
@@ -138,6 +140,7 @@ public class DiagnosisController {
         loadICD10Codes();
         loadDiagnosisTypes();
         loadPersonalIDsForComboBox(diagnosisIssuerIdComboBox);
+        loadDiagnosisStatus();
     }
 
     /**
@@ -182,6 +185,7 @@ public class DiagnosisController {
                 creationDate.setText(formattedDate);
                 creatorNameLabel.setText(String.valueOf(diagnosisRecord.getErstellername()));
                 statusTypeComboBox.setValue(diagnosisRecord.getDiagnoseTyp());
+                DiagnosisStatusComboBox.setValue(diagnosisRecord.getDiagnoseStatus());
 
                 System.out.println("Diagnosis details loaded successfully for Diagnose ID: " + diagnoseId);
             } else {
@@ -192,6 +196,7 @@ public class DiagnosisController {
             System.out.println("Error loading diagnosis details for Diagnose ID: " + diagnoseId);
         }
     }
+
 
     /**
      * load the next Diagnosis id in case of creating a new one
@@ -391,6 +396,26 @@ public class DiagnosisController {
             System.out.println("Failed to load ICD10 codes.");
         }
     }
+    /**
+     * Loads diagnosis status values into the DiagnosisStatusComboBox from the Stammdaten_Status_Diagnose table.
+     */
+    private void loadDiagnosisStatus() {
+        try {
+            List<String> statusList = context
+                    .select(StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE.STATUS_ID)
+                    .from(StammdatenStatusDiagnose.STAMMDATEN_STATUS_DIAGNOSE)
+                    .fetchInto(String.class);
+
+            ObservableList<String> observableStatusList = FXCollections.observableArrayList(statusList);
+            DiagnosisStatusComboBox.setItems(observableStatusList);
+
+            System.out.println("Diagnosis statuses loaded successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to load diagnosis statuses.");
+        }
+    }
+
 
     /**
      * save the current time of creation
@@ -419,15 +444,15 @@ public class DiagnosisController {
     @FXML
     void saveDiagnosis() {
         try {
-            Integer selectedCaseID = caseIDComboBox.getValue(); // Get the selected Case ID
-            Integer selectedOpID = opIDComboBox.getValue(); // Get the selected OP ID
+            Integer selectedCaseID = caseIDComboBox.getValue();
+            Integer selectedOpID = opIDComboBox.getValue();
+            String selectedStatus = DiagnosisStatusComboBox.getValue();
 
-            // Check if we are editing an existing diagnosis record
             if (diagnosis_Id != null) {
-                updateExistingDiagnosis(formatter); // Call the update method
-                return; // Exit after updating
+                updateExistingDiagnosis(formatter);
+                return;
             }
-            // If no existing record is found, create a new one
+
             DiagnoseRecord newDiagnosis = context.newRecord(Diagnose.DIAGNOSE);
 
             newDiagnosis.setFallId(selectedCaseID);
@@ -441,7 +466,7 @@ public class DiagnosisController {
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
             newDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
-            newDiagnosis.setDiagnoseStatus("1"); //TODO: default value
+            newDiagnosis.setDiagnoseStatus(selectedStatus);
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");
@@ -453,18 +478,17 @@ public class DiagnosisController {
             System.out.println("Failed to save or update diagnosis.");
         }
     }
+
     /**
      * Updates an existing diagnosis record based on the provided diagnosis_Id.
      */
     private void updateExistingDiagnosis(DateTimeFormatter formatter) {
         try {
-            // Fetch the existing DiagnoseRecord using the diagnosis_Id
             DiagnoseRecord existingDiagnosis = context.selectFrom(Diagnose.DIAGNOSE)
                     .where(Diagnose.DIAGNOSE.DIAGNOSE_ID.eq(diagnosis_Id))
                     .fetchOne();
 
             if (existingDiagnosis != null) {
-                // Update the existing record with new values
                 existingDiagnosis.setFallId(caseIDComboBox.getValue());
                 existingDiagnosis.setOpId(opIDComboBox.getValue());
                 existingDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
@@ -475,17 +499,19 @@ public class DiagnosisController {
                 existingDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
                 existingDiagnosis.setAenderungsdatum(LocalDateTime.now());
                 existingDiagnosis.setNutzer(userID);
-                existingDiagnosis.setDiagnoseStatus("0"); //TODO: default value
                 existingDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
 
-                // Store the updated record
+                String selectedStatus = DiagnosisStatusComboBox.getValue();
+                if (selectedStatus != null) {
+                    existingDiagnosis.setDiagnoseStatus(selectedStatus);
+                } else {
+                    System.out.println("No status selected, keeping existing value.");
+                }
+
                 existingDiagnosis.store();
                 System.out.println("Diagnosis updated successfully.");
-
-                // Close the stage after updating
                 Stage stage = (Stage) freeText.getScene().getWindow();
                 stage.close();
-                //TODO: update the table
                 diagnosisController_Overview.fetchAndPopulateTable(existingDiagnosis.getFallId());
 
             } else {

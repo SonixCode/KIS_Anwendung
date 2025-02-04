@@ -48,13 +48,13 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
                 <Label fx:id="opID" prefWidth="72.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID" GridPane.rowIndex="1" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID*" GridPane.rowIndex="1" />
                 <ComboBox fx:id="Fall_ID" prefHeight="26.0" prefWidth="99.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Station*" GridPane.rowIndex="2" />
                 <ComboBox fx:id="Station" minWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Saal" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Saal*" GridPane.rowIndex="3" />
                 <ComboBox fx:id="OP_Saal" minWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtücher Beginn" GridPane.rowIndex="4" />
@@ -63,10 +63,10 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Anzahl Bauchtücher Ende" GridPane.rowIndex="5" />
                 <TextField fx:id="Anzahl_Bauchtuecher_Ende" maxWidth="-Infinity" prefHeight="26.0" prefWidth="110.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Datum" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Datum*" GridPane.rowIndex="6" />
                 <DatePicker fx:id="Datum" prefWidth="215.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Vorbereitungsbeginn*" GridPane.rowIndex="7" />
                 <DateTimeSelector fx:id="Vorbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Schnittzeitbeginn" GridPane.rowIndex="8" />
@@ -75,10 +75,10 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nahtzeitbeginn" GridPane.rowIndex="9" />
                 <DateTimeSelector fx:id="Nahtzeitbeginn" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nachbereitungsbeginn" GridPane.rowIndex="10" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nachbereitungsbeginn*" GridPane.rowIndex="10" />
                 <DateTimeSelector fx:id="Nachbereitungsbeginn" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Ende" GridPane.rowIndex="11" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Ende*" GridPane.rowIndex="11" />
                 <DateTimeSelector fx:id="OP_Ende" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="12" />

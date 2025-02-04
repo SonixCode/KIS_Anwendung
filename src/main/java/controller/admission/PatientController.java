@@ -1,5 +1,6 @@
 package controller.admission;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -58,8 +59,6 @@ public class PatientController {
 
     @FXML
     private ComboBox<String> patientCountry;
-    @FXML
-    private TextField patientBirthplace;
 
     @FXML
     private ComboBox<String> genderComboBox;
@@ -215,19 +214,17 @@ public class PatientController {
                 String firstname = patientFirstname.getText();
                 String lastname = patientLastname.getText();
                 LocalDate birthdate = patientBirthdate.getValue();
-                String birthplace = patientBirthplace.getText(); // Manual input
-                String country = patientCountry.getValue(); // Selected from ComboBox
+                String country = patientCountry.getValue();
                 String street = patientStreet.getText();
                 String postcode = patientPostcode.getText();
                 String cellphone = patientCellphone.getText();
-                String gender = genderComboBox.getValue(); // Selected from ComboBox
+                String gender = genderComboBox.getValue();
 
                 // Create a new patient record
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
                 newPatient.setVorname(firstname);
                 newPatient.setNachname(lastname);
                 newPatient.setGeburtsdatum(birthdate);
-                newPatient.setStadt(birthplace);
                 newPatient.setLand(country);
                 newPatient.setStrasse(street);
                 newPatient.setPlz(postcode);
@@ -237,18 +234,32 @@ public class PatientController {
                 newPatient.setErstellungsdatum(LocalDateTime.now());
                 newPatient.store();
                 System.out.println("Patient created successfully.");
+                showSuccessMessage("Neuer Patient wurde aufgenommen!");
 
-                Stage stage = (Stage) genderComboBox.getScene().getWindow();
-                stage.close();
             } catch (Exception e) {
                 e.printStackTrace();
                 System.out.println("Error creating patient.");
             }
         } else {
             savePatientChanges();
-            Stage stage = (Stage) genderComboBox.getScene().getWindow();
+
+
+            Stage stage = (Stage) patId.getScene().getWindow();
             stage.close();
         }
+    }
+
+    /**
+     * Displays a success pop-up message after adding a patient.
+     */
+    private void showSuccessMessage(String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Patient Aufnahme");
+            alert.setHeaderText(null);
+            alert.setContentText(message);
+            alert.showAndWait();
+        });
     }
 
     /**
@@ -269,7 +280,6 @@ public class PatientController {
                     patientBirthdate.setValue(patientRecord.getGeburtsdatum());
                 }
 
-                patientBirthplace.setText(patientRecord.getStadt());
                 patientCountry.setValue(patientRecord.getLand());
                 genderComboBox.setValue(patientRecord.getGeschlecht());
 
@@ -302,21 +312,18 @@ public class PatientController {
     private void savePatientChanges() {
         System.out.println("Saving patient changes...");
         try {
-            // Fetch the existing patient record
             PatientRecord patientRecord = context.selectFrom(Patient.PATIENT)
                     .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
                     .fetchOne();
 
             if (patientRecord != null && patientId != null) {
-                // Update the patient record with new values
                 patientRecord.setVorname(patientFirstname.getText());
                 patientRecord.setNachname(patientLastname.getText());
                 if (patientBirthdate.getValue() != null) {
                     patientRecord.setGeburtsdatum(patientBirthdate.getValue());
                 }
 
-                patientRecord.setStadt(patientBirthplace.getText()); // Save birthplace from TextField
-                patientRecord.setLand(patientCountry.getValue()); // Save country from ComboBox
+                patientRecord.setLand(patientCountry.getValue());
                 patientRecord.setGeschlecht(genderComboBox.getValue());
 
                 patientRecord.setStrasse(patientStreet.getText());
@@ -330,18 +337,11 @@ public class PatientController {
                 patientRecord.setNutzer(userID);
                 patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());
-
-                // Store updated record
                 patientRecord.store();
-
-                // Update GUI
                 admissionController.loadPatients();
                 admissionController.updateOverview(0);
+                showSuccessMessage("Patient data updated successfully.");
 
-                // Close the window
-                Stage stage = (Stage) patientFirstname.getScene().getWindow();
-                stage.close();
-                System.out.println("Patient data updated successfully.");
             } else {
                 System.out.println("Patient not found in the database.");
             }
