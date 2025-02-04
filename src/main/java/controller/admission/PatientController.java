@@ -1,5 +1,6 @@
 package controller.admission;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -233,18 +234,32 @@ public class PatientController {
                 newPatient.setErstellungsdatum(LocalDateTime.now());
                 newPatient.store();
                 System.out.println("Patient created successfully.");
+                showSuccessMessage("Neuer Patient wurde aufgenommen!");
 
-                Stage stage = (Stage) genderComboBox.getScene().getWindow();
-                stage.close();
             } catch (Exception e) {
                 e.printStackTrace();
                 System.out.println("Error creating patient.");
             }
         } else {
             savePatientChanges();
-            Stage stage = (Stage) genderComboBox.getScene().getWindow();
+
+
+            Stage stage = (Stage) patId.getScene().getWindow();
             stage.close();
         }
+    }
+
+    /**
+     * Displays a success pop-up message after adding a patient.
+     */
+    private void showSuccessMessage(String message) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Patient Aufnahme");
+            alert.setHeaderText(null);
+            alert.setContentText(message);
+            alert.showAndWait();
+        });
     }
 
     /**
@@ -297,13 +312,11 @@ public class PatientController {
     private void savePatientChanges() {
         System.out.println("Saving patient changes...");
         try {
-            // Fetch the existing patient record
             PatientRecord patientRecord = context.selectFrom(Patient.PATIENT)
                     .where(Patient.PATIENT.PATIENTEN_ID.eq(patientId))
                     .fetchOne();
 
             if (patientRecord != null && patientId != null) {
-                // Update the patient record with new values
                 patientRecord.setVorname(patientFirstname.getText());
                 patientRecord.setNachname(patientLastname.getText());
                 if (patientBirthdate.getValue() != null) {
@@ -324,15 +337,11 @@ public class PatientController {
                 patientRecord.setNutzer(userID);
                 patientRecord.setAenderungsdatum(LocalDateTime.now());
                 patientRecord.setHinweise(Hints.getText());
-
                 patientRecord.store();
-
                 admissionController.loadPatients();
                 admissionController.updateOverview(0);
+                showSuccessMessage("Patient data updated successfully.");
 
-                Stage stage = (Stage) patientFirstname.getScene().getWindow();
-                stage.close();
-                System.out.println("Patient data updated successfully.");
             } else {
                 System.out.println("Patient not found in the database.");
             }

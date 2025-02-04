@@ -25,13 +25,14 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="22.600012207031256" minHeight="10.0" prefHeight="20.199987792968756" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="20.99998779296874" minHeight="0.0" prefHeight="20.99998779296874" vgrow="SOMETIMES" />
                 <RowConstraints maxHeight="45.20000610351565" minHeight="0.0" prefHeight="25.800012207031273" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="65.00000610351563" minHeight="10.0" prefHeight="16.000006103515602" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="88.20001831054685" minHeight="8.599987792968761" prefHeight="10.199993896484386" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="91.39999999999998" minHeight="43.199981689453125" prefHeight="43.199981689453125" vgrow="SOMETIMES" />
-            <RowConstraints maxHeight="115.19997558593752" minHeight="22.399987792968773" prefHeight="59.19999999999999" />
+                <RowConstraints maxHeight="65.00000610351563" minHeight="10.0" prefHeight="22.999981689453136" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="88.20001831054685" minHeight="8.599987792968761" prefHeight="13.400018310546898" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="91.39999999999998" minHeight="32.4000183105469" prefHeight="32.4000183105469" vgrow="SOMETIMES" />
+            <RowConstraints maxHeight="115.19997558593752" minHeight="22.399987792968773" prefHeight="38.40001220703124" />
             <RowConstraints maxHeight="167.39999999999998" minHeight="52.4000244140625" prefHeight="52.4000244140625" />
             <RowConstraints maxHeight="73.60001220703123" minHeight="0.0" prefHeight="0.0" />
             </rowConstraints>
@@ -46,14 +47,14 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID*" GridPane.rowIndex="2" />
                 <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnosetyp*" GridPane.rowIndex="3" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose Typ*" GridPane.rowIndex="3" />
                 <ComboBox fx:id="statusTypeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10-Code*" GridPane.rowIndex="4" />
-                <ComboBox fx:id="icd10CodeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10-Code*" GridPane.rowIndex="5" />
+                <ComboBox fx:id="icd10CodeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose Datum*" GridPane.rowIndex="5" />
-                <DateTimeSelector fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose Datum*" GridPane.rowIndex="6" />
+                <DateTimeSelector fx:id="diagnosisDate" GridPane.columnIndex="1" GridPane.rowIndex="6">
                     <GridPane.margin>
                         <Insets />
                     </GridPane.margin>
@@ -62,23 +63,25 @@
                     </padding>
                 </DateTimeSelector>
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnosesteller-ID*" GridPane.rowIndex="6" />
-                <ComboBox fx:id="diagnosisIssuerIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnosesteller-ID*" GridPane.rowIndex="7" />
+                <ComboBox fx:id="diagnosisIssuerIdComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="7" />
-                <Label fx:id="creatorNameLabel" prefHeight="33.0" prefWidth="86.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="8" />
+                <Label fx:id="creatorNameLabel" prefHeight="33.0" prefWidth="86.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="8" />
-                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="9" />
+                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="9" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="9" />
-                <Label fx:id="changeUser" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer" GridPane.rowIndex="10" />
+                <Label fx:id="changeUser" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="10" />
-                <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="11" />
+                <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="11" />
-                <TextArea fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="12" />
+                <TextArea fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status" GridPane.rowIndex="4" />
+            <ComboBox fx:id="DiagnosisStatusComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
             </children>
         </GridPane>
 

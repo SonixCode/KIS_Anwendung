@@ -64,6 +64,8 @@ public class DiagnosisController {
 
     @FXML
     private ComboBox<String> statusTypeComboBox;
+    @FXML
+    private ComboBox<String> DiagnosisStatusComboBox;
 
 
     private final DSLContext context;
