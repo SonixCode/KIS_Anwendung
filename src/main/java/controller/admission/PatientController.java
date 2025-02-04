@@ -238,7 +238,7 @@ public class PatientController {
                 newPatient.store();
                 System.out.println("Patient created successfully.");
 
-                Stage stage = (Stage) patientFirstname.getScene().getWindow();
+                Stage stage = (Stage) genderComboBox.getScene().getWindow();
                 stage.close();
             } catch (Exception e) {
                 e.printStackTrace();
@@ -246,7 +246,7 @@ public class PatientController {
             }
         } else {
             savePatientChanges();
-            Stage stage = (Stage) patientFirstname.getScene().getWindow();
+            Stage stage = (Stage) genderComboBox.getScene().getWindow();
             stage.close();
         }
     }

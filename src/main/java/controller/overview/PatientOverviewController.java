@@ -96,7 +96,6 @@ public class PatientOverviewController {
             geburtsdatum.setCellValueFactory(new PropertyValueFactory<>("geburtsdatum"));
             planung.setCellValueFactory(cellData -> {
                 int value = cellData.getValue().getStorniert();
-                System.out.println("Storniert: " + value);
                 String displayedValue = (value == 0) ? "aktuell" : "storniert";
                 return new SimpleStringProperty(displayedValue);
             });
@@ -220,7 +219,6 @@ public class PatientOverviewController {
                         }
                     }
 
-                    System.out.println("storniert: " + selectedPatTable.getStorniert());
                     System.out.println("Cancel Case!");
 
                     updatePatientTable(selectedPatTable.getPatientenId());
