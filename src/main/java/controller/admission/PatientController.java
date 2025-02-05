@@ -116,8 +116,8 @@ public class PatientController {
         }
         else{
             loadNextPatientID();
-            removeRow(15);
-            removeRow(15);
+            removeRow(14);
+            removeRow(14);
             loadErstellung();
         }
     }

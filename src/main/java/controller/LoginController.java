@@ -46,7 +46,7 @@ public class LoginController {
     private TextField passwordField;
 
     public static LoginController loginController;
-    public static Integer userID;          //TODO: globale Variable ggf ändern
+    public static Integer userID;
     public boolean loginSuccess;
     public Stage stage;
 

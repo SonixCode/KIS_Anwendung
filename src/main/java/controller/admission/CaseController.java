@@ -88,7 +88,7 @@ public class CaseController {
      */
     public CaseController(CaseOverviewController caseOverviewController, int patientId, Integer caseId, DSLContext context) {
         this.caseId = caseId;
-        this.patientId = patientId; //TODO: needed?
+        this.patientId = patientId;
         this.context = context;
         this.caseOverviewController = caseOverviewController;
     }
@@ -258,7 +258,7 @@ public class CaseController {
     public void saveCase() {
         System.out.println("Creating cases...");
         try {
-            String fallid = caseFallId.getText(); //TODO: wenn Langeweile kann man das kürzen
+            String fallid = caseFallId.getText();
             String patientText = casePatientenId.getText();
             Integer patientenid = Integer.parseInt(patientText.split(":")[0].trim());
             LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
@@ -321,7 +321,7 @@ public class CaseController {
                 if (caseRecord.getEntlassungsdatum() != null) {
                     caseEntlassungsdatum.setLocalDateTime(caseRecord.getEntlassungsdatum().toLocalDate().atStartOfDay());
                 }
-                loadStations(); // TODO: check why null exception
+                loadStations();
                 caseStation.setValue(caseRecord.getStation());
                 caseType.setValue(caseRecord.getStatustyp());
                 caseErstellerID.setText(caseRecord.getErstellername().toString());

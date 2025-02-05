@@ -122,14 +122,14 @@ public class DiagnosisController {
             if(fallID != null){
                 loadAenderung();
             }
-            removeRow(9);
-            removeRow(9);
+            removeRow(11);
+            removeRow(11);
             loadPatCaseAndOpIDs(patientId);
             loadErstellung();
         }
         else {
-            removeRow(9);
-            removeRow(9);
+            removeRow(11);
+            removeRow(11);
             loadCaseAndOpIDs();
 
             loadErstellung();

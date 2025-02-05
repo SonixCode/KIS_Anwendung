@@ -9,14 +9,14 @@
 
     <!-- Benutzername -->
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label text="User-ID:" minWidth="100" />
-        <TextField fx:id="usernameField" promptText="Gib 101040 ein!" />
+        <Label text="Nutzer-ID:" minWidth="100" />
+        <TextField fx:id="usernameField" />
     </HBox>
 
 
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="Passwort:" minWidth="100" />
-        <PasswordField fx:id="passwordField" promptText="Gib 1 ein!" />
+        <PasswordField fx:id="passwordField" />
     </HBox>
 
 

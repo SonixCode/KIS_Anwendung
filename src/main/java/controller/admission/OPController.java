@@ -146,16 +146,16 @@ public class OPController /*implements EditController<POJO>*/ {
             else {
                 loadNextOPID();
                 loadPatFallIDs(patID);
-                removeRow(14);
-                removeRow(14);
+                removeRow(16);
+                removeRow(16);
                 loadStations();
                 loadOpSaal();
                 loadErstellung();
             }
         }
         else{
-            removeRow(14);
-            removeRow(14);
+            removeRow(16);
+            removeRow(16);
             loadNextOPID();
             loadFallIDs();
             loadStations();
@@ -394,7 +394,7 @@ public class OPController /*implements EditController<POJO>*/ {
             operationRecord.setOpId(opId);
             operationRecord.setFallId(fall_ID);
             operationRecord.setStation(station);
-            operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
+            operationRecord.setOpSaal(Integer.valueOf(oP_Saal));
             operationRecord.setHinweise(hinweise);
             operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
             operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));

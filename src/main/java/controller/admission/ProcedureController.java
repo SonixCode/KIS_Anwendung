@@ -111,24 +111,14 @@ public class ProcedureController {
             setValues();
         }
         else if (patID != null){                              //new for patient X
-            removeRow(8);
-            removeRow(8);
+            removeRow(9);
+            removeRow(9);
             loadNextProcedureID();
             loadPatCaseAndOpIDs(patID);
             loadOpsCodes();
             loadDurchgefuehrtVon();
             loadErstellung();
         }
-        else{
-            removeRow(8);                           //new TODO:needed?
-            removeRow(8);
-            loadNextProcedureID();
-            loadCaseAndOpIDs();
-            loadOpsCodes();
-            loadDurchgefuehrtVon();
-            loadErstellung();
-        }
-
     }
 
 

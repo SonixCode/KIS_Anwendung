@@ -53,30 +53,33 @@
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geburtsdatum" GridPane.rowIndex="3" />
 				<DatePicker fx:id="patientBirthdate" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Land" GridPane.rowIndex="4" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geschlecht" GridPane.rowIndex="4" />
+				<ComboBox fx:id="genderComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Geschlecht" GridPane.rowIndex="5" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Straße / Hausnummer" GridPane.rowIndex="5" />
+				<TextField fx:id="patientStreet" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Straße / Hausnummer" GridPane.rowIndex="6" />
-				<TextField fx:id="patientStreet" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Postleitzahl" GridPane.rowIndex="7" />
-				<TextField fx:id="patientPostcode" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Postleitzahl" GridPane.rowIndex="6" />
+				<TextField fx:id="patientPostcode" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Telefonnummer" GridPane.rowIndex="8" />
-				<TextField fx:id="patientCellphone" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Stadt" GridPane.rowIndex="7" />
+				<TextField fx:id="patientCity" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Krankenversicherten-Nr." GridPane.rowIndex="9" />
-				<TextField fx:id="insuranceNumber" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Land" GridPane.rowIndex="8" />
+				<ComboBox fx:id="patientCountry" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Stadt" GridPane.rowIndex="10" />
-				<TextField fx:id="patientCity" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Telefonnummer" GridPane.rowIndex="9" />
+				<TextField fx:id="patientCellphone" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+
+				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Krankenversicherten-Nr." GridPane.rowIndex="10" />
+				<TextField fx:id="insuranceNumber" GridPane.columnIndex="1" GridPane.rowIndex="10" />
 
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="11" />
 				<TextField fx:id="Hints" prefHeight="66.0" prefWidth="284.0" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller_ID" GridPane.rowIndex="12" />
-				<Label fx:id="creatorName" prefHeight="30.0" prefWidth="118.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+				<Label fx:id="creatorName" prefHeight="30.0" prefWidth="118.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="13" />
 				<Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="13" />
@@ -86,8 +89,6 @@
 
 				<Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="15" />
 				<Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="15" />
-            <ComboBox fx:id="genderComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-            <ComboBox fx:id="patientCountry" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
 			</children>
 		</GridPane>
