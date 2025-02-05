@@ -11,7 +11,7 @@ Um eine Nachricht zu empfangen, müssen beim Sender die rechts angegeben Serverd
 - Als Datenbank wird pmiw24ops_v02 verwendet und nicht pmiw24ops_v01.
 - Die Situation einer Notfallaufnahme ist insofern abgedeckt, als dass alle Werte außer die Patienten ID Null sein dürfen.
 
-#Alerts:
+# Alerts:
 Nicht alle möglichen Situationen wurden mit Alerts als Warnung bei z. B. falscher Datentypeingabe abgedeckt. Repräsentativ stehen dafür jedoch folgende Situationen:
     - Fall soll in "Pat.-Auswahl" erstellt werden und es wurde kein Patient in der ComboBox ausgewählt
     - Eine Operation soll storniert werden, die bereits storniert ist.
