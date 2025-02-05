@@ -100,6 +100,8 @@ public class PatientController {
      */
     public PatientController(DSLContext context) {
         this.context = context;
+        this.admissionController = admissionController; //TODO: comeback why pat not updated in comboBOx
+
     }
 
     /**
@@ -234,6 +236,7 @@ public class PatientController {
                 newPatient.setErstellername(userID);
                 newPatient.setErstellungsdatum(LocalDateTime.now());
                 newPatient.store();
+                admissionController.loadPatients();
                 System.out.println("Patient created successfully.");
                 showSuccessMessage("Neuer Patient wurde aufgenommen!");
 
