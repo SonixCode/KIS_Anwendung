@@ -80,7 +80,7 @@
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="12" />
                 <TextArea fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status" GridPane.rowIndex="4" />
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status*" GridPane.rowIndex="4" />
             <ComboBox fx:id="DiagnosisStatusComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
             </children>
         </GridPane>
