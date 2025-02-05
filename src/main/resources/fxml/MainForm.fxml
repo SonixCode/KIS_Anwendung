@@ -44,7 +44,7 @@
          <children>
             <Button fx:id="btnLogout" layoutX="950.0" layoutY="9.0" mnemonicParsing="false" onAction="#logOut" text="Log Out" />
             <Label fx:id="employeeId" layoutX="859.0" layoutY="21.0" prefHeight="17.0" prefWidth="91.0" />
-            <Label fx:id="systemMessage" layoutX="805.0" layoutY="21.0" text="Nutzer-ID:" />
+            <Label fx:id="systemMessage" layoutX="779.0" layoutY="21.0" text="Nutzer-ID:" />
          </children>
       </Pane>
    </bottom>

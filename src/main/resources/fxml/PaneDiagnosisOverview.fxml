@@ -5,7 +5,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="513.0" prefWidth="827.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.DiagnosisController">
+<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="513.0" prefWidth="827.0" styleClass="hospital-background" stylesheets="@../css/Buttons.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.overview.cases.DiagnosisController">
 	<children>
 		<Button layoutX="55.0" layoutY="257.0" mnemonicParsing="false" onAction="#editeDiagnosis" text="Bearbeiten" />
         <Button layoutX="189.0" layoutY="257.0" mnemonicParsing="false" onAction="#cancelDiagnosis" text="Stornieren" />
