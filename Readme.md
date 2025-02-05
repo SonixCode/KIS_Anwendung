@@ -4,7 +4,7 @@ Nach dem Ausführen der Main-Methode wird eine Datenbankverbindung hergestellt, 
 - Passwort: 1
 
 # Versenden von Nachrichten
-Um eine Nachricht an einen anderen Server zu schicken, muss eine Zieladresse und ein Port eingegeben sowie der zu verschickende Patient ausgewählt werden. Bei der Zieladresse handelt es sich um die IP-Adresse des Empfängers und beim Port muss der Port des Empfängerservers eingegeben werden.  
+Um eine Nachricht an einen anderen Server zu schicken, muss eine Zieladresse und ein Port eingegeben, sowie der zu verschickende Patient ausgewählt werden. Bei der Zieladresse handelt es sich um die IP-Adresse des Empfängers und beim Port muss der Port des Empfängerservers eingegeben werden.  
 Um eine Nachricht zu empfangen, müssen beim Sender die rechts angegeben Serverdetails genutzt werden.
 
 # Weitere Hinweise
