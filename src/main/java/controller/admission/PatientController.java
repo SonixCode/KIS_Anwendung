@@ -100,7 +100,7 @@ public class PatientController {
      */
     public PatientController(DSLContext context, AdmissionController admissionController) {
         this.context = context;
-        this.admissionController = admissionController; //TODO: comeback why pat not updated in comboBOx
+        this.admissionController = admissionController;
 
     }
 
