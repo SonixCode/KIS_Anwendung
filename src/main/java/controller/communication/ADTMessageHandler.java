@@ -239,7 +239,6 @@ public class ADTMessageHandler implements ReceivingApplication<Message> {
 
             // Set Krankenversichertennummer
             if (adt.getPID().getSSNNumberPatient().getValue() != null) patient.setKrankenversichertennr(adt.getPID().getSSNNumberPatient().getValue());
-            //TODO Hinweise hinzufügen
 
             patient.setErstellername(111111);
         } catch (Exception e) {

@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.dicom.DICOMViewerController;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -97,8 +98,10 @@ public class PatientController {
      * to pass the connection after the log in window
      * @param context same connection
      */
-    public PatientController(DSLContext context) {
+    public PatientController(DSLContext context, AdmissionController admissionController) {
         this.context = context;
+        this.admissionController = admissionController;
+
     }
 
     /**
@@ -116,8 +119,8 @@ public class PatientController {
         }
         else{
             loadNextPatientID();
-            removeRow(15);
-            removeRow(15);
+            removeRow(14);
+            removeRow(14);
             loadErstellung();
         }
     }
@@ -233,6 +236,7 @@ public class PatientController {
                 newPatient.setErstellername(userID);
                 newPatient.setErstellungsdatum(LocalDateTime.now());
                 newPatient.store();
+                admissionController.loadPatients();
                 System.out.println("Patient created successfully.");
                 showSuccessMessage("Neuer Patient wurde aufgenommen!");
 

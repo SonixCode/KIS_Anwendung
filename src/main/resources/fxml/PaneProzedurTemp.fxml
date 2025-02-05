@@ -56,20 +56,22 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Durchgeführt von*" GridPane.rowIndex="5" />
                 <DBComboBox fx:id="durchgefuehrtVon" prefWidth="300.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="6" />
-                <Label fx:id="prozedurErstellername" prefHeight="30.0" prefWidth="98.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="7" />
-                <Label fx:id="prozedurErstellungsdatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="6" />
+                <TextArea fx:id="freitext" prefHeight="50.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="6" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.rowIndex="8" />
-                <Label fx:id="prozedurNutzer" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="7" />
+                <Label fx:id="prozedurErstellername" prefHeight="30.0" prefWidth="98.0" GridPane.columnIndex="1" GridPane.rowIndex="7" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="9" />
-                <Label fx:id="modificationDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="8" />
+                <Label fx:id="prozedurErstellungsdatum" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="8" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="10" />
-                <TextArea fx:id="freitext" prefHeight="50.0" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.rowIndex="9" />
+                <Label fx:id="prozedurNutzer" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="10" />
+                <Label fx:id="modificationDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+
 
                 <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="50" minWidth="900" GridPane.rowIndex="11">
                     <Button mnemonicParsing="false" onAction="#saveProcedureDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />

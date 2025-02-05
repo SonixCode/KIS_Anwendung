@@ -111,24 +111,14 @@ public class ProcedureController {
             setValues();
         }
         else if (patID != null){                              //new for patient X
-            removeRow(8);
-            removeRow(8);
+            removeRow(9);
+            removeRow(9);
             loadNextProcedureID();
             loadPatCaseAndOpIDs(patID);
             loadOpsCodes();
             loadDurchgefuehrtVon();
             loadErstellung();
         }
-        else{
-            removeRow(8);                           //new TODO:needed?
-            removeRow(8);
-            loadNextProcedureID();
-            loadCaseAndOpIDs();
-            loadOpsCodes();
-            loadDurchgefuehrtVon();
-            loadErstellung();
-        }
-
     }
 
 
@@ -377,14 +367,10 @@ public class ProcedureController {
 
         durchgefuehrtVon.setValue(mitarbeiterList.get(0));
     }
-
-
-    /**
-     * save the changes after editing
-     */
     @FXML
     public void saveProcedureDetails() {
         System.out.println("Creating procedure...");
+
         ProzedurRecord prozedurRecord;
         if (procedureID != null) {
             prozedurRecord = context.selectFrom(Prozedur.PROZEDUR)
@@ -393,38 +379,59 @@ public class ProcedureController {
         } else {
             prozedurRecord = context.newRecord(Prozedur.PROZEDUR);
         }
+
         try {
-            if (opId.getValue() != null) {
-                prozedurRecord.setProzedurId(Integer.parseInt(prozedurId.getText()));
-                prozedurRecord.setOpId(opId.getValue());
-                prozedurRecord.setOpsCode(opsCode.getValue());
-                StammdatenPersonalRecord person = durchgefuehrtVon.getValue();
-                prozedurRecord.setDurchgefuehrtVon(person.getPersonalId());
-                prozedurRecord.setProzedurDatum(prozedurDatum.getLocalDateTime());
-                prozedurRecord.setFreitext(freitext.getText());
-                prozedurRecord.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
-                String inputErstellungsdatum= prozedurErstellungsdatum.getText().replace ( " " , "T" );
-                prozedurRecord.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
-                prozedurRecord.setNutzer(userID);
-                prozedurRecord.setAenderungsdatum(LocalDateTime.now());
+            // **Validation: Check for required values**
+            if (opId.getValue() == null || caseIdComboBox.getValue() == null ||
+                    prozedurDatum.getLocalDateTime() == null || durchgefuehrtVon.getValue() == null ||
+                    opsCode.getValue() == null || opsCode.getValue().trim().isEmpty()) {
 
-                System.out.println("Procedure created successfully.");
-                prozedurRecord.store();
-                Stage stage = (Stage) opId.getScene().getWindow();
-                if (procedureOverviewController != null) {
-                    procedureOverviewController.loadData();
-                }
-                stage.close();
+                showAlert("Felder mit * dürfen nicht leer sein!");
+                return; // Stop execution if validation fails
             }
-            else{
-                JOptionPane.showMessageDialog(null, "Es ist keine OP-ID ausgewählt! Wenn keine vorhanden ist, muss eine Operation angelegt werden!", "ACHTUNG", JOptionPane.INFORMATION_MESSAGE);
 
+            prozedurRecord.setProzedurId(Integer.parseInt(prozedurId.getText()));
+            prozedurRecord.setOpId(opId.getValue());
+            prozedurRecord.setOpsCode(opsCode.getValue());
+
+            StammdatenPersonalRecord person = durchgefuehrtVon.getValue();
+            prozedurRecord.setDurchgefuehrtVon(person.getPersonalId());
+            prozedurRecord.setProzedurDatum(prozedurDatum.getLocalDateTime());
+            prozedurRecord.setFreitext(freitext.getText());
+            prozedurRecord.setErstellername(Integer.parseInt(prozedurErstellername.getText()));
+
+            String inputErstellungsdatum = prozedurErstellungsdatum.getText().replace(" ", "T");
+            prozedurRecord.setErstellungsdatum(LocalDateTime.parse(inputErstellungsdatum));
+
+            prozedurRecord.setNutzer(userID);
+            prozedurRecord.setAenderungsdatum(LocalDateTime.now());
+
+            System.out.println("Procedure created successfully.");
+            prozedurRecord.store();
+
+            Stage stage = (Stage) opId.getScene().getWindow();
+            if (procedureOverviewController != null) {
+                procedureOverviewController.loadData();
             }
+            stage.close();
 
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error creating procedure.");
         }
     }
+    /**
+     * Displays an alert pop-up window with a custom message.
+     * @param message The message to display.
+     */
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Ungültige Eingabe");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+
 
 }

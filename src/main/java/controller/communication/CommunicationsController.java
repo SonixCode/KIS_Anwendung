@@ -1,6 +1,7 @@
 package controller.communication;
 
 import ca.uhn.hl7v2.DefaultHapiContext;
+import ca.uhn.hl7v2.HL7Exception;
 import ca.uhn.hl7v2.HapiContext;
 import ca.uhn.hl7v2.app.Connection;
 import ca.uhn.hl7v2.app.Initiator;
@@ -18,10 +19,12 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.Table;
 
+import javax.swing.*;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * This class is responsible for the communication between the application and the HL7-Server- The BAR-message is sended here
@@ -205,7 +208,8 @@ public class CommunicationsController {
                 System.out.println("Attempt " + attempts + " to send the message...");
                 sendBARMessage(targetAddress, port, patientData, fallData);
                 success = true;
-            } catch (Exception e) {
+            } catch (HL7Exception e) {
+
                 System.err.println("Attempt " + attempts + " failed: " + e.getMessage());
 
                 if (attempts < MAX_RETRIES) {
@@ -218,7 +222,18 @@ public class CommunicationsController {
                 } else {
                     System.err.println("Maximum retry attempts reached. Message sending failed.");
                     logRetryFailure(e.getMessage());
+                    Platform.runLater(() ->{
+                        JOptionPane.showMessageDialog(null, e.getMessage(), "ACHTUNG", JOptionPane.ERROR_MESSAGE);
+                    });
+
                 }
+            } catch (Exception e) {
+                System.err.println("Error during message sending.");
+                e.printStackTrace();
+                String message = e.getMessage();
+                Platform.runLater(()->{
+                    JOptionPane.showMessageDialog(null, message, "ACHTUNG", JOptionPane.ERROR_MESSAGE);
+                });
             }
         }
     }
@@ -385,10 +400,11 @@ public class CommunicationsController {
      * @param port The server port.
      * @param patientData The patient data for the BAR message.
      */
-    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) {
-        try (HapiContext hl7Context = new DefaultHapiContext()) {
+    private void sendBARMessage(String targetAddress, int port, PatientRecord patientData, FallRecord fallData) throws Exception {
+         HapiContext hl7Context = new DefaultHapiContext();
             Connection connection = hl7Context.newClient(targetAddress, port, false);
             Initiator initiator = connection.getInitiator();
+            initiator.setTimeout(3000, TimeUnit.MILLISECONDS);
 
             BAR_P05 barMessage = createBARMessage(patientData, fallData);
             //System.out.println("Sending BAR_P05 Message:\n" + replaceNewlines(barMessage.encode()));
@@ -407,10 +423,6 @@ public class CommunicationsController {
 
             addBarMessageToTable(barMessageContent, extractMsaSegment(ackContent));
             connection.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Failed to send BAR P05 message.");
-        }
     }
 
 

@@ -45,6 +45,7 @@ public class DICOMViewerController {
     private void initialize() {
         loadPatients();
         setupTreeViewListener();
+        setupComboBoxClickListener();
     }
 
     /**
@@ -59,9 +60,9 @@ public class DICOMViewerController {
         }
 
         String patientName =selectedPatient.getVorname().trim()  + "^" + selectedPatient.getNachname().trim();
-        String patientBirthDate = selectedPatient.getGeburtsdatum().toString();
+      //  String patientBirthDate = selectedPatient.getGeburtsdatum().toString();
 
-        System.out.println("Loading DICOM data for Patient: " + patientName + ", Birth Date: " + patientBirthDate);
+        System.out.println("Loading DICOM data for Patient: " + patientName );
 
         // Root node for TreeView
         TreeItem<String> rootItem = new TreeItem<>("Studies for Patient: " + patientName);
@@ -197,5 +198,13 @@ public class DICOMViewerController {
             e.printStackTrace();
             System.out.println("Error loading patients into ComboBox.");
         }
+    }
+    /**
+     * Adds a listener to the patient ComboBox that triggers when the ComboBox is clicked.
+     */
+    private void setupComboBoxClickListener() {
+        patComboBox.setOnMouseClicked(event -> {
+            loadPatients();
+        });
     }
 }

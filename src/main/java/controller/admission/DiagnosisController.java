@@ -5,6 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -122,14 +123,14 @@ public class DiagnosisController {
             if(fallID != null){
                 loadAenderung();
             }
-            removeRow(9);
-            removeRow(9);
+            removeRow(11);
+            removeRow(11);
             loadPatCaseAndOpIDs(patientId);
             loadErstellung();
         }
         else {
-            removeRow(9);
-            removeRow(9);
+            removeRow(11);
+            removeRow(11);
             loadCaseAndOpIDs();
 
             loadErstellung();
@@ -447,6 +448,20 @@ public class DiagnosisController {
             Integer selectedCaseID = caseIDComboBox.getValue();
             Integer selectedOpID = opIDComboBox.getValue();
             String selectedStatus = DiagnosisStatusComboBox.getValue();
+            String creatorName = creatorNameLabel.getText();
+            LocalDateTime selectedDate = diagnosisDate.getLocalDateTime();
+            Integer issuerID = diagnosisIssuerIdComboBox.getValue();
+            String icd10Code = icd10CodeComboBox.getValue();
+            String statusType = statusTypeComboBox.getValue();
+
+            if (selectedCaseID == null || selectedOpID == null || selectedStatus == null ||
+                    creatorName == null || creatorName.trim().isEmpty() || selectedDate == null ||
+                    issuerID == null || icd10Code == null || icd10Code.trim().isEmpty() ||
+                    statusType == null || statusType.trim().isEmpty()) {
+
+                showAlert("Felder mit * dürfen nicht leer sein!");
+                return;
+            }
 
             if (diagnosis_Id != null) {
                 updateExistingDiagnosis(formatter);
@@ -457,19 +472,20 @@ public class DiagnosisController {
 
             newDiagnosis.setFallId(selectedCaseID);
             newDiagnosis.setOpId(selectedOpID);
-            newDiagnosis.setDiagnoseDatum(diagnosisDate.getLocalDateTime());
-            newDiagnosis.setIcd10Code(icd10CodeComboBox.getValue());
+            newDiagnosis.setDiagnoseDatum(selectedDate);
+            newDiagnosis.setIcd10Code(icd10Code);
             newDiagnosis.setFreitext(freeText.getText());
-            newDiagnosis.setDiagnoseStellerId(diagnosisIssuerIdComboBox.getValue());
+            newDiagnosis.setDiagnoseStellerId(issuerID);
             newDiagnosis.setErstellungsdatum(LocalDateTime.parse(creationDate.getText(), formatter));
-            newDiagnosis.setErstellername(Integer.parseInt(creatorNameLabel.getText()));
+            newDiagnosis.setErstellername(Integer.parseInt(creatorName));
             newDiagnosis.setAenderungsdatum(LocalDateTime.now());
             newDiagnosis.setNutzer(userID);
-            newDiagnosis.setDiagnoseTyp(statusTypeComboBox.getValue());
+            newDiagnosis.setDiagnoseTyp(statusType);
             newDiagnosis.setDiagnoseStatus(selectedStatus);
 
             newDiagnosis.store();
             System.out.println("Diagnosis saved successfully.");
+
             Stage stage = (Stage) freeText.getScene().getWindow();
             stage.close();
 
@@ -477,6 +493,18 @@ public class DiagnosisController {
             e.printStackTrace();
             System.out.println("Failed to save or update diagnosis.");
         }
+    }
+
+    /**
+     * Displays an alert pop-up window with a custom message.
+     * @param message The message to display.
+     */
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Ungültige Eingabe");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     /**

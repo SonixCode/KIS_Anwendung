@@ -181,7 +181,7 @@ public class CaseOverviewController{
                 String displayedValue = (value == 0) ? "planmäßig" : "storniert";
                 return new SimpleStringProperty(displayedValue);
             });
-            statustyp.setCellValueFactory(new PropertyValueFactory<>("typ"));
+            statustyp.setCellValueFactory(new PropertyValueFactory<>("statustyp"));
             caseOPTable.setItems(caseList);
 
             System.out.println("Daten erfolgreich in die Übersichtstabelle (cases) geladen.");
@@ -199,7 +199,7 @@ public class CaseOverviewController{
 
     @FXML
     public void updateCaseTable(FallRecord selectedCase){
-        opOverviewController.updateOperationTable(selectedCase.getFallId()); //TODO: beim stornieren des Patienten wird die OP Tabelle nicht aktualisiert, aber die Daten korrekt in die OP Tabelle geladen
+        opOverviewController.updateOperationTable(selectedCase.getFallId());
         fetchForPatient(selectedCase.getPatientenId());
     }
     /**

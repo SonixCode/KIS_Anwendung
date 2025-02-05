@@ -146,16 +146,16 @@ public class OPController /*implements EditController<POJO>*/ {
             else {
                 loadNextOPID();
                 loadPatFallIDs(patID);
-                removeRow(14);
-                removeRow(14);
+                removeRow(16);
+                removeRow(16);
                 loadStations();
                 loadOpSaal();
                 loadErstellung();
             }
         }
         else{
-            removeRow(14);
-            removeRow(14);
+            removeRow(16);
+            removeRow(16);
             loadNextOPID();
             loadFallIDs();
             loadStations();
@@ -346,6 +346,7 @@ public class OPController /*implements EditController<POJO>*/ {
         );
     }
 
+    @FXML
     public void saveOpDetails() {
         System.out.println("Creating operation!");
 
@@ -363,28 +364,39 @@ public class OPController /*implements EditController<POJO>*/ {
             Integer fall_ID = Fall_ID.getValue();
             String station = Station.getValue();
             Integer oP_Saal = OP_Saal.getValue();
+            LocalDate datum = Datum.getValue();
+            LocalDateTime nachbereitungsbeginn = Nachbereitungsbeginn.getLocalDateTime();
+            LocalDateTime oP_Ende = OP_Ende.getLocalDateTime();
+
+            // **Validation: Check for null or empty values**
+            if (fall_ID == null || station == null || station.trim().isEmpty() ||
+                    oP_Saal == null || datum == null || nachbereitungsbeginn == null || oP_Ende == null) {
+
+                showErrorPopup("Pflicht Antrag ist leer !", "Felder mit * dürfen nicht leer sein!");
+                return; // Stop execution if validation fails
+            }
 
             Integer anzahl_Bauchtuecher_Beginn;
             Integer anzahl_Bauchtuecher_Ende;
 
             try {
-                anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null && !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText()))
-                        ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText())
-                        : null;
-                anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null && !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText()))
-                        ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText())
-                        : null;
+                anzahl_Bauchtuecher_Beginn = (Anzahl_Bauchtuecher_Beginn.getText() != null &&
+                        !Anzahl_Bauchtuecher_Beginn.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Beginn.getText()))
+                        ? Integer.parseInt(Anzahl_Bauchtuecher_Beginn.getText()) : null;
+
+                anzahl_Bauchtuecher_Ende = (Anzahl_Bauchtuecher_Ende.getText() != null &&
+                        !Anzahl_Bauchtuecher_Ende.getText().isEmpty() && !"null".equals(Anzahl_Bauchtuecher_Ende.getText()))
+                        ? Integer.parseInt(Anzahl_Bauchtuecher_Ende.getText()) : null;
+
             } catch (NumberFormatException e) {
                 showErrorPopup("Ungültiger Eintrag!", "Bitte geben Sie eine gültige Zahl für die Anzahl der Bauchtücher ein.");
                 return; // Stop execution if invalid input
             }
 
-            LocalDate datum = Datum.getValue();
             LocalDateTime vorbereitungsbeginn = (Vorbereitungsbeginn.getLocalDateTime() != null ? Vorbereitungsbeginn.getLocalDateTime() : null);
             LocalDateTime schnittzeitbeginn = (Schnittzeitbeginn.getLocalDateTime() != null ? Schnittzeitbeginn.getLocalDateTime() : null);
             LocalDateTime nahtzeitbeginn = (Nahtzeitbeginn.getLocalDateTime() != null ? Nahtzeitbeginn.getLocalDateTime() : null);
-            LocalDateTime nachbereitungsbeginn = (Nachbereitungsbeginn.getLocalDateTime() != null ? Nachbereitungsbeginn.getLocalDateTime() : null);
-            LocalDateTime oP_Ende = (OP_Ende.getLocalDateTime() != null ? OP_Ende.getLocalDateTime() : null);
+
             Integer erstellername = Integer.parseInt(creationName.getText());
             String inputErstellungsdatum = creationDate.getText().replace(" ", "T");
             LocalDateTime erstellungsdatum = LocalDateTime.parse(inputErstellungsdatum);
@@ -394,7 +406,7 @@ public class OPController /*implements EditController<POJO>*/ {
             operationRecord.setOpId(opId);
             operationRecord.setFallId(fall_ID);
             operationRecord.setStation(station);
-            operationRecord.setOpSaal(Integer.valueOf(oP_Saal)); //TODO: if the string is empty this would cause an error
+            operationRecord.setOpSaal(Integer.valueOf(oP_Saal));
             operationRecord.setHinweise(hinweise);
             operationRecord.setAnzahlBauchtuecherBeginn(String.valueOf(anzahl_Bauchtuecher_Beginn));
             operationRecord.setAnzahlBauchtuecherEnde(String.valueOf(anzahl_Bauchtuecher_Ende));
@@ -425,6 +437,7 @@ public class OPController /*implements EditController<POJO>*/ {
             showErrorPopup("Ungültiger Eintrag!", "Bitte geben Sie gültige Zahlenwerte ein.");
         }
     }
+
     /**
      * Displays an error popup with the given title and message.
      */

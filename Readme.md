@@ -8,5 +8,13 @@ Um eine Nachricht an einen anderen Server zu schicken, muss eine Zieladresse und
 Um eine Nachricht zu empfangen, müssen beim Sender die rechts angegeben Serverdetails genutzt werden.
 
 # Weitere Hinweise
-- Als Datenbank wird pmiw24ops_v02 verwendet, und nicht pmiw24ops_v01
+- Als Datenbank wird pmiw24ops_v02 verwendet und nicht pmiw24ops_v01.
 - Die Situation einer Notfallaufnahme ist insofern abgedeckt, als dass alle Werte außer die Patienten ID Null sein dürfen.
+
+# Alerts:
+Nicht alle möglichen Situationen wurden mit Alerts als Warnung bei z. B. falscher Datentypeingabe abgedeckt. Repräsentativ stehen dafür jedoch folgende Situationen:
+    - Fall soll in "Pat.-Auswahl" erstellt werden und es wurde kein Patient in der ComboBox ausgewählt
+    - Eine Operation soll storniert werden, die bereits storniert ist.
+    - Ein Patient soll storniert werden und der User wird aufgefordert, die Stornierung zu bestätigen, da dies auch alle zu dem     
+      Patienten gehörigen Datenbankeinträge storniert.
+    - HL7 Nachricht konnte nicht gesendet werden.

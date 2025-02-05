@@ -5,6 +5,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -88,7 +89,7 @@ public class CaseController {
      */
     public CaseController(CaseOverviewController caseOverviewController, int patientId, Integer caseId, DSLContext context) {
         this.caseId = caseId;
-        this.patientId = patientId; //TODO: needed?
+        this.patientId = patientId;
         this.context = context;
         this.caseOverviewController = caseOverviewController;
     }
@@ -258,7 +259,7 @@ public class CaseController {
     public void saveCase() {
         System.out.println("Creating cases...");
         try {
-            String fallid = caseFallId.getText(); //TODO: wenn Langeweile kann man das kürzen
+            String fallid = caseFallId.getText();
             String patientText = casePatientenId.getText();
             Integer patientenid = Integer.parseInt(patientText.split(":")[0].trim());
             LocalDateTime aufnahmedatum = caseAufnahmedatum.getLocalDateTime();
@@ -272,6 +273,11 @@ public class CaseController {
             LocalDateTime erstellungsdatum = LocalDateTime.parse(erstellungsdatumText);
 
             if (caseId == null) { // if we don´t have a case, create one
+                if (type == null || type.trim().isEmpty() || station == null || station.trim().isEmpty()) {
+                    showAlert("Felder mit * dürfen nicht leer sein!");
+                    return;
+                }
+
                 FallRecord newFall = context.newRecord(Fall.FALL);
                 newFall.setFallId(Integer.valueOf(fallid));
                 newFall.setPatientenId(patientenid);
@@ -298,6 +304,18 @@ public class CaseController {
             System.out.println("Error creating case.");
         }
     }
+    /**
+     * Displays an alert pop-up window with a custom message.
+     * @param message The message to display.
+     */
+    private void showAlert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Ungültige Eingabe");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
 
 
     /**
@@ -321,7 +339,7 @@ public class CaseController {
                 if (caseRecord.getEntlassungsdatum() != null) {
                     caseEntlassungsdatum.setLocalDateTime(caseRecord.getEntlassungsdatum().toLocalDate().atStartOfDay());
                 }
-                loadStations(); // TODO: check why null exception
+                loadStations();
                 caseStation.setValue(caseRecord.getStation());
                 caseType.setValue(caseRecord.getStatustyp());
                 caseErstellerID.setText(caseRecord.getErstellername().toString());
@@ -358,6 +376,7 @@ public class CaseController {
                 if (caseEntlassungsdatum.getLocalDateTime() != null) {
                     caseRecord.setEntlassungsdatum(caseEntlassungsdatum.getLocalDateTime());
                 }
+
                 caseRecord.setStation(caseStation.getValue());
                 caseRecord.setErstellername(Integer.valueOf(caseErstellerID.getText()));
 
