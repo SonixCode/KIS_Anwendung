@@ -98,7 +98,7 @@ public class PatientController {
      * to pass the connection after the log in window
      * @param context same connection
      */
-    public PatientController(DSLContext context) {
+    public PatientController(DSLContext context, AdmissionController admissionController) {
         this.context = context;
         this.admissionController = admissionController; //TODO: comeback why pat not updated in comboBOx
 

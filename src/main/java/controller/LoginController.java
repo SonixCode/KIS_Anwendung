@@ -95,9 +95,11 @@ public class LoginController {
                 map.put(MainController.class, () -> new MainController(context));
                 map.put(CaseController.class, () -> new CaseController(context));
                 map.put(OPController.class, () -> new OPController(opOverviewController, context));
-                map.put(PatientController.class, () -> new PatientController(context));
                 map.put(OverviewController.class, () -> overviewController);
-                map.put(AdmissionController.class, () -> new AdmissionController(overviewController, context));
+                AdmissionController admissionController = new AdmissionController(overviewController, context);
+                map.put(AdmissionController.class, () -> admissionController);
+                map.put(PatientController.class, () -> new PatientController(context,admissionController ));
+
                 map.put(PatientOverviewController.class, () -> patientOverviewController);
                 map.put(CaseOverviewController.class, () -> caseOverviewController);
                 map.put(OPOverviewController.class, () -> opOverviewController);
