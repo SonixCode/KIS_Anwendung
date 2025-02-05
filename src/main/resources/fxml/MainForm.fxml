@@ -11,7 +11,7 @@
 	<center>
 		<TabPane prefHeight="114.0" prefWidth="700.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
 			<tabs>
-				<Tab text="Pat_auswählen">
+				<Tab text="Pat.-Auswahl">
 					<content>
 						<fx:include fx:id="admission" source="TabAdmission.fxml" />
 					</content>
@@ -26,7 +26,7 @@
 						<fx:include fx:id="communications" source="TabCommunication.fxml" />
 					</content>
 				</Tab>
-            <Tab text="Pat_Aufname">
+            <Tab text="Pat.-Aufnahme">
                <content>
                   <fx:include fx:id="admission1" source="PanePatient.fxml" />
                </content>
@@ -44,7 +44,7 @@
          <children>
             <Button fx:id="btnLogout" layoutX="950.0" layoutY="9.0" mnemonicParsing="false" onAction="#logOut" text="Log Out" />
             <Label fx:id="employeeId" layoutX="859.0" layoutY="21.0" prefHeight="17.0" prefWidth="91.0" />
-            <Label fx:id="systemMessage" layoutX="805.0" layoutY="21.0" text="User-ID:" />
+            <Label fx:id="systemMessage" layoutX="805.0" layoutY="21.0" text="Nutzer-ID:" />
          </children>
       </Pane>
    </bottom>

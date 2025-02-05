@@ -28,10 +28,10 @@ public class DicomCGet {
             AttributeList queryAttributes = new AttributeList();
 
             if (sopInstanceIUD != null) {
-                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);  // ID_0247eb561 TODO: make it default
+                queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);
             }
             queryAttributes.putNewAttribute(TagFromName.QueryRetrieveLevel).addValue("IMAGE");
-            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);  // ID_0247eb561 TODO: make it default
+            queryAttributes.putNewAttribute(TagFromName.SOPInstanceUID).addValue(sopInstanceIUD);
 
             ReceivedObjectHandler receivedObjectHandler = new ReceivedObjectHandler() {
                 @Override
@@ -89,7 +89,7 @@ public class DicomCGet {
 
             System.out.println("C-GET request completed successfully.");
         } catch (DicomException | DicomNetworkException | IOException e) {
-            System.err.println("Error during C-GET request: " + e.getMessage()); //TODO: check why is the connection refused here
+            System.err.println("Error during C-GET request: " + e.getMessage());
         }
     }
 

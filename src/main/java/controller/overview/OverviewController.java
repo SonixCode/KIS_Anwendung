@@ -58,7 +58,7 @@ public class OverviewController{
      */
     @FXML
     private void clearSelection() {
-        selectStation.setValue(null);
+        selectStation.getSelectionModel().clearSelection();
         filterPostOpD.setSelected(false);
         filterPraeOpD.setSelected(false);
         patientOverviewController.fetchForPatient(null);
@@ -70,16 +70,17 @@ public class OverviewController{
      * get selected station
      */
     private void stationSelection(){
-        selectStation.setOnAction(event -> { //TODO: Fehlermeldung bei selectedSTation = null nach Filterzurücksetzen beheben
+        selectStation.setOnAction(event -> {
             patientOverviewController.clearTable();
             selectedStation = selectStation.getValue();
-            station = selectedStation.getStation();
-            patientOverviewController.fetchForPatient(station);
 
-            if (station == null) {
-                System.out.println("Keine Einschränkung: Alle Stationen werden berücksichtigt.");
+            if (selectedStation == null) {
+                station = null;
+                System.out.println("No filter: all stations are considered.");
             } else {
-                System.out.println("Ausgewählte Station: " + selectedStation);
+                station = selectedStation.getStation();
+                patientOverviewController.fetchForPatient(station);
+                System.out.println("selected station: " + selectedStation);
             }
         });
     }
@@ -98,7 +99,7 @@ public class OverviewController{
                         .join(Fall.FALL).on(Patient.PATIENT.PATIENTEN_ID.eq(Fall.FALL.PATIENTEN_ID))
                         .join(Operation.OPERATION).on(Fall.FALL.PATIENTEN_ID.eq(Operation.OPERATION.FALL_ID))
                         .join(Diagnose.DIAGNOSE).on(Operation.OPERATION.FALL_ID.eq(Diagnose.DIAGNOSE.FALL_ID))
-                        .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter nach IDs
+                        .where(Patient.PATIENT.PATIENTEN_ID.in(patientIds)) // Filter IDs
                         .and(Operation.OPERATION.OP_ENDE.lt(now)) // less than
                         .and(
                                 station == null
@@ -106,7 +107,7 @@ public class OverviewController{
                                         : Operation.OPERATION.STATION.eq(station)
                         )
                         .fetchInto(PatientRecord.class);
-                System.out.println("Patienten mit postoperative Diagnosen: " + patients.size());
+                System.out.println("Patient with post-op diagnosis: " + patients.size());
                 patientOverviewController.fetchAndSet(patients);
                 patientOverviewController.clearTable();
             }

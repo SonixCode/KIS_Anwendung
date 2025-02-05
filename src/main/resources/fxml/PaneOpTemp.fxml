@@ -81,23 +81,23 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Ende*" GridPane.rowIndex="11" />
                 <DateTimeSelector fx:id="OP_Ende" GridPane.columnIndex="1" GridPane.rowIndex="11" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="12" />
-                <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="12" />
+                <TextArea fx:id="OP_bericht" maxWidth="500.0" minHeight="50.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="13" />
-                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="13" />
+                <TextArea fx:id="Hinweise" maxWidth="500.0" minHeight="50.0" GridPane.columnIndex="1" GridPane.rowIndex="13" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="14" />
-                <Label fx:id="changeUser" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Ersteller-ID" GridPane.rowIndex="14" />
+                <Label fx:id="creationName" prefHeight="30.0" prefWidth="98.0" style="-fx-background-color: white;" GridPane.columnIndex="1" GridPane.rowIndex="14" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="15" />
-                <Label fx:id="changeDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="15" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Erstellungsdatum" GridPane.rowIndex="15" />
+                <Label fx:id="creationDate" GridPane.columnIndex="1" GridPane.rowIndex="15" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-Bericht" GridPane.rowIndex="16" />
-                <TextArea fx:id="OP_bericht" maxWidth="500.0" minHeight="50.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Nutzer-ID" GridPane.columnIndex="0" GridPane.rowIndex="16" />
+                <Label fx:id="changeUser" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="16" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Hinweise" GridPane.rowIndex="17" />
-                <TextArea fx:id="Hinweise" maxWidth="500.0" minHeight="50.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="17" />
+                <Label fx:id="changeDate" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="17" />
 
                 <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="50" minWidth="900" GridPane.rowIndex="18">
                     <Button mnemonicParsing="false" onAction="#saveOpDetails" prefHeight="26.0" prefWidth="100.0" text="Speichern" />

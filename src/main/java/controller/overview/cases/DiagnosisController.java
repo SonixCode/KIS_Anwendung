@@ -163,8 +163,7 @@ public class DiagnosisController /*, EditController<POJO>*/{
 
 			// Populate the table with the retrieved diagnoses
 			ObservableList<DiagnoseRecord> diagnosisList = FXCollections.observableArrayList(diagnoses);
-			diagnosisTable.setItems(diagnosisList); // TODO: check why diagnosisTable null here
-
+			diagnosisTable.setItems(diagnosisList);
 			System.out.println("Diagnoses loaded successfully for Fall ID: " + caseId);
 		} catch (Exception e) {
 			e.printStackTrace();
