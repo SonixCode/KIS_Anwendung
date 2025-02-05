@@ -1,5 +1,6 @@
 package controller.admission;
 
+import controller.dicom.DICOMViewerController;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
