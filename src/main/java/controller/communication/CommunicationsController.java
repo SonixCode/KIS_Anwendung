@@ -12,6 +12,7 @@ import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 import model.db.jooq.tables.*;
 import model.db.jooq.tables.records.*;
 import org.jooq.Condition;
@@ -82,7 +83,8 @@ public class CommunicationsController {
      */
 
     @FXML
-	private void initialize() {
+    private void initialize() {
+        // Set up table columns
         adtColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAdtMessage()));
         adtDateColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getDate()));
 
@@ -93,7 +95,14 @@ public class CommunicationsController {
         System.out.println("Initialize Communications-Tab!");
         loadPatients();
         displayServerDetails();
+        communicationsObject.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
+            loadPatients();
+            loadFallsForPatient();
+        });
 
+        fallSelection.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
+            loadFallsForPatient();
+        });
     }
 
     /**

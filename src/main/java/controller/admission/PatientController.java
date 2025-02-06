@@ -222,6 +222,7 @@ public class PatientController {
                 String postcode = patientPostcode.getText();
                 String cellphone = patientCellphone.getText();
                 String gender = genderComboBox.getValue();
+                String hints = Hints.getText();
 
                 // Create a new patient record
                 PatientRecord newPatient = context.newRecord(Patient.PATIENT);
@@ -235,6 +236,7 @@ public class PatientController {
                 newPatient.setGeschlecht(gender);
                 newPatient.setErstellername(userID);
                 newPatient.setErstellungsdatum(LocalDateTime.now());
+                newPatient.setHinweise(hints);
                 newPatient.store();
                 admissionController.loadPatients();
                 System.out.println("Patient created successfully.");

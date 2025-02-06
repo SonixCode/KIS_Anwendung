@@ -113,6 +113,7 @@ public class CaseController {
         System.out.println("Initialize Case-Tab!");
         // Load patient details if patientId is provided
 
+
         if (patientId != null) {
             loadPatientDetails(patientId);
             loadStations();

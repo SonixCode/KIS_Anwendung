@@ -44,14 +44,14 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Fall-ID*" GridPane.rowIndex="1" />
                 <ComboBox fx:id="caseIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID*" GridPane.rowIndex="2" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="OP-ID" GridPane.rowIndex="2" />
                 <ComboBox fx:id="opIDComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagnose Typ*" GridPane.rowIndex="3" />
                 <ComboBox fx:id="statusTypeComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
 
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status" GridPane.rowIndex="4" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status*" GridPane.rowIndex="4" />
                 <ComboBox fx:id="DiagnosisStatusComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="ICD10-Code*" GridPane.rowIndex="5" />
@@ -85,11 +85,6 @@
                 <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Änderungsdatum" GridPane.rowIndex="12" />
                 <Label fx:id="changeDate" GridPane.columnIndex="1" GridPane.rowIndex="12" />
 
-
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Freitext" GridPane.rowIndex="12" />
-                <TextArea fx:id="freeText" prefHeight="200.0" prefWidth="583.0" GridPane.columnIndex="1" GridPane.rowIndex="12" />
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Diagonose Status*" GridPane.rowIndex="4" />
-            <ComboBox fx:id="DiagnosisStatusComboBox" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
             </children>
         </GridPane>
 
