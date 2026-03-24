@@ -1,3 +1,4 @@
+![img.png](img.png)
 # Starten des Programms
 Nach dem Ausführen der Main-Methode wird eine Datenbankverbindung hergestellt, der HL7-Server gestartet und die GUI öffnet sich. Um sich einzuloggen, muss ein Benutzername und ein Passwort eingegeben werden. Hierfür können folgende Daten verwendet werden:
 - User-ID: 101040

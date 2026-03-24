@@ -21,7 +21,7 @@
 						<fx:include fx:id="overview" source="TabOverview.fxml" />
 					</content>
 				</Tab>
-				<Tab text="Senden/Verlegen">
+				<Tab text="Senden/HL7">
 					<content>
 						<fx:include fx:id="communications" source="TabCommunication.fxml" />
 					</content>
